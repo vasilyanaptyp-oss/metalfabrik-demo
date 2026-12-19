@@ -39,11 +39,14 @@ function snapshot(p) {
   if (!p) return null;
   const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
   const from = p.from || (qs && (/category\.html/i.test(location.pathname) ? qs.get('c') : /product\.html/i.test(location.pathname) ? qs.get('from') : '')) || '';
+  const options = p.options ? normOptions(p.options) : null;
   return {
     id: String(p.id), slug: p.slug || String(p.id), sku: p.sku || '',
     name: p.name || p.sku || String(p.id),
     img: (p.images && p.images[0]) || p.image || p.img || '',
     price: p.price_from_eur != null ? Number(p.price_from_eur) : (p.price != null ? Number(p.price) : null),
+    exact: p.exact != null ? !!p.exact : false,
+    ...(options && options.length ? { options } : {}),
     config: p.config_label || p.config || null,
     url: p.url || '',
     from,
@@ -77,10 +80,35 @@ export const wishlist = {
   list: () => wish.slice(),
   count: () => wish.length,
   has: (id) => wish.some((w) => w.id === String(id)),
-  add(p) {
+  add(p, opts) {
     const s = toSnap(p);
-    if (!s || wishlist.has(s.id)) return true;
-    wish.unshift({ ...s, at: Date.now() });
+    if (!s) return false;
+    opts = opts || {};
+    const options = opts.options ? normOptions(opts.options) : (s.options || null);
+    const sku = opts.sku || s.sku || '';
+    const img = opts.image || opts.img || s.img || '';
+    const unit = opts.price != null ? Number(opts.price) : s.price;
+    const exact = opts.exact != null ? !!opts.exact : !!s.exact;
+    const item = {
+      ...s,
+      sku,
+      img,
+      price: unit,
+      exact,
+      ...(options && options.length ? { options } : {}),
+      at: Date.now(),
+    };
+    const idx = wish.findIndex((w) => w.id === s.id);
+    if (idx !== -1) {
+      const hasVariant = !!(opts.sku || opts.options || opts.image || opts.img || opts.price != null ||
+        (p && typeof p === 'object' && (p.options || p.sku || p.image || p.img || p.price != null)));
+      if (hasVariant) {
+        wish[idx] = { ...wish[idx], ...item };
+        save('wishlist');
+      }
+      return true;
+    }
+    wish.unshift(item);
     save('wishlist');
     return true;
   },
@@ -269,7 +297,7 @@ const ICON = {
   minus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   plus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   heart: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-  bag: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  bag: '<svg class="icon icon--lg" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></svg>',
   check: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   lock: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
   arrow: '<svg class="icon icon--sm icon--move" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -348,8 +376,25 @@ async function renderView() {
   const v = view;
   if (v.type === 'cart') {
     await resolveMissing(lines);
+    let savedForm = null;
+    if (v.step === 'form') {
+      const existingForm = panel.querySelector('form.mf-form[data-form="quote"]');
+      if (existingForm) savedForm = Object.fromEntries(new FormData(existingForm).entries());
+    }
     panel.innerHTML = v.step === 'form' ? cartForm() : v.step === 'done' ? cartDone(v) : cartList();
-    if (v.step === 'form') { prefillForm(panel); syncDeliveryFields(panel); }
+    if (v.step === 'form') {
+      prefillForm(panel);
+      if (savedForm) {
+        const newForm = panel.querySelector('form.mf-form[data-form="quote"]');
+        if (newForm) {
+          for (const [k, val] of Object.entries(savedForm)) {
+            const el = newForm.elements.namedItem(k);
+            if (el && 'value' in el) el.value = val;
+          }
+        }
+      }
+      syncDeliveryFields(panel);
+    }
   } else if (v.type === 'wishlist') {
     await resolveMissing(wish);
     panel.innerHTML = wishList();
@@ -426,15 +471,21 @@ function field(name, label, type, opts) {
 
 function cartForm() {
   const n = cart.count();
+  const total = cart.total();
+  const allExact = cart.allExact();
   const summary = lines.map((l) => `<li><span class="mf-summary__q">${esc(l.qty)}×</span><span>${esc(tr(l.name))}${l.sku && !tr(l.name).includes(l.sku) ? ` <em>${esc(l.sku)}</em>` : ''}</span></li>`).join('');
+  const summaryTotal = total
+    ? `<li class="mf-summary__total"><span>${esc(allExact ? t('cart.totalExact') : t('cart.total'))}</span><strong>${allExact ? '' : `${esc(t('price.from'))} `}${esc(price(total))} <span class="price__vat">${esc(t('price.exVat'))}</span></strong></li>`
+    : '';
   return head(t('cart.request'), tn('cart.items', 'cart.item1', n)) +
     `<form class="mf-form" novalidate data-form="quote">
       <div class="drawer__body">
         <div class="mf-form__errors" role="alert" hidden tabindex="-1"></div>
-        <ul class="mf-summary">${summary}</ul>
+        <ul class="mf-summary">${summary}${summaryTotal}</ul>
         <h3 class="mf-form__title t-caps">${esc(t('cart.form.title'))}</h3>
         ${field('name', t('cart.form.name'), 'text', { required: true, auto: 'name', autofocus: true })}
         ${field('company', t('cart.form.company'), 'text', { auto: 'organization' })}
+        ${field('projectRef', t('cart.form.projectRef'), 'text', { placeholder: t('cart.form.projectRefPlaceholder') })}
         ${field('regNo', t('cart.form.regNo'), 'text')}
         ${field('email', t('cart.form.email'), 'email', { required: true, auto: 'email' })}
         ${field('delivery', t('cart.form.delivery'), 'select', { options: [
@@ -512,6 +563,10 @@ function downloadCsv(quote) {
     const s = String(v == null ? '' : v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
+  const isLv = /^(lv|latvia|latvija)$/i.test(String((quote.contact && quote.contact.country) || '').trim()) || (quote.contact && quote.contact.delivery === 'pickup');
+  const projectRef = (quote.contact && quote.contact.projectRef) ? String(quote.contact.projectRef).trim() : '';
+  const metaLines = [];
+  if (projectRef) metaLines.push([t('cart.done.projectRef'), projectRef].map(csvEsc).join(','));
   const header = [
     t('cart.done.sku'),
     t('cart.done.product'),
@@ -519,33 +574,38 @@ function downloadCsv(quote) {
     t('cart.done.qty'),
     `${t('cart.done.unitPrice')} (${t('price.exVat')})`,
     `${t('cart.done.lineTotal')} (${t('price.exVat')})`,
-    t('cart.done.vat21'),
-    t('cart.done.totalIncVat'),
+    ...(isLv ? [t('cart.done.vat21'), t('cart.done.totalIncVat')] : []),
   ];
   const rows = quote.lines.map((l) => {
     const optsText = (l.options || []).map((o) => `${tr(o.name)}: ${tr(o.value)}`).join('; ');
     const unit = Number(l.price) || 0;
     const lineEx = unit * (l.qty || 1);
-    const vat = Math.round(lineEx * 0.21 * 100) / 100;
-    const inc = Math.round((lineEx + vat) * 100) / 100;
-    return [
+    const cols = [
       l.sku || '',
       tr(l.name),
       optsText,
       l.qty || 1,
       unit ? unit.toFixed(2) : '',
       unit ? lineEx.toFixed(2) : '',
-      unit ? vat.toFixed(2) : '',
-      unit ? inc.toFixed(2) : '',
-    ].map(csvEsc).join(',');
+    ];
+    if (isLv) {
+      const vat = Math.round(lineEx * 0.21 * 100) / 100;
+      const inc = Math.round((lineEx + vat) * 100) / 100;
+      cols.push(unit ? vat.toFixed(2) : '', unit ? inc.toFixed(2) : '');
+    }
+    return cols.map(csvEsc).join(',');
   });
   const totalEx = quote.lines.reduce((s, l) => s + (Number(l.price) || 0) * (l.qty || 1), 0);
-  const totalVat = Math.round(totalEx * 0.21 * 100) / 100;
-  const totalInc = Math.round((totalEx + totalVat) * 100) / 100;
   if (totalEx > 0) {
-    rows.push(['', t('cart.totalExact').toUpperCase(), '', quote.lines.reduce((s, l) => s + (l.qty || 1), 0), '', totalEx.toFixed(2), totalVat.toFixed(2), totalInc.toFixed(2)].map(csvEsc).join(','));
+    const totalCols = ['', t('cart.totalExact').toUpperCase(), '', quote.lines.reduce((s, l) => s + (l.qty || 1), 0), '', totalEx.toFixed(2)];
+    if (isLv) {
+      const totalVat = Math.round(totalEx * 0.21 * 100) / 100;
+      const totalInc = Math.round((totalEx + totalVat) * 100) / 100;
+      totalCols.push(totalVat.toFixed(2), totalInc.toFixed(2));
+    }
+    rows.push(totalCols.map(csvEsc).join(','));
   }
-  const csv = '\uFEFF' + [header.map(csvEsc).join(','), ...rows].join('\r\n');
+  const csv = '\uFEFF' + [...metaLines, header.map(csvEsc).join(','), ...rows].join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -576,6 +636,7 @@ function cartDone(v) {
   const c = (q && q.contact) || {};
   const metaBits = [
     c.company,
+    c.projectRef ? `${t('cart.done.projectRef')}: ${c.projectRef}` : '',
     c.regNo ? `${t('cart.done.regNoShort')}: ${c.regNo}` : '',
     c.delivery === 'pickup' ? t('cart.form.deliveryPickup') : t('cart.form.deliveryShip'),
     c.delivery === 'pickup' ? '' : [c.cityPostal, c.country].filter(Boolean).join(', '),
@@ -616,12 +677,19 @@ function wishList() {
   const items = wish.map((w) => {
     const name = tr(w.name);
     const href = lineHref(w);
+    const showSku = w.sku && w.sku !== name && !name.includes(w.sku);
+    const optsHtml = optionsHtml(w.options);
+    const priceHtml = w.price
+      ? `${w.exact === true ? '' : `${esc(t('price.from'))} `}<b>${esc(price(w.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span>`
+      : '';
     return `<li class="line-item mf-line" data-id="${esc(w.id)}">
       ${thumb(w.img, href)}
       <div class="mf-line__main">
         <a class="line-item__name" href="${esc(href)}">${esc(name)}</a>
+        ${showSku ? `<span class="mf-line__sku">${esc(w.sku)}</span>` : ''}
+        ${optsHtml}
         <div class="mf-line__row">
-          <span class="price mf-line__price">${w.price ? `${esc(t('price.from'))} <b>${esc(price(w.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span>` : ''}</span>
+          <span class="price mf-line__price">${priceHtml}</span>
           <button type="button" class="btn btn--sm btn--ghost" data-act="wish-to-cart">${esc(t('cart.add'))}</button>
         </div>
       </div>
@@ -655,6 +723,10 @@ function authView(mode) {
         ${reg ? field('company', t('auth.company'), 'text', { auto: 'organization' }) : ''}
         ${field('email', t('auth.email'), 'email', { required: true, auto: 'email', autofocus: !reg })}
         ${field('password', t('auth.password'), 'password', { required: true, auto: reg ? 'new-password' : 'current-password' })}
+        ${reg ? '' : `<div class="mf-auth__forgot">
+          <button type="button" class="link mf-auth__forgot-btn" data-act="forgot-pw" aria-expanded="false" aria-controls="mf-forgot-note">${esc(t('auth.forgot'))}</button>
+          <p class="mf-auth__forgot-note" id="mf-forgot-note" role="status" hidden>${esc(t('auth.forgotNote'))}</p>
+        </div>`}
       </div>
       <footer class="drawer__foot">
         <button type="submit" class="btn btn--accent btn--block">${esc(reg ? t('auth.regSubmit') : t('auth.submit'))} ${ICON.arrow}</button>
@@ -725,7 +797,7 @@ function onSubmit(e) {
       ref,
       at: new Date().toISOString(),
       contact: {
-        name: data.name, company: data.company, regNo: data.regNo,
+        name: data.name, company: data.company, projectRef: (data.projectRef || '').trim(), regNo: data.regNo,
         email: data.email, delivery: data.delivery || 'delivery',
         country: data.country, cityPostal: data.cityPostal, phone: data.phone,
       },
@@ -779,7 +851,8 @@ function onDialogClick(e) {
     case 'dec': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l && l.qty > 1) cart.setQty(l.key, l.qty - 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="dec"]`); } break;
     case 'inc': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l) cart.setQty(l.key, l.qty + 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="inc"]`); } break;
     case 'unwish': if (li) { wishlist.remove(li.dataset.id); refocus('.mf-line__remove'); } break;
-    case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: [w.img], price_from_eur: w.price }); go({ type: 'cart', step: 'list' }); } } break;
+    case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: w.img ? [w.img] : [], price_from_eur: w.price }, { sku: w.sku, options: w.options, image: w.img, price: w.price, exact: w.exact }); go({ type: 'cart', step: 'list' }); } } break;
+    case 'forgot-pw': { const note = dlg.querySelector('#mf-forgot-note'); if (note) { const show = note.hidden; note.hidden = !show; b.setAttribute('aria-expanded', String(show)); } } break;
     case 'to-register': go({ type: 'auth', mode: 'register' }); break;
     case 'to-login': go({ type: 'auth', mode: 'login' }); break;
     case 'logout': auth.logout(); close(); toast(t('auth.loggedOut')); break;

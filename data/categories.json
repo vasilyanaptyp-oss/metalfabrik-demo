@@ -46,7 +46,7 @@
   },
   "order": 1,
   "highlighted": true,
-  "highlight_order": 2,
+  "highlight_order": 1,
   "published": true,
   "product_count": 62,
   "families": [
@@ -184,7 +184,7 @@
   },
   "order": 3,
   "highlighted": true,
-  "highlight_order": 3,
+  "highlight_order": 2,
   "published": true,
   "product_count": 13,
   "families": [
@@ -765,7 +765,7 @@
   },
   "order": 12,
   "highlighted": true,
-  "highlight_order": 1,
+  "highlight_order": 3,
   "published": true,
   "product_count": 4,
   "families": [

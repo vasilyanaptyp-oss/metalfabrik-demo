@@ -46,7 +46,7 @@ const dict = {
     'cat.backless': 'Backless',
     'cat.familiesLabel': 'Product families',
     'cat.categoriesLabel': 'Categories',
-    'cat.uniqueLabel': 'Products, each counted once',
+    'cat.uniqueLabel': 'Unique products',
     'cat.categoryLabel': 'Category',
     'cat.readMore': 'Read more',
     'cat.readLess': 'Show less',
@@ -125,9 +125,9 @@ const dict = {
     'wish.removed': 'Removed from your wishlist',
 
     'cart.title': 'Quote basket',
-    'cart.add': 'Add to basket',
-    'cart.added': 'Added to basket',
-    'cart.empty': 'Your basket is empty.',
+    'cart.add': 'Add to quote',
+    'cart.added': 'Added to quote basket',
+    'cart.empty': 'Your quote basket is empty.',
     'cart.continue': 'Continue shopping',
     'cart.request': 'Request a quote',
     'cart.remove': 'Remove',
@@ -143,6 +143,8 @@ const dict = {
     'cart.form.title': 'Your details',
     'cart.form.name': 'Full name',
     'cart.form.company': 'Company or municipality',
+    'cart.form.projectRef': 'Project name or tender ref. (optional)',
+    'cart.form.projectRefPlaceholder': 'e.g. City park renewal, tender 2026/14',
     'cart.form.regNo': 'Reg. No. / VAT ID (optional)',
     'cart.form.email': 'E-mail',
     'cart.form.delivery': 'Delivery method',
@@ -154,13 +156,14 @@ const dict = {
     'cart.form.message': 'Project notes (optional)',
     'cart.form.messagePlaceholder': 'RAL colour, wood stain, mounting method, target delivery date…',
     'cart.form.send': 'Send quote request',
-    'cart.form.back': 'Back to basket',
+    'cart.form.back': 'Back to quote basket',
     'cart.form.required': 'Please fill in this field.',
     'cart.form.emailInvalid': 'Please enter a valid e-mail address.',
     'cart.form.errorSummary': 'Please check the highlighted fields:',
     'cart.done.title': 'Thank you',
     'cart.done.ref': 'Reference',
-    'cart.done.text': 'Your quote request for {n} is registered. Our team will reply by e-mail on working days, Mon–Fri 8:00–17:00.',
+    'cart.done.text': 'Your quote request for {n} is registered. Our team will reply by e-mail on working days, Mon–Fri 8:00–17:00 (EET).',
+    'cart.done.projectRef': 'Project',
     'cart.done.print': 'Print / Save PDF',
     'cart.done.csv': 'Download CSV',
     'cart.done.sku': 'SKU',
@@ -199,6 +202,8 @@ const dict = {
     'auth.haveAccount': 'Already registered?',
     'auth.loggedOut': 'You have logged out.',
     'auth.pwShort': 'At least 6 characters.',
+    'auth.forgot': 'Forgot password?',
+    'auth.forgotNote': 'Password reset is disabled in this front-end demo. Enter any email and 6+ character password to unlock 3D files.',
 
     'ui.close': 'Close',
     'ui.loading': 'Loading…',
@@ -233,7 +238,7 @@ const dict = {
     'cat.backless': 'Bez atzveltnes',
     'cat.familiesLabel': 'Produktu grupas',
     'cat.categoriesLabel': 'Kategorijas',
-    'cat.uniqueLabel': 'Produkti, katrs skaitīts vienreiz',
+    'cat.uniqueLabel': 'Unikāli produkti',
     'cat.categoryLabel': 'Kategorija',
     'cat.readMore': 'Lasīt vairāk',
     'cat.readLess': 'Rādīt mazāk',
@@ -312,9 +317,9 @@ const dict = {
     'wish.removed': 'Noņemts no vēlmju saraksta',
 
     'cart.title': 'Pieprasījuma grozs',
-    'cart.add': 'Pievienot grozam',
-    'cart.added': 'Pievienots grozam',
-    'cart.empty': 'Grozs ir tukšs.',
+    'cart.add': 'Pievienot piedāvājumam',
+    'cart.added': 'Pievienots pieprasījuma grozam',
+    'cart.empty': 'Pieprasījuma grozs ir tukšs.',
     'cart.continue': 'Turpināt iepirkties',
     'cart.request': 'Pieprasīt cenu piedāvājumu',
     'cart.remove': 'Noņemt',
@@ -330,6 +335,8 @@ const dict = {
     'cart.form.title': 'Jūsu dati',
     'cart.form.name': 'Vārds, uzvārds',
     'cart.form.company': 'Uzņēmums vai pašvaldība',
+    'cart.form.projectRef': 'Projekta vai iepirkuma nosaukums (neobligāti)',
+    'cart.form.projectRefPlaceholder': 'piem., pilsētas parka atjaunošana, iepirkums 2026/14',
     'cart.form.regNo': 'Reģ. Nr. / PVN Nr. (nav obligāts)',
     'cart.form.email': 'E-pasts',
     'cart.form.delivery': 'Piegādes veids',
@@ -341,13 +348,14 @@ const dict = {
     'cart.form.message': 'Piezīmes par projektu (nav obligātas)',
     'cart.form.messagePlaceholder': 'RAL krāsa, koka tonis, stiprinājuma veids, vēlamais piegādes termiņš…',
     'cart.form.send': 'Nosūtīt pieprasījumu',
-    'cart.form.back': 'Atpakaļ uz grozu',
+    'cart.form.back': 'Atpakaļ uz pieprasījuma grozu',
     'cart.form.required': 'Lūdzu, aizpildiet šo lauku.',
     'cart.form.emailInvalid': 'Lūdzu, ievadiet derīgu e-pasta adresi.',
     'cart.form.errorSummary': 'Lūdzu, pārbaudiet iezīmētos laukus:',
     'cart.done.title': 'Paldies',
     'cart.done.ref': 'Atsauces Nr.',
-    'cart.done.text': 'Jūsu cenu pieprasījums ({n}) ir reģistrēts. Atbildēsim pa e-pastu darba dienās, P–Pk 8:00–17:00.',
+    'cart.done.text': 'Jūsu cenu pieprasījums ({n}) ir reģistrēts. Atbildēsim pa e-pastu darba dienās, P–Pk 8:00–17:00 (EET).',
+    'cart.done.projectRef': 'Projekts',
     'cart.done.print': 'Drukāt / Saglabāt PDF',
     'cart.done.csv': 'Lejupielādēt CSV',
     'cart.done.sku': 'Kods',
@@ -386,6 +394,8 @@ const dict = {
     'auth.haveAccount': 'Jau ir konts?',
     'auth.loggedOut': 'Izrakstījāties no konta.',
     'auth.pwShort': 'Vismaz 6 rakstzīmes.',
+    'auth.forgot': 'Aizmirsāt paroli?',
+    'auth.forgotNote': 'Paroles atiestatīšana šajā demo versijā ir atspējota. Ievadiet jebkuru e-pastu un vismaz 6 rakstzīmju paroli, lai atbloķētu 3D failus.',
 
     'ui.close': 'Aizvērt',
     'ui.loading': 'Ielādē…',
@@ -438,14 +448,14 @@ export function register(more) {
 export function apply(root) {
   root = root || document;
   if (!root.querySelectorAll) return;
-  root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.getAttribute('data-i18n')); });
+  root.querySelectorAll('[data-i18n]').forEach((el) => { const v = t(el.getAttribute('data-i18n')); if (el.textContent !== v) el.textContent = v; });
   root.querySelectorAll('[data-i18n-attr]').forEach((el) => {
     el.getAttribute('data-i18n-attr').split(';').forEach((pair) => {
       const [attr, key] = pair.split(':').map((x) => x && x.trim());
-      if (attr && key) el.setAttribute(attr, t(key));
+      if (attr && key) { const v = t(key); if (el.getAttribute(attr) !== v) el.setAttribute(attr, v); }
     });
   });
-  root.querySelectorAll('[data-en][data-lv]').forEach((el) => { el.textContent = el.getAttribute('data-' + current) || el.getAttribute('data-en'); });
+  root.querySelectorAll('[data-en][data-lv]').forEach((el) => { const v = el.getAttribute('data-' + current) || el.getAttribute('data-en'); if (el.textContent !== v) el.textContent = v; });
   root.querySelectorAll('button[data-lang], a[data-lang]').forEach((el) => {
     const on = el.getAttribute('data-lang') === current;
     el.setAttribute('aria-pressed', on ? 'true' : 'false');

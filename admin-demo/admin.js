@@ -130,12 +130,19 @@ async function renderFamilies() {
   const pick = $('[data-fam-pick]');
   const addBtn = $('[data-fam-add-btn]');
   const multiHost = $('[data-fam-multi]');
+  const thumbSrc = (p) => {
+    const m = (p.image_meta || [])[0];
+    if (m && m.base) return img(m.base + '-480.webp');
+    const s = p.images && p.images[0];
+    return s ? img(String(s).replace(/-960\.webp$/, '-480.webp')) : '';
+  };
   const draw = () => {
     list.innerHTML = order.map((id, i) => {
       const p = byId.get(id);
+      const tSrc = thumbSrc(p);
       return `<li class="fam-row" data-id="${esc(id)}">
         <span class="fam-row__n">${i + 1}</span>
-        <span class="fam-row__img">${p.images && p.images[0] ? `<img src="${img(p.images[0])}" alt="${esc(p.name.en)}" width="112" height="88" loading="lazy" decoding="async">` : ''}</span>
+        <span class="fam-row__img">${tSrc ? `<img src="${tSrc}" alt="${esc(p.name.en)}" width="112" height="88"${i < 8 ? '' : ' loading="lazy"'} decoding="async">` : ''}</span>
         <span class="fam-row__name"><span class="code">${esc(p.sku)}</span><span>${esc((p.config_label || {}).en || p.name.en)}</span></span>
         <span class="fam-row__tools">
           <label class="fam-default"><input type="radio" name="fam-default" value="${esc(id)}"${id === def ? ' checked' : ''}> Default</label>
@@ -160,15 +167,35 @@ async function renderFamilies() {
     const dp = byId.get(def);
     if (open && dp) open.href = productUrl(dp) + '#configurations';
   };
+  const focusRowArrow = (root, selector, preferred, fallback) => {
+    const row = $(selector, root);
+    if (!row) return false;
+    const pBtn = $(preferred, row);
+    if (pBtn && !pBtn.disabled) { pBtn.focus(); return true; }
+    const fBtn = $(fallback, row);
+    if (fBtn && !fBtn.disabled) { fBtn.focus(); return true; }
+    return false;
+  };
   list.addEventListener('click', (e) => {
     const li = e.target.closest('.fam-row'); if (!li) return;
-    const i = order.indexOf(li.dataset.id);
-    if (e.target.closest('[data-up]') && i > 0) { [order[i - 1], order[i]] = [order[i], order[i - 1]]; draw(); $(`.fam-row[data-id="${CSS.escape(li.dataset.id)}"] [data-up]`)?.focus(); }
-    if (e.target.closest('[data-down]') && i < order.length - 1) { [order[i + 1], order[i]] = [order[i], order[i + 1]]; draw(); $(`.fam-row[data-id="${CSS.escape(li.dataset.id)}"] [data-down]`)?.focus(); }
-    if (e.target.closest('[data-remove]') && order.length > 1) {
-      order = order.filter((x) => x !== li.dataset.id);
-      if (def === li.dataset.id) def = order[0];
+    const id = li.dataset.id;
+    const i = order.indexOf(id);
+    if (e.target.closest('[data-up]') && i > 0) {
+      [order[i - 1], order[i]] = [order[i], order[i - 1]];
       draw();
+      focusRowArrow(list, `.fam-row[data-id="${CSS.escape(id)}"]`, '[data-up]', '[data-down]');
+    } else if (e.target.closest('[data-down]') && i < order.length - 1) {
+      [order[i + 1], order[i]] = [order[i], order[i + 1]];
+      draw();
+      focusRowArrow(list, `.fam-row[data-id="${CSS.escape(id)}"]`, '[data-down]', '[data-up]');
+    } else if (e.target.closest('[data-remove]') && order.length > 1) {
+      const nextId = order[i + 1] || order[i - 1];
+      order = order.filter((x) => x !== id);
+      if (def === id) def = order[0];
+      draw();
+      const nextBtn = nextId ? $(`.fam-row[data-id="${CSS.escape(nextId)}"] [data-remove]`, list) : null;
+      if (nextBtn && !nextBtn.disabled) nextBtn.focus();
+      else addBtn?.focus();
     }
   });
   addBtn?.addEventListener('click', () => {
@@ -324,8 +351,23 @@ async function renderHero() {
   tb.addEventListener('click', (e) => {
     const tr = e.target.closest('tr[data-i]'); if (!tr) return;
     const i = Number(tr.dataset.i);
-    if (e.target.closest('[data-up]') && i > 0) { [slides[i - 1], slides[i]] = [slides[i], slides[i - 1]]; draw(); }
-    if (e.target.closest('[data-down]') && i < slides.length - 1) { [slides[i + 1], slides[i]] = [slides[i], slides[i + 1]]; draw(); }
+    if (e.target.closest('[data-up]') && i > 0) {
+      [slides[i - 1], slides[i]] = [slides[i], slides[i - 1]];
+      draw();
+      const row = $(`tr[data-i="${i - 1}"]`, tb);
+      const pBtn = row && $('[data-up]', row);
+      const fBtn = row && $('[data-down]', row);
+      if (pBtn && !pBtn.disabled) pBtn.focus();
+      else if (fBtn && !fBtn.disabled) fBtn.focus();
+    } else if (e.target.closest('[data-down]') && i < slides.length - 1) {
+      [slides[i + 1], slides[i]] = [slides[i], slides[i + 1]];
+      draw();
+      const row = $(`tr[data-i="${i + 1}"]`, tb);
+      const pBtn = row && $('[data-down]', row);
+      const fBtn = row && $('[data-up]', row);
+      if (pBtn && !pBtn.disabled) pBtn.focus();
+      else if (fBtn && !fBtn.disabled) fBtn.focus();
+    }
   });
   tb.addEventListener('change', (e) => {
     const tr = e.target.closest('tr[data-i]'); if (!tr || !e.target.matches('[data-pub]')) return;
@@ -372,8 +414,26 @@ async function renderCategories() {
   tb.addEventListener('click', (e) => {
     const tr = e.target.closest('tr[data-i]'); if (!tr) return;
     const i = Number(tr.dataset.i), r = rows[i];
-    if (e.target.closest('[data-up]') && i > 0) { [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]]; draw(); return; }
-    if (e.target.closest('[data-down]') && i < rows.length - 1) { [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]]; draw(); return; }
+    if (e.target.closest('[data-up]') && i > 0) {
+      [rows[i - 1], rows[i]] = [rows[i], rows[i - 1]];
+      draw();
+      const row = $(`tr[data-i="${i - 1}"]`, tb);
+      const pBtn = row && $('[data-up]', row);
+      const fBtn = row && $('[data-down]', row);
+      if (pBtn && !pBtn.disabled) pBtn.focus();
+      else if (fBtn && !fBtn.disabled) fBtn.focus();
+      return;
+    }
+    if (e.target.closest('[data-down]') && i < rows.length - 1) {
+      [rows[i + 1], rows[i]] = [rows[i], rows[i + 1]];
+      draw();
+      const row = $(`tr[data-i="${i + 1}"]`, tb);
+      const pBtn = row && $('[data-down]', row);
+      const fBtn = row && $('[data-up]', row);
+      if (pBtn && !pBtn.disabled) pBtn.focus();
+      else if (fBtn && !fBtn.disabled) fBtn.focus();
+      return;
+    }
     if (e.target.closest('[data-edit-btn]')) {
       if (r.editing) { r.en = $('[data-edit="en"]', tr).value.trim() || r.en; r.lv = $('[data-edit="lv"]', tr).value.trim(); }
       r.editing = !r.editing; draw();
@@ -661,14 +721,29 @@ function renderResult(res) {
 }
 
 async function loadText(url) { const r = await fetch(url); return r.ok ? r.text() : ''; }
-$('[data-imp-example]')?.addEventListener('click', async () => {
+const impExBtn = $('[data-imp-example]');
+const impCatBtn = $('[data-imp-catalog]');
+const setImpActive = (active) => {
+  [impExBtn, impCatBtn].forEach((b) => {
+    if (!b) return;
+    const on = b === active;
+    b.classList.toggle('btn--ghost', !on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+};
+impExBtn?.setAttribute('aria-pressed', 'false');
+impCatBtn?.setAttribute('aria-pressed', 'false');
+impExBtn?.addEventListener('click', async () => {
+  setImpActive(impExBtn);
   const t = await loadText('templates/import-example-with-errors.csv');
   await ensureIndex();
   $('[data-imp-paste]').value = t;
   renderResult(validate(parseCSV(t), 'import-example-with-errors.csv'));
 });
-$('[data-imp-catalog]')?.addEventListener('click', async (e) => {
-  const btn = e.currentTarget; btn.setAttribute('aria-busy', 'true');
+impCatBtn?.addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  setImpActive(btn);
+  btn.setAttribute('aria-busy', 'true');
   const t = await loadText('templates/variations.csv');
   await ensureIndex();
   const paste = $('[data-imp-paste]');
@@ -679,16 +754,18 @@ $('[data-imp-catalog]')?.addEventListener('click', async (e) => {
 });
 $('[data-imp-input]')?.addEventListener('change', async (e) => {
   const f = e.target.files && e.target.files[0]; if (!f) return;
+  setImpActive(null);
   const t = await f.text();
   await ensureIndex();
   renderResult(validate(parseCSV(t), f.name));
 });
 let pasteTimer;
 $('[data-imp-paste]')?.addEventListener('input', (e) => {
+  setImpActive(null);
   clearTimeout(pasteTimer);
   pasteTimer = setTimeout(async () => { const t = e.target.value; if (t.trim()) { await ensureIndex(); renderResult(validate(parseCSV(t), 'pasted text')); } }, 400);
 });
-if (location.hash === '#import') $('[data-imp-example]')?.click();
+if (location.hash === '#import') impExBtn?.click();
 
 /* breadcrumbs: auto mode skips files named index.html, so set them here */
 import('../assets/js/breadcrumbs.js').then((m) => {

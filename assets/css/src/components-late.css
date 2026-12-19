@@ -100,4 +100,7 @@
 
 .mega__link { font-size: clamp(1rem, .85rem + .45vw, 1.25rem); }
 .mega__name { white-space: nowrap; }
+.mega__meta { display: inline-flex; align-items: center; gap: .375rem; flex: none; }
+.mega__count { font-family: var(--f-text); font-stretch: 100%; font-weight: 500; font-size: var(--t-micro); color: var(--c-muted); font-variant-numeric: tabular-nums; transition: color var(--d-fast) ease; }
+.mega__link:hover .mega__count, .mega__link:focus-visible .mega__count { color: var(--c-ink-2); }
 .mega__list { gap: 0 var(--s-5); }

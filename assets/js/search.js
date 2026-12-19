@@ -394,8 +394,17 @@ function scoreDoc(d, toks, phrase, full) {
   }
   if (phrase.length > 2 && d._t.includes(phrase)) total += 40;
   if (d.type === 'category' && d._t === phrase) total += 80;
-  if (d.type === 'product' && d.def) total += 4;
-  if (d.type === 'product') total += 2;
+  if (d.type === 'product') {
+    const skuLow = strip(d.sku || '');
+    const pLow = strip(phrase);
+    if (/\d/.test(pLow) && skuLow) {
+      if (skuLow === pLow || skuLow.startsWith(pLow + '.')) total += 8;
+      if (/\.solar$/.test(skuLow)) total += 6;
+      else if (/\.solar\./.test(skuLow)) total += 4;
+    }
+    if (d.def) total += 4;
+    total += 2;
+  }
   return { score: total, code };
 }
 

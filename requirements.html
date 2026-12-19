@@ -34,29 +34,31 @@
     </dl>
   </header>
 
-  <div class="req-tools-wrap">
-    <div class="container req-tools" role="search" aria-label="Filter requirements">
-      <div class="chip-group" role="group" aria-label="Filter by status">
-        <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
-        <button class="chip" type="button" data-filter="demo" aria-pressed="false"><span class="req-dot req-dot--demo" aria-hidden="true"></span>Working in demo</button>
-        <button class="chip" type="button" data-filter="sim" aria-pressed="false"><span class="req-dot req-dot--sim" aria-hidden="true"></span>Shown in admin demo</button>
-        <button class="chip" type="button" data-filter="wp" aria-pressed="false"><span class="req-dot req-dot--wp" aria-hidden="true"></span>In production (WordPress)</button>
+  <div class="req-checklist">
+    <div class="req-tools-wrap">
+      <div class="container req-tools" role="search" aria-label="Filter requirements">
+        <div class="chip-group" role="group" aria-label="Filter by status">
+          <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-filter="demo" aria-pressed="false"><span class="req-dot req-dot--demo" aria-hidden="true"></span>Working in demo</button>
+          <button class="chip" type="button" data-filter="sim" aria-pressed="false"><span class="req-dot req-dot--sim" aria-hidden="true"></span>Shown in admin demo</button>
+          <button class="chip" type="button" data-filter="wp" aria-pressed="false"><span class="req-dot req-dot--wp" aria-hidden="true"></span>In production (WordPress)</button>
+        </div>
+        <label class="req-find">
+          <span class="visually-hidden">Find a requirement</span>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg>
+          <input class="input req-find__input" type="search" placeholder="Find by number or word, e.g. 1.3.10" data-req-find autocomplete="off">
+        </label>
+        <p class="req-tools__count t-small t-muted" aria-live="polite" data-req-count>134 requirements</p>
       </div>
-      <label class="req-find">
-        <span class="visually-hidden">Find a requirement</span>
-        <svg class="icon icon--sm" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg>
-        <input class="input req-find__input" type="search" placeholder="Find by number or word, e.g. 1.3.10" data-req-find autocomplete="off">
-      </label>
-      <p class="req-tools__count t-small t-muted" aria-live="polite" data-req-count>134 requirements</p>
     </div>
-  </div>
 
-  <div class="container req-body">
-    <nav class="req-toc" aria-label="Sections">
-      <p class="t-caps t-muted">Sections</p>
-      <ol data-req-toc></ol>
-    </nav>
-    <div class="req-list" data-req-list></div>
+    <div class="container req-body">
+      <nav class="req-toc" aria-label="Sections">
+        <p class="t-caps t-muted">Sections</p>
+        <ol data-req-toc></ol>
+      </nav>
+      <div class="req-list" data-req-list></div>
+    </div>
   </div>
 
   <section class="section req-find-sec" id="findings" aria-labelledby="findings-title">

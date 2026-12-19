@@ -38,12 +38,17 @@ doc.documentElement.lang = LANG;
 const S = {
   street: { en: 'Street furniture', lv: 'Ielu mēbeles' },
   catalogue: { en: 'Catalogue', lv: 'Katalogs' },
+  materials: { en: 'Materials', lv: 'Materiāli' },
+  about: { en: 'About', lv: 'Par mums' },
+  custom: { en: 'Custom furniture', lv: 'Individuālie risinājumi' },
   contacts: { en: 'Contact', lv: 'Kontakti' },
   search: { en: 'Search', lv: 'Meklēt' },
   searchPh: { en: 'Search products or SKU', lv: 'Meklēt produktus vai kodu' },
   siteSearch: { en: 'Site search', lv: 'Meklēšana vietnē' },
   login: { en: 'Log in', lv: 'Pieslēgties' },
   logout: { en: 'Log out', lv: 'Izrakstīties' },
+  account: { en: 'My account', lv: 'Mans konts' },
+  signedIn: { en: 'Signed in as {email}', lv: 'Pieslēdzāties kā {email}' },
   wishlist: { en: 'Wishlist', lv: 'Vēlmju saraksts' },
   cart: { en: 'Basket', lv: 'Grozs' },
   menu: { en: 'Menu', lv: 'Izvēlne' },
@@ -52,7 +57,7 @@ const S = {
   skip: { en: 'Skip to content', lv: 'Pāriet uz saturu' },
   langLabel: { en: 'Language', lv: 'Valoda' },
   claim: { en: 'Street furniture of our own design, made in Latvia.', lv: 'Pašu radītas ielu mēbeles, ražotas Latvijā.' },
-  hours: { en: 'Mon–Fri 8:00–17:00', lv: 'P–Pk 8:00–17:00' },
+  hours: { en: 'Mon–Fri 8:00–17:00 (EET)', lv: 'P–Pk 8:00–17:00 (EET)' },
   company: { en: 'Company', lv: 'Uzņēmums' },
   product: { en: 'Product', lv: 'Produkts' },
   ordering: { en: 'Ordering', lv: 'Pasūtīšana' },
@@ -94,9 +99,8 @@ const catImg = (c) => (c.image ? url(c.image) : OWN_CAT_IMG[c.slug] ? url(`${SIT
 let CATS = FALLBACK_CATS;
 async function loadCategories() {
   try {
-    const r = await fetch(url('data/categories.json'));
-    if (!r.ok) return;
-    const j = await r.json();
+    const j = await (window.__mfCats || (window.__mfCats = fetch(url('data/categories.json')).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+    if (!j) return;
     const list = (Array.isArray(j) ? j : j.categories || []).filter((c) => c && c.slug && c.published !== false && c.hidden !== true && !c.parent);
     if (list.length) CATS = list.sort((a, b) => (a.order || 0) - (b.order || 0));
   } catch (e) { /* keep fallback */ }
@@ -113,6 +117,8 @@ const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true" fo
 MF.icon = icon;
 MF.lang = lang;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const catalogueUrl = () => (lang() === 'lv' ? 'https://metalfabrik.eu/lv/katalogs/' : 'https://metalfabrik.eu/catalogue/');
 
 /* ------------------------------------------------------------------ header */
 const OWN_SKIP = !doc.querySelector('.skip-link');
@@ -132,7 +138,9 @@ function headerHTML() {
           <button class="site-nav__link" type="button" data-mega-toggle aria-expanded="false" aria-controls="mf-mega">${esc(tr(S.street))} ${icon('caret-down', 'icon--sm')}</button>
           <div class="mega" id="mf-mega" data-mega></div>
         </div>
-        <a class="site-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a>
+        <a class="site-nav__link" href="${catalogueUrl()}" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a>
+        <a class="site-nav__link" href="${url('page.html?p=materials-finish')}"${here === 'page.html' && /p=materials-finish/.test(location.search) ? ' aria-current="page"' : ''}>${esc(tr(S.materials))}</a>
+        <a class="site-nav__link" href="${url('page.html?p=about')}"${here === 'page.html' && /p=about/.test(location.search) ? ' aria-current="page"' : ''}>${esc(tr(S.about))}</a>
         <a class="site-nav__link" href="${url('page.html?p=contacts')}"${here === 'page.html' && /p=contacts/.test(location.search) ? ' aria-current="page"' : ''}>${esc(tr(S.contacts))}</a>
       </nav>
       <div class="site-header__tools">
@@ -158,7 +166,8 @@ function headerHTML() {
 function megaHTML() {
   return `<div class="container mega__inner">
       <ul class="mega__list">
-        ${CATS.map((c) => `<li><a class="mega__link" href="${url('category.html?c=' + encodeURIComponent(c.slug))}" data-cat="${esc(c.slug)}"><span class="mega__name">${esc(tr(c.name))}</span> ${icon('arrow-right', 'icon--sm')}</a></li>`).join('')}
+        ${CATS.map((c) => `<li><a class="mega__link" href="${url('category.html?c=' + encodeURIComponent(c.slug))}" data-cat="${esc(c.slug)}"><span class="mega__name">${esc(tr(c.name))}</span><span class="mega__meta">${c.product_count != null ? `<span class="mega__count t-num">${esc(c.product_count)}</span>` : ''}${icon('arrow-right', 'icon--sm')}</span></a></li>`).join('')}
+        <li><a class="mega__link" href="https://metalfabrik.eu/custom-product/" target="_blank" rel="noopener"><span class="mega__name">${esc(tr(S.custom))}</span> ${icon('arrow-right', 'icon--sm')}<span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a></li>
         <li><a class="mega__link mega__link--all" href="${url('categories.html')}">${esc(tr(S.allCats))} ${icon('arrow-right', 'icon--sm')}</a></li>
       </ul>
       <div class="stage mega__preview" aria-hidden="true">
@@ -182,9 +191,11 @@ function drawerHTML() {
         <nav aria-label="${esc(tr(S.menu))}">
           <div class="m-nav__group">
             <a class="m-nav__link" href="${url('categories.html')}">${esc(tr(S.street))} ${icon('arrow-right')}</a>
-            <div class="m-nav__sub">${CATS.map((c) => `<a href="${url('category.html?c=' + encodeURIComponent(c.slug))}">${esc(tr(c.name))}</a>`).join('')}</div>
+            <div class="m-nav__sub">${CATS.map((c) => `<a href="${url('category.html?c=' + encodeURIComponent(c.slug))}">${esc(tr(c.name))}</a>`).join('')}<a href="https://metalfabrik.eu/custom-product/" target="_blank" rel="noopener">${esc(tr(S.custom))}<span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a></div>
           </div>
-          <div class="m-nav__group"><a class="m-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a></div>
+          <div class="m-nav__group"><a class="m-nav__link" href="${catalogueUrl()}" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a></div>
+          <div class="m-nav__group"><a class="m-nav__link" href="${url('page.html?p=materials-finish')}">${esc(tr(S.materials))} ${icon('arrow-right')}</a></div>
+          <div class="m-nav__group"><a class="m-nav__link" href="${url('page.html?p=about')}">${esc(tr(S.about))} ${icon('arrow-right')}</a></div>
           <div class="m-nav__group"><a class="m-nav__link" href="${url('page.html?p=contacts')}">${esc(tr(S.contacts))} ${icon('arrow-right')}</a></div>
         </nav>
       </div>
@@ -270,12 +281,37 @@ function renderShell() {
   if (MF.store && MF.store.sync) { try { MF.store.sync(headerMount); } catch (e) {} }
   if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(headerMount); MF.i18n.apply(footerMount); } catch (e) {} }
 }
-/* Counter badges before store.js is loaded (it takes over once it is). cart = sum of qty, wishlist = items. */
+/* Counter badges and auth state before store.js is loaded (it takes over once it is). cart = sum of qty, wishlist = items. */
 function syncCounts() {
   if (MF.store) return;
   const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   const n = { cart: read('mf.cart').reduce((a, it) => a + (Number(it && it.qty) || 1), 0), wishlist: read('mf.wishlist').length };
   doc.querySelectorAll('[data-mf-count]').forEach((el) => { const v = n[el.getAttribute('data-mf-count')] || 0; el.textContent = v > 99 ? '99+' : String(v); el.toggleAttribute('data-empty', v === 0); });
+  let u = null;
+  try { const raw = localStorage.getItem('mf.user'); const parsed = raw ? JSON.parse(raw) : null; u = parsed && typeof parsed === 'object' ? parsed : null; } catch (e) { u = null; }
+  if (u) {
+    const initial = String(u.name || u.email || '?').trim().charAt(0).toUpperCase();
+    if (doc.documentElement.dataset.auth !== 'in') doc.documentElement.dataset.auth = 'in';
+    if (doc.documentElement.dataset.userInitial !== initial) doc.documentElement.dataset.userInitial = initial;
+    const label = tr(S.signedIn).replace('{email}', u.email || u.name || '') + ' · ' + tr(S.account);
+    doc.querySelectorAll('[data-mf="login"], [data-mf-open="login"]').forEach((el) => {
+      if (el.getAttribute('data-auth') !== '1') el.setAttribute('data-auth', '1');
+      if (el.getAttribute('data-user-initial') !== initial) el.setAttribute('data-user-initial', initial);
+      if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
+      if (el.getAttribute('title') !== label) el.setAttribute('title', label);
+    });
+    doc.querySelectorAll('[data-mf-user-label]').forEach((el) => { const acc = tr(S.account); if (el.textContent !== acc) el.textContent = acc; });
+  } else if (doc.documentElement.dataset.auth === 'in') {
+    delete doc.documentElement.dataset.auth;
+    delete doc.documentElement.dataset.userInitial;
+    doc.querySelectorAll('[data-mf="login"], [data-mf-open="login"]').forEach((el) => {
+      el.removeAttribute('data-auth');
+      el.removeAttribute('data-user-initial');
+      el.setAttribute('aria-label', tr(S.login));
+      el.removeAttribute('title');
+    });
+    doc.querySelectorAll('[data-mf-user-label]').forEach((el) => { el.textContent = tr(S.login); });
+  }
 }
 /* categories.json arrived or changed: rebuild the lazy bodies the next time they are needed */
 function refreshLazy() {
@@ -298,7 +334,7 @@ function watchScroll() {
 }
 
 /* ------------------------------------------------------------------ mega menu */
-let megaTimer;
+let megaTimer, megaOpenedByHoverAt = 0;
 function setMega(open, instant) {
   const mega = open ? ensureMega() : doc.querySelector('[data-mega]'); const btn = doc.querySelector('[data-mega-toggle]');
   if (!mega || !btn) return;
@@ -319,7 +355,16 @@ doc.addEventListener('click', (e) => {
   if (t.closest('[data-search-toggle]')) { setSearchSheet(true); return; }
   if (t.closest('[data-search-close], [data-search-scrim]')) { setSearchSheet(false); return; }
   if (doc.querySelector('.search-sheet.is-open') && !t.closest('[data-search-sheet], .mf-suggest, [role="listbox"]')) setSearchSheet(false);
-  if (t.closest('[data-mega-toggle]')) { setMega(!doc.querySelector('.mega.is-open')); return; }
+  if (t.closest('[data-mega-toggle]')) {
+    const isOpen = !!doc.querySelector('.mega.is-open');
+    if (isOpen && Date.now() - megaOpenedByHoverAt < 500) {
+      const first = doc.querySelector('.mega .mega__link');
+      if (first) first.focus();
+      return;
+    }
+    setMega(!isOpen);
+    return;
+  }
   if (!t.closest('.nav-mega-wrap')) setMega(false);
   if (t.closest('[data-menu-toggle]')) { openDrawer(ensureDrawer(), t.closest('[data-menu-toggle]')); return; }
   const closer = t.closest('[data-drawer-close]');
@@ -337,7 +382,7 @@ doc.addEventListener('pointerover', (e) => {
   if (!finePointer()) return;
   const link = e.target.closest && e.target.closest('.mega__link[data-cat]');
   if (link) previewCat(link.dataset.cat);
-  if (e.target.closest && e.target.closest('[data-mega-toggle]')) { clearTimeout(megaTimer); megaTimer = setTimeout(() => setMega(true), 90); }
+  if (e.target.closest && e.target.closest('[data-mega-toggle]')) { clearTimeout(megaTimer); megaTimer = setTimeout(() => { if (!doc.querySelector('.mega.is-open')) megaOpenedByHoverAt = Date.now(); setMega(true); }, 90); }
   else if (e.target.closest && e.target.closest('[data-mega]')) clearTimeout(megaTimer);
   else if (doc.querySelector('.mega.is-open') && !(e.target.closest && e.target.closest('.site-header'))) { clearTimeout(megaTimer); megaTimer = setTimeout(() => setMega(false), 220); }
   else if (e.target.closest && e.target.closest('.site-nav__link:not([data-mega-toggle]), .site-header__tools')) { clearTimeout(megaTimer); megaTimer = setTimeout(() => setMega(false), 160); }
@@ -395,7 +440,7 @@ function closeDrawer(el) {
   if (drawerReturn && drawerReturn.focus && doc.contains(drawerReturn)) drawerReturn.focus({ preventScroll: true });
 }
 MF.openDrawer = openDrawer; MF.closeDrawer = closeDrawer;
-matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matches) closeDrawer(doc.getElementById('mf-mnav')); });
+matchMedia('(min-width: 1241px)').addEventListener('change', (e) => { if (e.matches) closeDrawer(doc.getElementById('mf-mnav')); });
 
 /* ------------------------------------------------------------------ lightbox with zoom */
 let LB = null;
@@ -601,7 +646,8 @@ function fallbackHooks() {
 }
 
 renderShell();
-initCarousels(); reveal(); applyPairs();
+if (lang() !== 'en') applyPairs();
+setTimeout(() => { initCarousels(); reveal(); }, 0);
 doc.addEventListener('mf:lang', () => { renderShell(); applyPairs(); });
 doc.dispatchEvent(new CustomEvent('mf:layout'));
 new MutationObserver((muts) => {

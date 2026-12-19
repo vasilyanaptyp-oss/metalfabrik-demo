@@ -214,3 +214,15 @@
 .fam-multi__item strong { font-weight: 600; color: var(--c-ink); }
 .adm-var-note { font-size: var(--t-micro); color: var(--c-muted); }
 .adm-table td .code { white-space: nowrap; overflow-wrap: normal; }
+.adm-scroll-hint { margin: 0; }
+@media (min-width: 721px) { .adm-scroll-hint { display: none; } }
+@media (max-width: 720px) {
+  [data-imp-result] .adm-table thead { display: none; }
+  [data-imp-result] .adm-table,
+  [data-imp-result] .adm-table tbody { display: block; width: 100%; }
+  [data-imp-result] .adm-table tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .25rem .625rem; padding: .75rem; border-bottom: 1px solid var(--c-line); align-items: start; }
+  [data-imp-result] .adm-table tr:last-child { border-bottom: 0; }
+  [data-imp-result] .adm-table td { display: block; padding: 0; border: 0; }
+  [data-imp-result] .adm-table td:last-child { grid-column: 1 / -1; margin-top: .375rem; }
+  [data-imp-result] .adm-table td .code { white-space: normal; overflow-wrap: anywhere; }
+}

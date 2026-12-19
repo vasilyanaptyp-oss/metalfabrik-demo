@@ -313,7 +313,11 @@ function cardHtml(c, i, feature) {
   const shownPrice = (state.mats.has('corten') && cortenPriceCache.get(c.id)) || c.minShown;
   const sizes = feature ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw';
   const eager = i < 2 ? 'eager' : false;
-  const mats = [...c.mats].sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99)).filter((m) => m !== 'concrete').slice(0, 3);
+  const mats = [...c.mats].sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99)).filter((m) => m !== 'concrete').slice(0, 5);
+  const matsText = mats.map(matLabel).join(', ');
+  const dotsHtml = mats.length
+    ? `<span class="cat-dots" role="img" aria-label="${esc(t('cat.material') + ': ' + matsText)}" title="${esc(matsText)}">${mats.map((m) => `<span class="cat-dot cat-dot--${esc(m)}" aria-hidden="true"></span>`).join('')}</span>`
+    : '';
   return `<li class="cat-grid__item${feature ? ' cat-grid__item--feature' : ''}" data-card-id="${esc(c.id)}" style="--i:${Math.min(i, 8)}">
     <article class="cat-card">
       <a class="p-card cat-card__link" href="${esc(href)}">
@@ -324,7 +328,8 @@ function cardHtml(c, i, feature) {
         <div class="p-card__body cat-card__body">
           <span class="code p-card__code cat-card__code">${esc(c.code).replace(/\./g, '.<wbr>')}</span>
           <span class="p-card__name cat-card__name">${esc(c.title)}</span>
-          ${configs ? `<span class="p-card__meta cat-card__meta">${esc(configs)}${mats.length ? ` <span aria-hidden="true">·</span> ${esc(mats.map(matLabel).join(', '))}` : ''}</span>` : (mats.length ? `<span class="p-card__meta cat-card__meta">${esc(mats.map(matLabel).join(', '))}</span>` : '')}
+          ${configs ? `<span class="p-card__meta cat-card__meta">${esc(configs)}</span>` : ''}
+          ${dotsHtml}
           ${spec ? `<span class="p-card__meta cat-card__spec">${esc(spec)}</span>` : ''}
           ${shownPrice ? `<span class="price">${esc(t('price.from'))} <b>${esc(price(shownPrice))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : `<span class="price">${esc(t('price.onRequest'))}</span>`}
         </div>
@@ -339,14 +344,18 @@ function chip(group, value, label, count, on) {
 }
 
 function renderToolbar(root) {
-  const all = state.cards.flatMap((c) => c.prods);
+  const totalCards = state.cards.length;
   const matCount = {};
-  all.forEach((p) => (p.materials || []).forEach((m) => { matCount[m] = (matCount[m] || 0) + 1; }));
+  state.cards.forEach((card) => {
+    card.mats.forEach((m) => { matCount[m] = (matCount[m] || 0) + 1; });
+  });
   // Keep Steel / Carbon steel visible alongside Stainless steel when both metals exist in the category (R03#6)
-  const mats = Object.keys(matCount).filter((m) => matCount[m] < all.length || state.mats.has(m) || (m === 'steel' && matCount.stainless && matCount.stainless < all.length))
+  const mats = Object.keys(matCount).filter((m) => matCount[m] < totalCards || state.mats.has(m) || (m === 'steel' && matCount.stainless && matCount.stainless < totalCards))
     .sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99));
   const typeCount = {};
-  all.forEach((p) => (p.categories || []).forEach((c) => { if (c !== state.cat.id) typeCount[c] = (typeCount[c] || 0) + 1; }));
+  state.cards.forEach((card) => {
+    card.others.forEach((c) => { typeCount[c] = (typeCount[c] || 0) + 1; });
+  });
   const catName = (id) => { const c = state.categories.find((x) => x.id === id); return c ? tr(c.name) : id; };
   const types = Object.keys(typeCount);
   const box = root.querySelector('[data-cat-filters]');
@@ -418,8 +427,16 @@ function leadToggle(root) {
   if (!lead) return;
   let btn = root.querySelector('.cat-hero__more');
   requestAnimationFrame(() => setTimeout(() => {
-    const cut = lead.scrollHeight > lead.clientHeight + 2 || lead.classList.contains('is-open');
-    if (!cut) { if (btn) btn.hidden = true; return; }
+    const isOpen = lead.classList.contains('is-open');
+    if (!isOpen) {
+      const lh = parseFloat(getComputedStyle(lead).lineHeight) || 24;
+      const cut = lead.scrollHeight > lead.clientHeight + lh * 1.6;
+      if (!cut) {
+        lead.classList.add('is-open');
+        if (btn) btn.hidden = true;
+        return;
+      }
+    }
     if (!btn) {
       btn = document.createElement('button');
       btn.type = 'button';

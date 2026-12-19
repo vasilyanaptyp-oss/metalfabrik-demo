@@ -32,8 +32,8 @@ const UI = {
     qty: 'Quantity',
     decrease: 'Decrease quantity',
     increase: 'Increase quantity',
-    add: 'Add to basket',
-    added: 'Added',
+    add: 'Add to quote',
+    added: 'Added to quote',
     wishAdd: 'Add to wishlist',
     wishRemove: 'Remove from wishlist',
     summary: 'Your selection',
@@ -47,7 +47,23 @@ const UI = {
     view: 'View',
     download: 'Download',
     files3d: '3D files',
-    files3dLead: 'Available to registered users.',
+    files3dLead: 'Click any file to sign in or register.',
+    fullChart: 'Full chart',
+    selectedQuote: 'Selected for quote',
+    clear: 'Clear',
+    copySku: 'Copy SKU',
+    skuCopied: (s) => `SKU copied: ${s}`,
+    askQuestion: 'Ask a question',
+    jumpNav: 'Jump to section',
+    jump: { configs: 'Configurations', downloads: 'PDF & DWG', colours: 'Colours', projects: 'Projects' },
+    trust: {
+      made: 'EN 1090 · Made in Latvia',
+      warranty: '5-year warranty',
+      warrantySolar: 'Warranty',
+      delivery: 'EU-wide delivery',
+      quote: 'Written quote in ≤2 working days',
+    },
+    blueprintZoom: 'Zoom dimensional drawing',
     loginToDownload: 'Log in to download',
     loginToDownloadFile: (n) => `Log in to download ${n}`,
     demoCadToast: (n) => `Demo preview: in production this downloads ${n} directly.`,
@@ -62,7 +78,7 @@ const UI = {
     },
     palette: { steel: 'Steel', pine: 'Pine wood', tropical: 'Tropical wood', corten: 'Corten steel' },
     palGroup: { contemporary: 'Contemporary', nature: 'Nature', accents: 'Accents' },
-    tropicalTags: ['Untreated', 'Oiled'],
+    tropicalTags: ['Untreated natural', 'Oiled'],
     cortenNote: 'Weathering steel forms a self-protecting patina outdoors. Colour deepens naturally over time without painting.',
     cortenStages: ['Fresh', 'Weathering', 'Patina'],
     touchHint: 'Pinch or double-tap to zoom',
@@ -106,8 +122,8 @@ const UI = {
     qty: 'Daudzums',
     decrease: 'Samazināt daudzumu',
     increase: 'Palielināt daudzumu',
-    add: 'Pievienot grozam',
-    added: 'Pievienots',
+    add: 'Pievienot piedāvājumam',
+    added: 'Pievienots piedāvājumam',
     wishAdd: 'Pievienot vēlmju sarakstam',
     wishRemove: 'Noņemt no vēlmju saraksta',
     summary: 'Jūsu izvēle',
@@ -121,7 +137,23 @@ const UI = {
     view: 'Skatīt',
     download: 'Lejupielādēt',
     files3d: '3D faili',
-    files3dLead: 'Pieejami reģistrētiem lietotājiem.',
+    files3dLead: 'Klikšķiniet uz jebkura faila, lai pieslēgtos vai reģistrētos.',
+    fullChart: 'Pilna tabula',
+    selectedQuote: 'Izvēlēts piedāvājumam',
+    clear: 'Notīrīt',
+    copySku: 'Kopēt kodu',
+    skuCopied: (s) => `Kods nokopēts: ${s}`,
+    askQuestion: 'Uzdot jautājumu',
+    jumpNav: 'Pāriet uz sadaļu',
+    jump: { configs: 'Konfigurācijas', downloads: 'PDF un DWG', colours: 'Krāsas', projects: 'Projekti' },
+    trust: {
+      made: 'EN 1090 · Ražots Latvijā',
+      warranty: '5 gadu garantija',
+      warrantySolar: 'Garantija',
+      delivery: 'Piegāde visā ES',
+      quote: 'Rakstisks piedāvājums ≤2 darba dienās',
+    },
+    blueprintZoom: 'Tuvināt izmēru rasējumu',
     loginToDownload: 'Pieslēgties, lai lejupielādētu',
     loginToDownloadFile: (n) => `Pieslēgties, lai lejupielādētu ${n}`,
     demoCadToast: (n) => `Demo priekšskatījums: gatavajā vietnē tieši tiktu lejupielādēts ${n}.`,
@@ -136,7 +168,7 @@ const UI = {
     },
     palette: { steel: 'Tērauds', pine: 'Priede', tropical: 'Tropu koks', corten: 'Corten tērauds' },
     palGroup: { contemporary: 'Mūsdienīgie', nature: 'Dabas', accents: 'Akcenti' },
-    tropicalTags: ['Neapstrādāts', 'Eļļots'],
+    tropicalTags: ['Neapstrādāts dabīgs', 'Eļļots'],
     cortenNote: 'Corten tērauds ārtelpā dabiski veido aizsargājošu patinu. Tonis pakāpeniski padziļinās bez krāsošanas.',
     cortenStages: ['Jauns', 'Veidojas', 'Patina'],
     touchHint: 'Tuviniet ar pirkstiem',
@@ -215,6 +247,7 @@ const ICON = {
   down: ic('download-simple', 'icon--sm'),
   lock: ic('lock-simple', 'icon--sm'),
   check: ic('check', 'icon--sm'),
+  copy: '<svg class="icon icon--sm" viewBox="0 0 256 256" aria-hidden="true"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></svg>',
 };
 
 /* images: data gives "…-960.webp" plus meta {base, widths, formats, alt, kind, w, h, trim}.
@@ -327,7 +360,29 @@ root.addEventListener('click', (e) => {
   const pr = e.target.closest('[data-project]');
   if (pr) return openLightbox(state.projects, Number(pr.dataset.project), pr);
   const pal = e.target.closest('[data-palette]');
-  if (pal) openLightbox([state.palettes[Number(pal.dataset.palette)]], 0, pal);
+  if (pal) return openLightbox([state.palettes[Number(pal.dataset.palette)]], 0, pal);
+  const bp = e.target.closest('[data-blueprint]');
+  if (bp && state.blueprint) return openLightbox([state.blueprint], 0, bp);
+  const pick = e.target.closest('[data-pal-pick]');
+  if (pick) {
+    const mat = pick.dataset.palPick;
+    const val = pick.dataset.palVal;
+    if (!state.palChoice) state.palChoice = {};
+    if (state.palChoice[mat] === val) delete state.palChoice[mat];
+    else state.palChoice[mat] = val;
+    syncPalettesUI();
+    updateBuy(false);
+    const label = UI[lang].palette[mat] || mat;
+    announceStatus(state.palChoice[mat] ? `${label}: ${state.palChoice[mat]}` : `${label}: ${t('clear')}`);
+    return;
+  }
+  const clr = e.target.closest('[data-pal-clear]');
+  if (clr) {
+    const mat = clr.dataset.palClear;
+    if (state.palChoice) delete state.palChoice[mat];
+    syncPalettesUI();
+    updateBuy(false);
+  }
 });
 root.addEventListener('error', (e) => {
   const img = e.target;
@@ -456,11 +511,18 @@ function render() {
   if (!rest) { rest = document.createElement('div'); rest.className = 'pp-rest'; rest.setAttribute('data-rest', ''); root.appendChild(rest); }
   rest.textContent = '';
   let bar = root.querySelector(':scope > [data-bar]');
-  if (!bar) { bar = document.createElement('div'); bar.className = 'pp-bar'; bar.setAttribute('data-bar', ''); bar.hidden = true; root.appendChild(bar); }
+  if (!bar) { bar = document.createElement('div'); bar.className = 'pp-bar'; bar.setAttribute('data-bar', ''); root.appendChild(bar); }
+  bar.hidden = false;
   bar.innerHTML = `
       <div class="pp-bar__in">
-        <div class="pp-bar__txt"><span class="pp-bar__name">${esc(name)}</span><span class="pp-bar__price" data-price-mini></span></div>
-        <button class="btn btn--accent pp-bar__btn" type="button" data-add>${esc(t('add'))}</button>
+        <div class="pp-bar__txt">
+          <span class="pp-bar__head"><span class="pp-bar__name">${esc(name)}</span><span class="pp-bar__sku" data-sku-mini>${esc(p.sku || '')}</span></span>
+          <span class="pp-bar__price" data-price-mini></span>
+        </div>
+        <div class="pp-bar__acts">
+          <a class="btn btn--ghost btn--sm pp-bar__ask" href="page.html?p=contacts">${esc(t('askQuestion'))}</a>
+          <button class="btn btn--accent pp-bar__btn" type="button" data-add>${esc(t('add'))}</button>
+        </div>
       </div>`;
   root.querySelector(':scope > noscript')?.remove();
   root.setAttribute('aria-busy', 'false');
@@ -497,6 +559,8 @@ async function renderRest() {
   bindDownloads();
   bindMore();
   bindReveal();
+  syncPalettesUI();
+  updateJumps();
   watchKinds(host, onKind);
 
   root.dataset.complete = '1';
@@ -572,14 +636,31 @@ function renderBack() {
 function galleryImages(p) {
   const name = L(p.name);
   const seen = new Set();
+  const seenBases = new Set();
   const list = [];
   (p.images || []).forEach((src, i) => {
     const im = imgOf(src, (p.image_meta || [])[i], name);
-    if (!im || seen.has(im.src)) return;
+    if (!im || seen.has(im.src) || (im.base && seenBases.has(im.base))) return;
     seen.add(im.src);
+    if (im.base) seenBases.add(im.base);
     // every gallery image gets a real text alternative: the client's own alt, else product name + position
     if (!im.own || list.some((x) => x.alt === im.alt)) im.alt = `${name}: ${t('image').toLowerCase()} ${list.length + 1}`;
     list.push(im);
+  });
+  let appended = 0;
+  (p.project_images || []).forEach((src, i) => {
+    if (appended >= 2) return;
+    const meta = (p.project_image_meta || [])[i];
+    if (meta?.is_project === false) return;
+    const im = imgOf(src, meta, name);
+    if (!im || im.kind !== 'photo') return;
+    if (seen.has(im.src) || (im.base && seenBases.has(im.base))) return;
+    seen.add(im.src);
+    if (im.base) seenBases.add(im.base);
+    im.kind = 'photo';
+    if (!im.own || list.some((x) => x.alt === im.alt)) im.alt = `${name}: ${t('projects').toLowerCase()}, ${t('image').toLowerCase()} ${appended + 1}`;
+    list.push(im);
+    appended++;
   });
   return list;
 }
@@ -600,7 +681,7 @@ function galleryHTML(p) {
         ${imgs
           .map(
             (im, i) => `<button class="pp-thumb" type="button" aria-current="${i === 0 ? 'true' : 'false'}" aria-label="${esc(t('image'))} ${i + 1} ${esc(t('of'))} ${imgs.length}" data-thumb="${i}" data-kind="${kindOf(im)}">
-            <img src="${esc(small(tight(im)))}" alt="" width="96" height="96" loading="${i < 5 ? 'eager' : 'lazy'}" decoding="async">
+            <img src="${esc(small(tight(im)))}" alt="" width="96" height="96" loading="eager" decoding="async">
           </button>`
           )
           .join('')}
@@ -639,10 +720,37 @@ function galleryHTML(p) {
 
 /* buy panel */
 const attrsOf = (p) => (p.attributes || []).filter((a) => a && Array.isArray(a.values) && a.values.length);
+const isSolarProduct = (p) => (p.categories || []).includes('solar-furniture') || /solar/i.test(`${p.sku || ''} ${p.slug || ''}`);
+function updateJumps() {
+  const nav = root.querySelector('[data-jumps]');
+  const host = root.querySelector('[data-rest]');
+  if (!nav || !host) return;
+  const items = [];
+  if (host.querySelector('#configurations') && state.configs.length >= 2) {
+    items.push({ href: '#configurations', label: `${UI[lang].jump.configs} · ${state.configs.length}` });
+  }
+  const dlSec = host.querySelector('#downloads');
+  if (dlSec) {
+    const docCount = dlSec.querySelectorAll('.pp-file:not(.pp-file--3d)').length;
+    const cadCount = (state.product.downloads?.files_3d || []).filter((x) => x && x.available !== false).length;
+    const total = docCount + cadCount;
+    if (total > 0) items.push({ href: '#downloads', label: `${UI[lang].jump.downloads} · ${total}` });
+  }
+  if (host.querySelector('#palettes')) {
+    items.push({ href: '#palettes', label: UI[lang].jump.colours });
+  }
+  if (host.querySelector('#projects') && state.projects.length > 0) {
+    items.push({ href: '#projects', label: `${UI[lang].jump.projects} · ${state.projects.length}` });
+  }
+  if (!items.length) { nav.hidden = true; nav.textContent = ''; return; }
+  nav.innerHTML = items.map((it) => `<a class="pp-jump" href="${it.href}">${esc(it.label)}</a>`).join('');
+  nav.hidden = false;
+}
 function buyHTML(p) {
   const attrs = attrsOf(p);
   const cat = state.category;
   const cfg = configLabelInfo(p);
+  const warrantyTxt = isSolarProduct(p) ? UI[lang].trust.warrantySolar : UI[lang].trust.warranty;
   return `
   <div class="pp-buy" data-buy>
     <div class="pp-buy__in">
@@ -652,7 +760,7 @@ function buyHTML(p) {
       </p>
       <h1 class="pp-title${L(p.name).length > 21 ? ' pp-title--long' : ''}" data-long="${L(p.name).length > 21 ? 1 : 0}">${titleHTML(p)}</h1>
       <div class="pp-meta">
-        <p class="pp-sku"><span>${esc(t('sku'))}</span> <b data-sku>${esc(p.sku || '')}</b></p>
+        <p class="pp-sku"><span>${esc(t('sku'))}</span> <b data-sku>${esc(p.sku || '')}</b><button class="pp-copy-sku" type="button" data-copy-sku aria-label="${esc(t('copySku'))}" title="${esc(t('copySku'))}">${ICON.copy}</button></p>
         <p class="pp-price" data-price></p>
       </div>
       ${attrs.length ? `<div class="pp-opts" id="options" data-opts>${attrs.map((a, i) => optionHTML(a, i)).join('')}</div>` : ''}
@@ -669,25 +777,34 @@ function buyHTML(p) {
       </div>
       <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-pp-status></div>
       <p class="pp-summary" data-summary></p>
+      <nav class="pp-jumps" data-jumps aria-label="${esc(t('jumpNav'))}" hidden></nav>
+      <div class="pp-trust">
+        <a href="page.html?p=about">${esc(UI[lang].trust.made)}</a>
+        <a href="page.html?p=warranty">${esc(warrantyTxt)}</a>
+        <a href="page.html?p=delivery">${esc(UI[lang].trust.delivery)}</a>
+        <a href="page.html?p=payment">${esc(UI[lang].trust.quote)}</a>
+      </div>
     </div>
   </div>`;
 }
-/* The product code stays on one line. Only when it cannot fit the column does the title first get smaller and,
-   as the last resort, break after a dot. Re-checked when the column width or the font changes. */
+/* The product code stays on one line. Only when it cannot fit the column or the title wraps past 2 lines
+   does the title step down (--long, --tight, --xtight) and, as the last resort, break after a dot. */
 let titleRO = null;
 function fitTitle() {
   const h = root.querySelector('.pp-title');
-  const c = h?.querySelector('.pp-title__code');
-  if (!h || !c) return;
+  if (!h) return;
+  const c = h.querySelector('.pp-title__code');
   const long = h.dataset.long === '1';
-  const code = c.textContent;
+  const code = c ? c.textContent : '';
   h.classList.toggle('pp-title--long', long);
-  h.classList.remove('pp-title--break', 'pp-title--tight');
-  c.textContent = code; // no break opportunities inside the code by default
-  const over = () => c.getBoundingClientRect().width > h.clientWidth + 0.5;
-  if (!long && over()) h.classList.add('pp-title--long');
-  if (over()) h.classList.add('pp-title--tight');
-  if (over()) {
+  h.classList.remove('pp-title--break', 'pp-title--tight', 'pp-title--xtight');
+  if (c) c.textContent = code; // no break opportunities inside the code by default
+  const over = () => !!c && c.getBoundingClientRect().width > h.clientWidth + 0.5;
+  const linesOver = () => h.getBoundingClientRect().height > parseFloat(getComputedStyle(h).lineHeight) * 2.15;
+  if (!long && (over() || linesOver())) h.classList.add('pp-title--long');
+  if (over() || linesOver()) h.classList.add('pp-title--tight');
+  if (linesOver()) h.classList.add('pp-title--xtight');
+  if (c && over()) {
     h.classList.add('pp-title--break');
     c.innerHTML = codeHTML(code); // <wbr> after each dot
   }
@@ -720,15 +837,16 @@ function configLabelInfo(p) {
 function configLabel(p) {
   return configLabelInfo(p).text;
 }
+const slashWbr = (s) => esc(s).replace(/(\p{L})\/(\p{L})/gu, '$1/<wbr>$2');
 function titleHTML(p) {
   const name = L(p.name);
   const sku = String(p.sku || '');
   // keep the product code unbroken so long names wrap between the words and the code
   if (sku && name.includes(sku)) {
     const i = name.indexOf(sku);
-    return `${esc(name.slice(0, i))}<span class="pp-title__code">${esc(sku)}</span>${esc(name.slice(i + sku.length))}`;
+    return `${slashWbr(name.slice(0, i))}<span class="pp-title__code">${esc(sku)}</span>${slashWbr(name.slice(i + sku.length))}`;
   }
-  return esc(name);
+  return slashWbr(name);
 }
 function defaultSelection(a) {
   const set = new Set();
@@ -866,17 +984,30 @@ function textHTML(txt) {
 function specsHTML(p) {
   const hasLv = !!(p.specs?.lv?.length);
   const rows = lang === 'lv' && hasLv ? p.specs.lv : p.specs?.en || [];
-  if (!rows.length) return '';
+  const dim = p.downloads?.dimensions;
+  const dimSrc = dim?.available !== false ? (dim?.local || '') : '';
+  const dimType = String(dim?.type || dimSrc.split(/[?#]/)[0].split('.').pop() || '').toLowerCase();
+  const hasBlueprint = !!(dimSrc && /^(png|webp|jpe?g)$/i.test(dimType));
+  state.blueprint = hasBlueprint ? { src: dimSrc, alt: `${L(p.name)}: ${UI[lang].docs.dimensions}`, kind: 'render' } : null;
+  if (!rows.length && !hasBlueprint) return '';
   const fb = lang === 'lv' && !hasLv ? ' lang="en"' : '';
   const cap = (s) => { const x = String(s).toLowerCase(); return x.charAt(0).toUpperCase() + x.slice(1); };
-  return `<h3>${esc(t('specs'))}</h3>
-  <dl class="pp-specs"${fb}>${rows
-    .filter(([k]) => !/pallet|palet/i.test(String(k)))
-    .map(([k, v]) => {
-      const lines = String(v || '').split(/\n+/).map((s) => tidy(s.replace(/^[•\-–]\s*/, ''))).filter((s) => s && !/^(more about|vairāk par)/i.test(s));
-      return `<div><dt>${esc(cap(k))}</dt><dd>${lines.map((s) => `<span>${esc(s)}</span>`).join('')}</dd></div>`;
-    })
-    .join('')}</dl>`;
+  const bpHTML = hasBlueprint
+    ? `<button class="pp-blueprint" type="button" data-blueprint aria-label="${esc(`${t('blueprintZoom')}: ${L(p.name)}`)}">
+        <img src="${esc(dimSrc)}" alt="${esc(`${L(p.name)}: ${UI[lang].docs.dimensions}`)}" loading="lazy" decoding="async">
+        <span class="pp-blueprint__zoom" aria-hidden="true">${ICON.zoom}</span>
+      </button>`
+    : '';
+  const dlHTML = rows.length
+    ? `<dl class="pp-specs"${fb}>${rows
+        .filter(([k]) => !/pallet|palet/i.test(String(k)))
+        .map(([k, v]) => {
+          const lines = String(v || '').split(/\n+/).map((s) => tidy(s.replace(/^[•\-–]\s*/, ''))).filter((s) => s && !/^(more about|vairāk par)/i.test(s));
+          return `<div><dt>${esc(cap(k))}</dt><dd>${lines.map((s) => `<span>${esc(s)}</span>`).join('')}</dd></div>`;
+        })
+        .join('')}</dl>`
+    : '';
+  return `<h3>${esc(t('specs'))}</h3>${bpHTML}${dlHTML}`;
 }
 function descriptionHTML(p) {
   const hasLvBlocks = !!(p.description_blocks?.lv?.length);
@@ -968,16 +1099,21 @@ function isEnglishOnlyPdf(f, ext) {
   if (lang !== 'lv' || !/^(PDF|DOCX?)$/.test(ext)) return false;
   return !/([_-])lv([_.-]|$)/i.test(String(f.file || f.url || ''));
 }
+function docDownloadName(sku, slugLabel, ext) {
+  const clean = (s, fb) => String(s || fb).replace(/[^\w.-]+/g, '_').replace(/_+/g, '_').replace(/^[_.-]+|[_.-]+$/g, '') || fb;
+  const safeExt = String(ext || 'pdf').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'pdf';
+  return `${clean(sku, 'product')}_${clean(slugLabel, 'Document')}.${safeExt}`;
+}
 function downloadsHTML(p) {
   const d = p.downloads || {};
   const docs = [];
   ['dimensions', 'product_sheet', 'installation', 'maintenance', 'lca'].forEach((k) => {
     const f = fileOf(d[k]);
-    if (f && f.url) docs.push({ label: UI[lang].docs[k], f });
+    if (f && f.url) docs.push({ label: UI[lang].docs[k], slugLabel: UI.en.docs[k], f });
   });
   [].concat(d.other || []).forEach((x) => {
     const f = fileOf(x);
-    if (f && f.url) docs.push({ label: f.name || UI[lang].docs.other, f });
+    if (f && f.url) docs.push({ label: f.name || UI[lang].docs.other, slugLabel: f.name || UI.en.docs.other, f });
   });
   const files3d = (d.files_3d || []).map(fileOf).filter(Boolean);
   const cadGroups = groupCadFiles(files3d);
@@ -990,15 +1126,16 @@ function downloadsHTML(p) {
         ? `<p class="pp-lead">${esc(t('downloadsLead'))}</p>
     <ul class="pp-files">
       ${docs
-        .map(({ label, f }) => {
+        .map(({ label, slugLabel, f }) => {
           const ext = extOf(f) || 'PDF';
           const enPdf = isEnglishOnlyPdf(f, ext);
+          const dlFile = docDownloadName(p.sku, slugLabel, ext);
           return `<li class="pp-file">
           <span class="pp-file__ext">${esc(ext)}</span>
           <span class="pp-file__name">${esc(label)}${f.size || enPdf ? `<small>${f.size ? esc(f.size) : ''}${enPdf ? `<span class="pp-file__lang" lang="en">${f.size ? ' · ' : ''}EN</span>` : ''}</small>` : ''}</span>
           <span class="pp-file__acts">
             ${f.view ? `<a class="pp-file__act" href="${esc(f.view)}" target="_blank" rel="noopener" aria-label="${esc(`${t('view')}: ${label}`)}">${ICON.eye}<span>${esc(t('view'))}</span></a>` : ''}
-            <a class="pp-file__act" href="${esc(f.url)}" download="${esc(f.file || '')}" aria-label="${esc(`${t('download')}: ${label}`)}">${ICON.down}<span>${esc(t('download'))}</span></a>
+            <a class="pp-file__act" href="${esc(f.url)}" download="${esc(dlFile)}" aria-label="${esc(`${t('download')}: ${label}`)}">${ICON.down}<span>${esc(t('download'))}</span></a>
           </span>
         </li>`;
         })
@@ -1011,7 +1148,6 @@ function downloadsHTML(p) {
         ? `<div class="pp-3d${authed ? ' is-unlocked' : ''}" data-3d>
       <h3 class="pp-h3">${esc(t('files3d'))}</h3>
       <p class="pp-lead" data-3d-lead aria-live="polite">${esc(authed ? t('unlocked') : t('files3dLead'))}</p>
-      <button class="btn btn--ghost btn--sm pp-3d__login" type="button" data-3d-login data-3d-label="${esc(t('files3d'))}" ${authed ? 'hidden' : ''}>${ICON.lock}<span>${esc(t('loginToDownload'))}</span></button>
       <p class="pp-3d__user" data-3d-user ${authed ? '' : 'hidden'}><span>${esc(t('loggedAs'))} <b data-3d-name></b></span><button class="pp-3d__out" type="button" data-3d-logout>${esc(t('logout'))}</button></p>
       <ul class="pp-files">
         ${cadGroups
@@ -1078,6 +1214,25 @@ function palGroupLabel(raw) {
   if (UI[lang].palGroup?.[key]) return UI[lang].palGroup[key];
   return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
 }
+function syncPalettesUI() {
+  const choices = state?.palChoice || {};
+  root.querySelectorAll('[data-pal-pick]').forEach((btn) => {
+    const mat = btn.dataset.palPick;
+    const on = choices[mat] === btn.dataset.palVal;
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  root.querySelectorAll('[data-pal-status]').forEach((line) => {
+    const mat = line.dataset.palStatus;
+    const val = choices[mat];
+    if (!val) {
+      line.hidden = true;
+      line.querySelector('[data-pal-status-val]').textContent = '';
+    } else {
+      line.querySelector('[data-pal-status-val]').textContent = val;
+      line.hidden = false;
+    }
+  });
+}
 function palettesHTML(p) {
   const matSet = [...new Set([...(Array.isArray(p.palettes) ? p.palettes : []), ...(p.materials || [])])];
   const imgKeys = (Array.isArray(p.palettes) && p.palettes.length ? p.palettes : p.materials || []).filter((m) => DB.palettes?.[m]?.image);
@@ -1085,6 +1240,11 @@ function palettesHTML(p) {
   const totalCards = imgKeys.length + (showCorten ? 1 : 0);
   state.palettes = [];
   if (!totalCards) return '';
+  const choices = state.palChoice || {};
+  const statusLine = (mat) => `<p class="pp-pal__picked" data-pal-status="${esc(mat)}" aria-live="polite"${choices[mat] ? '' : ' hidden'}>
+    <span>${esc(t('selectedQuote'))}: <b data-pal-status-val>${esc(choices[mat] || '')}</b></span>
+    <button type="button" class="pp-pal__clear" data-pal-clear="${esc(mat)}">${esc(t('clear'))}</button>
+  </p>`;
   const cards = imgKeys.map((m) => {
     const pal = DB.palettes[m];
     const title = UI[lang].palette[m] || L(pal.name) || m;
@@ -1095,6 +1255,7 @@ function palettesHTML(p) {
     const noteText = pal.note ? L(pal.note) : '';
     const noteFallbackEn = !!(lang === 'lv' && pal.note && typeof pal.note === 'object' && !String(pal.note.lv || '').trim() && String(pal.note.en || '').trim());
     const idx = state.palettes.push({ ...im, alt, kind: 'render' }) - 1;
+    const isSteelSwatches = m === 'steel' && groups.length > 0;
     const swatchesHTML = groups.length
       ? `<div class="pp-pal__groups">${groups
           .map(
@@ -1104,11 +1265,13 @@ function palettesHTML(p) {
               .map((c) => {
                 const code = String(c.code || '').replace(/^RAL\s*/i, 'RAL ');
                 const cname = cleanPalColorName(c.name);
+                const fullVal = code + (cname ? ` ${cname}` : '');
                 const hex = c.hex && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '';
-                return `<span class="pp-pal__sw" title="${esc(`${code} ${cname}`)}">
-                  ${hex ? `<span class="pp-pal__chip" style="background:${hex}" aria-hidden="true"></span>` : `<span class="pp-pal__chip" aria-hidden="true"></span>`}
+                const on = choices.steel === fullVal;
+                return `<button type="button" class="pp-pal__sw" data-pal-pick="steel" data-pal-val="${esc(fullVal)}" aria-pressed="${on}" title="${esc(fullVal)}">
+                  <span class="pp-pal__chip"${hex ? ` style="background:${hex}"` : ''} aria-hidden="true"><span class="pp-pal__tick">${ICON.check}</span></span>
                   <span class="pp-pal__swtxt"><b>${esc(code)}</b>${cname ? `<span>${esc(cname)}</span>` : ''}</span>
-                </span>`;
+                </button>`;
               })
               .join('')}</div>
           </div>`
@@ -1116,27 +1279,43 @@ function palettesHTML(p) {
           .join('')}</div>`
       : '';
     const stainHTML = stains.length
-      ? `<div class="pp-pal__tags">${stains.map((s) => `<span class="pp-pal__tag">${esc(typeof s === 'object' ? L(s.name || s.label || s.code) : s)}</span>`).join('')}</div>`
+      ? `<div class="pp-pal__tags">${stains.map((s) => {
+          const lbl = typeof s === 'object' ? L(s.name || s.label || s.code) : String(s);
+          const on = choices.pine === lbl;
+          return `<button type="button" class="pp-pal__tag" data-pal-pick="pine" data-pal-val="${esc(lbl)}" aria-pressed="${on}">${esc(lbl)}</button>`;
+        }).join('')}</div>`
       : '';
-    const tropHTML = m === 'tropical' ? `<div class="pp-pal__tags">${UI[lang].tropicalTags.map((tg) => `<span class="pp-pal__tag">${esc(tg)}</span>`).join('')}</div>` : '';
+    const tropHTML = m === 'tropical'
+      ? `<div class="pp-pal__tags">${UI[lang].tropicalTags.map((tg) => {
+          const on = choices.tropical === tg;
+          return `<button type="button" class="pp-pal__tag" data-pal-pick="tropical" data-pal-val="${esc(tg)}" aria-pressed="${on}">${esc(tg)}</button>`;
+        }).join('')}</div>`
+      : '';
     const imgSizes = m === 'steel' && totalCards > 1
       ? '(min-width: 800px) 42vw, 92vw'
       : totalCards <= 2
         ? '(min-width: 800px) 48vw, 92vw'
         : '(min-width: 1200px) 38vw, 92vw';
-    return `<figure class="pp-pal__item" data-material="${esc(m)}">
+    const imgBtn = `<button class="pp-pal__img" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">
+            ${picture(im, { sizes: imgSizes, alt })}
+          </button>`;
+    const mediaHTML = isSteelSwatches
+      ? `${noteText ? `<p class="pp-pal__note"${noteFallbackEn ? ' lang="en"' : ''}>${esc(noteText)}</p>` : ''}
+         ${statusLine('steel')}
+         <details class="pp-pal__chart"><summary>${esc(t('fullChart'))}${ic('caret-down', 'icon--sm')}</summary><div class="pp-pal__chart-body">${imgBtn}</div></details>`
+      : `${imgBtn}
+         ${noteText ? `<p class="pp-pal__note"${noteFallbackEn ? ' lang="en"' : ''}>${esc(noteText)}</p>` : ''}
+         ${tropHTML}
+         ${stainHTML}
+         ${m === 'pine' || m === 'tropical' ? statusLine(m) : ''}`;
+    return `<figure class="pp-pal__item${isSteelSwatches ? ' pp-pal__item--vector' : ''}" data-material="${esc(m)}">
       <div class="pp-pal__head">
         <figcaption class="pp-pal__mat">${esc(title)}</figcaption>
         <button class="pp-pal__zoom" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">${ICON.zoom}</button>
       </div>
       <div class="pp-pal__body">
         <div class="pp-pal__media">
-          <button class="pp-pal__img" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">
-            ${picture(im, { sizes: imgSizes, alt })}
-          </button>
-          ${noteText ? `<p class="pp-pal__note"${noteFallbackEn ? ' lang="en"' : ''}>${esc(noteText)}</p>` : ''}
-          ${tropHTML}
-          ${stainHTML}
+          ${mediaHTML}
         </div>
         ${swatchesHTML}
       </div>
@@ -1423,6 +1602,8 @@ function updateBuy(userAction = true, extraNotice = '') {
   if (mini) mini.innerHTML = priceHTML;
   const skuEl = root.querySelector('[data-sku]');
   if (skuEl) skuEl.textContent = c.sku;
+  const skuMini = root.querySelector('[data-sku-mini]');
+  if (skuMini) skuMini.textContent = c.sku;
 
   attrsOf(p).forEach((a, i) => {
     const sec = root.querySelector(`[data-opt="${i}"]`);
@@ -1454,16 +1635,18 @@ function updateBuy(userAction = true, extraNotice = '') {
   });
 
   const sum = selectionSummary();
+  const palEntries = Object.entries(state.palChoice || {}).filter(([, val]) => val);
   const sEl = root.querySelector('[data-summary]');
   if (sEl) {
-    sEl.innerHTML = sum.length
-      ? `<span class="pp-summary__k">${esc(t('summary'))}</span><span class="pp-summary__v">${sum
-          .map((o) => {
-            const labels = o.values.map((v) => L(v.label));
-            const txt = labels.map((lbl) => (isBoolLabel(lbl) ? `${L(o.attr.name)}: ${lbl}` : lbl)).join(', ');
-            return `<span>${esc(txt)}</span>`;
-          })
-          .join('')}</span>`
+    const parts = sum.map((o) => {
+      const labels = o.values.map((v) => L(v.label));
+      return labels.map((lbl) => (isBoolLabel(lbl) ? `${L(o.attr.name)}: ${lbl}` : lbl)).join(', ');
+    });
+    palEntries.forEach(([mat, val]) => {
+      parts.push(`${UI[lang].palette[mat] || mat}: ${val}`);
+    });
+    sEl.innerHTML = parts.length
+      ? `<span class="pp-summary__k">${esc(t('summary'))}</span><span class="pp-summary__v">${parts.map((txt) => `<span>${esc(txt)}</span>`).join('')}</span>`
       : '';
   }
   const w = root.querySelector('[data-wish]');
@@ -1496,8 +1679,45 @@ function updateBuy(userAction = true, extraNotice = '') {
     announceStatus(parts.join(' · '));
   }
 }
+function currentOptionsForQuote() {
+  const both = (fn) => ({ en: fn('en'), lv: fn('lv') });
+  const options = selectionSummary().map(({ attr, values }) => ({
+    name: attr.name,
+    value: both((l) => values.map((v) => (typeof v.label === 'object' ? v.label[l] || v.label.en : v.label)).join(', ')),
+  }));
+  Object.entries(state.palChoice || {}).forEach(([mat, val]) => {
+    if (!val) return;
+    options.push({
+      name: { en: UI.en.palette[mat] || mat, lv: UI.lv.palette[mat] || mat },
+      value: { en: val, lv: val },
+    });
+  });
+  return options;
+}
+function copyText(txt) {
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+  }
+  fallbackCopy(txt);
+  return Promise.resolve();
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;left:-9999px;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch { /* ignore */ }
+  ta.remove();
+}
 function bindBuy() {
   const p = state.product;
+  root.querySelector('[data-copy-sku]')?.addEventListener('click', () => {
+    const sku = computed().sku || p.sku || '';
+    if (!sku) return;
+    copyText(sku).then(() => shop.toast(UI[lang].skuCopied(sku)));
+  });
   root.querySelectorAll('button.pp-opt__head').forEach((head) => {
     head.addEventListener('click', () => {
       const sec = head.closest('.pp-opt');
@@ -1555,11 +1775,7 @@ function bindBuy() {
   root.querySelectorAll('[data-add]').forEach((b) =>
     b.addEventListener('click', () => {
       const c = computed();
-      const both = (fn) => ({ en: fn('en'), lv: fn('lv') });
-      const options = selectionSummary().map(({ attr, values }) => ({
-        name: attr.name,
-        value: both((l) => values.map((v) => (typeof v.label === 'object' ? v.label[l] || v.label.en : v.label)).join(', ')),
-      }));
+      const options = currentOptionsForQuote();
       const chosenImg = c.variation?.image || (p.images || [])[0] || '';
       const item = chosenImg
         ? { ...p, from: state.category?.slug || '', images: [chosenImg, ...(p.images || []).filter((x) => x !== chosenImg)], image: chosenImg }
@@ -1576,7 +1792,18 @@ function bindBuy() {
 
   const w = root.querySelector('[data-wish]');
   w.addEventListener('click', () => {
-    shop.wishlist.toggle({ ...p, from: state.category?.slug || '' });
+    const c = computed();
+    const chosenImg = c.variation?.image || (p.images || [])[0] || '';
+    const wishItem = {
+      ...p,
+      sku: c.sku,
+      price_from_eur: c.hasPrice ? c.price : p.price_from_eur,
+      image: chosenImg,
+      images: chosenImg ? [chosenImg, ...(p.images || []).filter((x) => x !== chosenImg)] : p.images,
+      options: currentOptionsForQuote(),
+      from: state.category?.slug || '',
+    };
+    shop.wishlist.toggle(wishItem);
     updateBuy(false);
     if (!reduceMotion()) w.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' });
   });
@@ -2023,20 +2250,64 @@ function bindReveal() {
   els.forEach((e) => io.observe(e));
 }
 let barIO = null;
+let footerIO = null;
+let footerBound = false;
+let barState = { buyOut: false, footerInView: false };
+let barSync = null;
 function bindBar() {
   const bar = root.querySelector('[data-bar]');
   const main = root.querySelector('[data-add-main]');
   barIO?.disconnect();
+  footerIO?.disconnect();
+  barState = { buyOut: false, footerInView: false };
   if (!bar || !main || !('IntersectionObserver' in window)) return;
   bar.hidden = false;
-  bar.setAttribute('inert', '');
+  bar.inert = true;
+  const apply = () => {
+    const show = barState.buyOut && !barState.footerInView;
+    bar.classList.toggle('is-show', show);
+    bar.inert = !show;
+    document.documentElement.classList.toggle('pp-has-bar', show);
+  };
+  barSync = apply;
   barIO = new IntersectionObserver(([en]) => {
-    const past = !en.isIntersecting && en.boundingClientRect.top < 0;
-    bar.classList.toggle('is-on', past);
-    bar.toggleAttribute('inert', !past);
-    document.documentElement.classList.toggle('pp-has-bar', past);
+    barState.buyOut = !en.isIntersecting && en.boundingClientRect.top < 0;
+    apply();
   }, { threshold: 0 });
   barIO.observe(main);
+
+  const watchFooter = () => {
+    footerIO?.disconnect();
+    const footer = document.querySelector('.site-footer, [data-mf-footer]');
+    if (!footer) {
+      barState.footerInView = false;
+      apply();
+      return false;
+    }
+    const r = footer.getBoundingClientRect();
+    barState.footerInView = r.top < window.innerHeight && r.bottom > 0;
+    apply();
+    footerIO = new IntersectionObserver(([en]) => {
+      barState.footerInView = en.isIntersecting;
+      apply();
+    }, { threshold: 0 });
+    footerIO.observe(footer);
+    return true;
+  };
+  watchFooter();
+  bindBar.retryFooter = () => {
+    watchFooter();
+    barSync?.();
+  };
+  if (!footerBound) {
+    footerBound = true;
+    document.addEventListener('mf:layout', () => {
+      if (root.querySelector('[data-bar]')) bindBar.retryFooter?.();
+    });
+    document.addEventListener('mf:lang', () => {
+      if (root.querySelector('[data-bar]')) setTimeout(() => bindBar.retryFooter?.(), 60);
+    });
+  }
 }
 
 /* ---------- not found ---------- */
@@ -2080,7 +2351,7 @@ function renderNotFound() {
 function setProduct(product) {
   const selection = new Map();
   attrsOf(product).forEach((a, i) => selection.set(i, defaultSelection(a)));
-  state = { product, family: null, configs: [], selection, qty: 1, images: [], origImages: [], origSlide0: null, slide0Override: null, projects: [], palettes: [], category: null, goTo: null };
+  state = { product, family: null, configs: [], selection, palChoice: {}, blueprint: null, qty: 1, images: [], origImages: [], origSlide0: null, slide0Override: null, projects: [], palettes: [], category: null, goTo: null };
   // 1) explicit ?sku= pre-selection (case-insensitive match against product.variations)
   const wantSku = String(qs.get('sku') || '').trim().toLowerCase();
   if (wantSku && Array.isArray(product.variations)) {

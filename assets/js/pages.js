@@ -198,6 +198,34 @@ async function renderRequirements() {
       li.hidden = !vis; if (vis) shown++;
     });
     $$('.req-sec', list).forEach((s) => { s.hidden = !$$('.req-item', s).some((li) => !li.hidden); });
+    if (tocEl) {
+      const tocNav = tocEl.closest('.req-toc');
+      if (tocNav) tocNav.hidden = shown === 0;
+      $$('li', tocEl).forEach((li) => {
+        const a = $('a[href^="#"]', li);
+        const sec = a && document.getElementById(a.getAttribute('href').slice(1));
+        li.hidden = !sec || sec.hidden;
+      });
+    }
+    let emptyEl = $('[data-req-empty]', list);
+    if (shown === 0) {
+      if (!emptyEl) {
+        emptyEl = document.createElement('div');
+        emptyEl.className = 'empty req-empty';
+        emptyEl.setAttribute('data-req-empty', '');
+        emptyEl.innerHTML = '<p>No requirements match your search.</p><button type="button" class="btn btn--sm btn--ghost" data-req-reset>Clear filter</button>';
+        list.appendChild(emptyEl);
+        $('[data-req-reset]', emptyEl)?.addEventListener('click', () => {
+          if (find) find.value = '';
+          const allBtn = $('[data-filter="all"]');
+          if (allBtn) allBtn.click();
+          else apply();
+        });
+      }
+      emptyEl.hidden = false;
+    } else if (emptyEl) {
+      emptyEl.hidden = true;
+    }
     if (countEl) countEl.textContent = shown === counts.all ? `${counts.all} requirements` : `Showing ${shown} of ${counts.all}`;
   };
   chips.forEach((c) => c.addEventListener('click', () => {
@@ -225,6 +253,16 @@ function renderQA(qa) {
   if (!host || !qa || !qa.pages_checked || !(qa.journey && qa.journey.steps && qa.journey.steps.length)) return;
   host.closest('section').hidden = false;
   const lh = qa.lighthouse || {};
+  const perfs = (lh.pages || []).map((p) => Number(p.perf)).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  const perfMin = perfs.length ? perfs[0] : lh.performance;
+  const perfMax = perfs.length ? perfs[perfs.length - 1] : lh.performance;
+  const perfMed = perfs.length
+    ? (perfs.length % 2 ? perfs[(perfs.length - 1) / 2] : Math.round((perfs[perfs.length / 2 - 1] + perfs[perfs.length / 2]) / 2))
+    : lh.performance;
+  const perfLabel = perfs.length
+    ? `Lighthouse mobile (${perfs.length} pages, median ${perfMed}): performance / accessibility`
+    : 'Lighthouse mobile: performance / accessibility';
+  const perfValue = perfs.length ? `${perfMin}–${perfMax} / ${lh.accessibility}` : `${lh.performance} / ${lh.accessibility}`;
   const steps = (qa.journey && qa.journey.steps) || [];
   const okSteps = steps.filter((s) => s.ok).length;
   host.innerHTML = `
@@ -233,7 +271,7 @@ function renderQA(qa) {
       <div class="facts__item"><dt class="facts__label">Pages × widths checked</dt><dd class="facts__value t-num">${esc(qa.pages_checked ?? '–')}</dd></div>
       <div class="facts__item"><dt class="facts__label">Console errors</dt><dd class="facts__value t-num">${esc(qa.console_errors ?? '–')}</dd></div>
       <div class="facts__item"><dt class="facts__label">Horizontal scroll found</dt><dd class="facts__value t-num">${esc(qa.overflow_pages ?? '–')}</dd></div>
-      ${lh.performance != null ? `<div class="facts__item"><dt class="facts__label">Lighthouse mobile, lowest of ${(lh.pages || []).length || ''} pages: performance / accessibility</dt><dd class="facts__value t-num">${esc(lh.performance)} / ${esc(lh.accessibility)}</dd></div>` : ''}
+      ${lh.performance != null || perfs.length ? `<div class="facts__item"><dt class="facts__label">${esc(perfLabel)}</dt><dd class="facts__value t-num">${esc(perfValue)}</dd></div>` : ''}
     </dl>
     <ol class="req-steps">${steps.map((s) => `<li class="${s.ok ? 'is-ok' : 'is-fail'}">${s.ok ? icon('check') : icon('x')}<span>${esc(s.name)}</span></li>`).join('')}</ol>
     <p class="t-small t-muted">Last run: ${esc(qa.run_at || '')}. Widths: ${esc((qa.viewports || []).join(', '))} px. Browser: ${esc(qa.browser || 'Chromium')}.</p>`;
@@ -283,7 +321,103 @@ async function renderPage() {
         <div class="prose pg-prose"${isFallbackEn ? ' lang="en"' : ''}>${body}</div>
       </article>
     </div>`;
+  if (slug === 'contacts') mountContactForm($('.pg-article', host));
   fixLinks(host);
+}
+
+function mountContactForm(article) {
+  if (!article) return;
+  const lv = lang() === 'lv';
+  const sec = document.createElement('section');
+  sec.className = 'ct-form-sec';
+  sec.setAttribute('aria-labelledby', 'ct-form-title');
+  sec.innerHTML = `
+    <h2 id="ct-form-title">${lv ? 'Nosūtīt ziņu' : 'Send a message'}</h2>
+    <p class="ct-form-sec__note">${lv ? 'Demo forma — šajā prototipā nekas netiek nosūtīts.' : 'Demo form — nothing is actually sent in this prototype.'}</p>
+    <div class="ct-form__summary" role="alert" tabindex="-1" data-ct-summary hidden></div>
+    <form class="ct-form" novalidate data-ct-form>
+      <div class="ct-form__row">
+        <div class="ct-field">
+          <label for="ct-name">${lv ? 'Vārds, uzvārds' : 'Name'} <span class="req-mark" aria-hidden="true">*</span></label>
+          <input class="input" id="ct-name" name="name" type="text" autocomplete="name" required aria-required="true">
+          <p class="ct-field__err" id="ct-name-err" data-err="name" hidden></p>
+        </div>
+        <div class="ct-field">
+          <label for="ct-email">${lv ? 'E-pasts' : 'E-mail'} <span class="req-mark" aria-hidden="true">*</span></label>
+          <input class="input" id="ct-email" name="email" type="email" autocomplete="email" required aria-required="true">
+          <p class="ct-field__err" id="ct-email-err" data-err="email" hidden></p>
+        </div>
+      </div>
+      <div class="ct-field">
+        <label for="ct-company">${lv ? 'Uzņēmums / projekts' : 'Company / project'}</label>
+        <input class="input" id="ct-company" name="company" type="text" autocomplete="organization">
+      </div>
+      <div class="ct-field">
+        <label for="ct-message">${lv ? 'Ziņa' : 'Message'} <span class="req-mark" aria-hidden="true">*</span></label>
+        <textarea id="ct-message" name="message" required aria-required="true"></textarea>
+        <p class="ct-field__err" id="ct-message-err" data-err="message" hidden></p>
+      </div>
+      <div class="ct-form__actions">
+        <button class="btn btn--accent" type="submit">${lv ? 'Nosūtīt ziņu' : 'Send message'}</button>
+        <span class="t-micro t-muted">${lv ? '* Obligātie lauki' : '* Required fields'}</span>
+      </div>
+    </form>
+    <div class="ct-form__success" role="status" aria-live="polite" tabindex="-1" data-ct-success hidden>
+      <h3>${lv ? 'Demo: ziņa apstiprināta' : 'Demo: message validated'}</h3>
+      <p>${lv ? 'Paldies! Šajā demo nekas netiek nosūtīts. Sazinieties tieši pa e-pastu info@metalfabrik.eu.' : 'Thanks! Nothing was sent in this demo. To reach Metalfabrik directly, write to info@metalfabrik.eu.'}</p>
+      <p><button type="button" class="btn btn--sm btn--ghost" data-ct-again>${lv ? 'Nosūtīt vēl vienu demo ziņu' : 'Send another demo message'}</button></p>
+    </div>`;
+  article.appendChild(sec);
+  const form = $('[data-ct-form]', sec);
+  const summary = $('[data-ct-summary]', sec);
+  const success = $('[data-ct-success]', sec);
+  const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const clearFieldErr = (name) => {
+    const input = form.elements[name];
+    const err = $(`[data-err="${name}"]`, form);
+    if (input) { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+    if (err) { err.textContent = ''; err.hidden = true; }
+  };
+  ['name', 'email', 'message'].forEach((n) => {
+    form.elements[n]?.addEventListener('input', () => clearFieldErr(n));
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const errs = [];
+    const nameVal = form.elements.name.value.trim();
+    const emailVal = form.elements.email.value.trim();
+    const msgVal = form.elements.message.value.trim();
+    ['name', 'email', 'message'].forEach(clearFieldErr);
+    if (!nameVal) errs.push(['name', 'ct-name', lv ? 'Lūdzu, ievadiet savu vārdu.' : 'Please enter your name.']);
+    if (!emailVal) errs.push(['email', 'ct-email', lv ? 'Lūdzu, ievadiet e-pasta adresi.' : 'Please enter your e-mail address.']);
+    else if (!emailRe.test(emailVal)) errs.push(['email', 'ct-email', lv ? 'Lūdzu, ievadiet derīgu e-pasta adresi.' : 'Please enter a valid e-mail address.']);
+    if (!msgVal) errs.push(['message', 'ct-message', lv ? 'Lūdzu, uzrakstiet īsu ziņu.' : 'Please enter a message.']);
+    if (errs.length) {
+      errs.forEach(([n, id, msg]) => {
+        const input = form.elements[n];
+        const err = $(`[data-err="${n}"]`, form);
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', id + '-err');
+        err.textContent = msg;
+        err.hidden = false;
+      });
+      summary.innerHTML = `<strong>${lv ? 'Lūdzu, izlabojiet šādus laukus:' : 'Please fix the following:'}</strong><ul>${errs.map(([, id, msg]) => `<li><a href="#${id}">${esc(msg)}</a></li>`).join('')}</ul>`;
+      summary.hidden = false;
+      summary.focus();
+      return;
+    }
+    summary.hidden = true;
+    form.hidden = true;
+    success.hidden = false;
+    success.focus();
+  });
+  $('[data-ct-again]', success)?.addEventListener('click', () => {
+    form.reset();
+    ['name', 'email', 'message'].forEach(clearFieldErr);
+    success.hidden = true;
+    form.hidden = false;
+    form.elements.name?.focus();
+  });
 }
 
 const LP_FIGURE = () => `<figure class="lp-hero__media">
