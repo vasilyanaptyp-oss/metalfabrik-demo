@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · Metalfabrik</title>
+<meta name="description" content="Search Metalfabrik products by code, name, material or category, and find blog posts and information pages.">
+<meta name="theme-color" content="#F4F3EF">
+<link rel="icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<link rel="preload" href="assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
+<link rel="preload" href="data/search-index.json" as="fetch" type="application/json" crossorigin>
+<link rel="modulepreload" href="assets/js/i18n.js">
+<link rel="modulepreload" href="assets/js/breadcrumbs.js">
+<link rel="modulepreload" href="assets/js/search.js">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/catalog.css">
+</head>
+<body data-page="search">
+<div data-site-header></div>
+<main id="main" class="sr-page" data-mf-search-page>
+  <div class="container page-top"><nav class="breadcrumbs" data-mf-crumbs aria-label="Breadcrumb"></nav></div>
+  <header class="container sr-head">
+    <h1 class="sr-head__title" data-sr-heading data-i18n="search.title">Search</h1>
+    <form class="search-field search-field--lg sr-form" role="search" action="search.html" aria-label="Search the catalogue" data-i18n-attr="aria-label:search.formLabel" data-mf-search data-no-suggest>
+      <svg class="icon icon--lg" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg>
+      <label class="visually-hidden" for="sr-q" data-i18n="search.label">Search products, codes and pages</label>
+      <input class="search-field__input sr-form__input" id="sr-q" type="search" name="q" autocomplete="off" data-i18n-attr="placeholder:search.placeholder" placeholder="Search by name, code or material">
+      <button class="btn btn--accent sr-form__btn" type="submit" data-i18n="search.submit">Search</button>
+    </form>
+    <script>
+    /* paint the heading and the query at once (search.js fills the results when the index is in) */
+    (function () { try {
+      var q = new URLSearchParams(location.search), v = (q.get('q') || '').trim(), L = q.get('lang') || localStorage.getItem('mf.lang') || 'en';
+      if (!v) return;
+      document.querySelector('[data-sr-heading]').textContent = L === 'lv' ? 'Rezultāti: “' + v + '”' : 'Results for “' + v + '”';
+      document.getElementById('sr-q').value = v;
+    } catch (x) {} })();
+    </script>
+    <div class="sr-bar">
+      <div class="sr-tabs" data-sr-tabs role="group" data-i18n-attr="aria-label:search.title" aria-label="Search"></div>
+      <p class="sr-status" data-sr-status aria-live="polite"></p>
+    </div>
+  </header>
+  <section class="container sr-body" data-sr-results></section>
+</main>
+<div data-site-footer></div>
+<script type="module" src="assets/js/layout.js"></script>
+<script type="module" src="assets/js/search.js"></script>
+</body>
+</html>

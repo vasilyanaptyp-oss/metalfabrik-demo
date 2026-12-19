@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Requirements checklist · Metalfabrik website</title>
+<meta name="description" content="Every point of the Metalfabrik website requirements document, with a live link to where it works in the new site demo.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="requirements">
+<main id="main" class="req">
+  <div class="container page-top">
+    <nav data-mf-crumbs data-crumbs-title="Requirements checklist" data-crumbs-title-lv="Prasību saraksts"></nav>
+  </div>
+
+  <header class="container req-hero">
+    <p class="t-caps t-muted">Metalfabrik.eu · new website</p>
+    <h1 class="req-hero__title">Every requirement, <span class="req-hero__accent">one click away</span></h1>
+    <p class="t-lead">Each numbered point of your requirements document, with its status and a link to the exact place in this demo where you can try it. Three labels: <strong>Working in demo</strong> (try it on this site), <strong>Shown in admin demo</strong> (the admin side, shown on your real data in the <a class="link" href="admin-demo/index.html">admin demo</a>) and <strong>In production (WordPress)</strong> (set up when the WordPress site is built).</p>
+    <p class="t-small t-muted req-lv-note" data-en="" data-lv="Šis saraksts ir angļu valodā, tāpat kā prasību dokuments."></p>
+    <dl class="facts req-facts" aria-label="Coverage">
+      <div class="facts__item"><dt class="facts__label">Requirements mapped</dt><dd class="facts__value t-num" data-count="all">134</dd></div>
+      <div class="facts__item"><dt class="facts__label">Working in demo</dt><dd class="facts__value t-num" data-count="demo">74</dd></div>
+      <div class="facts__item"><dt class="facts__label">Shown in admin demo</dt><dd class="facts__value t-num" data-count="sim">40</dd></div>
+      <div class="facts__item"><dt class="facts__label">In production (WordPress)</dt><dd class="facts__value t-num" data-count="wp">20</dd></div>
+    </dl>
+  </header>
+
+  <div class="req-tools-wrap">
+    <div class="container req-tools" role="search">
+      <div class="chip-group" role="group" aria-label="Filter by status">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-filter="demo" aria-pressed="false"><span class="req-dot req-dot--demo" aria-hidden="true"></span>Working in demo</button>
+        <button class="chip" type="button" data-filter="sim" aria-pressed="false"><span class="req-dot req-dot--sim" aria-hidden="true"></span>Shown in admin demo</button>
+        <button class="chip" type="button" data-filter="wp" aria-pressed="false"><span class="req-dot req-dot--wp" aria-hidden="true"></span>In production (WordPress)</button>
+      </div>
+      <label class="req-find">
+        <span class="visually-hidden">Find a requirement</span>
+        <svg class="icon icon--sm" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg>
+        <input class="input req-find__input" type="search" placeholder="Find by number or word, e.g. 1.3.10 or palette" data-req-find autocomplete="off">
+      </label>
+      <p class="req-tools__count t-small t-muted" aria-live="polite" data-req-count>134 requirements</p>
+    </div>
+  </div>
+
+  <div class="container req-body">
+    <nav class="req-toc" aria-label="Sections">
+      <p class="t-caps t-muted">Sections</p>
+      <ol data-req-toc></ol>
+    </nav>
+    <div class="req-list" data-req-list></div>
+  </div>
+
+  <section class="section req-find-sec" id="findings" aria-labelledby="findings-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 id="findings-title">What we found on your current site</h2>
+          <p class="t-lead">While moving your catalogue into the demo we checked every product, page and download. These points are worth a look before launch; none of them blocks the project.</p>
+        </div>
+      </div>
+      <ol class="req-findings" data-findings></ol>
+    </div>
+  </section>
+
+  <section class="section section--surface req-qa" id="qa" aria-labelledby="qa-title" hidden>
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <h2 id="qa-title">How it was checked</h2>
+          <p class="t-lead">Every page type was opened in a real browser at phone, tablet and desktop widths, and a scripted journey clicked through the site like a visitor.</p>
+        </div>
+      </div>
+      <div data-qa-summary class="req-qa__grid"></div>
+    </div>
+  </section>
+</main>
+<script type="module" src="assets/js/layout.js"></script>
+<script type="module" src="assets/js/i18n.js"></script>
+<script type="module" src="assets/js/breadcrumbs.js"></script>
+<script type="module" src="assets/js/store.js"></script>
+<script type="module" src="assets/js/search.js"></script>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>

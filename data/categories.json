@@ -1,0 +1,843 @@
+[
+ {
+  "id": "benches",
+  "slug": "benches",
+  "name": {
+   "en": "Benches",
+   "lv": "Soli"
+  },
+  "description": {
+   "en": "Benches are the silent architects of public spaces, shaping how we gather, pause, and connect. From schoolyards to waterfronts, terraces to bustling city hubs, benches transform ordinary spaces into welcoming oases for rest, reflection, and community engagement.",
+   "lv": ""
+  },
+  "image": "assets/img/products/11205-wood-metal-bench-with-backrest-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/11205-wood-metal-bench-with-backrest-960.webp",
+   "base": "assets/img/products/11205-wood-metal-bench-with-backrest",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Bench with backrest from wood and metal",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/11205-wood-metal-bench-with-backrest.png",
+   "trim": {
+    "base": "assets/img/products/11205-wood-metal-bench-with-backrest-trim",
+    "w": 1469,
+    "h": 1123,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Benches",
+    "lv": "Soli"
+   }
+  },
+  "order": 1,
+  "highlighted": true,
+  "highlight_order": 2,
+  "published": true,
+  "product_count": 62,
+  "families": [
+   "bench-11221",
+   "bench-11209",
+   "bench-11222",
+   "11205-benches",
+   "bench-11210",
+   "bench-11208",
+   "single-bench-11101",
+   "bench-11206",
+   "bench-11214",
+   "bench-11220"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/benches/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/soli/"
+  },
+  "price_from_eur": 220,
+  "price_from_product": "bench-11206-bench-65",
+  "price_from_sku": "11206.BENCH.65",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "picnic-tables",
+  "slug": "picnic-tables",
+  "name": {
+   "en": "Picnic Tables",
+   "lv": "Piknika galdi"
+  },
+  "description": {
+   "en": "Urban picnicking offers convenient leisure activity for people, promoting a sense of community through outdoor socialization. Due to the popularity of picnic culture, we offer fresh solutions for picnic table sets for various urban settings.",
+   "lv": "Piknika galdi pilsētvidē piedāvā patīkamu un viegli pieejamu veidu brīvā laika pavadīšanai, vienlaikus veicinot sabiedrisko aktivitāti un kopienas sajūtu. Pieaugot tendencei uz pilsētnieku socializēšanos, esam izstrādājuši funkcionālus, vizuāli daudzveidīgus āra galdus, kas ir piemēroti un viegli pielāgojami dažādiem apkārtnes apstākļiem un vajadzībām."
+  },
+  "image": "assets/img/products/outdoor-table-benches-picnic-sets-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/outdoor-table-benches-picnic-sets-960.webp",
+   "base": "assets/img/products/outdoor-table-benches-picnic-sets",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Picnic Tables",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/Outdoor-table-benches-picnic-sets.png",
+   "trim": {
+    "base": "assets/img/products/outdoor-table-benches-picnic-sets-trim",
+    "w": 2238,
+    "h": 1379,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Picnic Tables",
+    "lv": "Piknika galdi"
+   }
+  },
+  "order": 2,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 15,
+  "families": [
+   "table-25108",
+   "single-table-25106-solar",
+   "table-25106",
+   "table-25104",
+   "table-25101",
+   "single-round-table-25105"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/picnic-tables/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/piknika-galdi/"
+  },
+  "price_from_eur": 190,
+  "price_from_product": "round-table-25105",
+  "price_from_sku": "25105",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "trash-bins",
+  "slug": "trash-bins",
+  "name": {
+   "en": "Trash Bins",
+   "lv": "Atkritumu tvertnes"
+  },
+  "description": {
+   "en": "Trash bins in urban environments play a significant role in managing waste and maintaining cleanliness. They are strategically placed in pedestrian-dense locations to encourage responsible disposal of garbage and to prevent littering.",
+   "lv": "Atkritumu tvertnēm pilsētvidē ir svarīga loma tīrības uzturēšanā un atkritumu apsaimniekošanā. Tās tiek novietotas intensīvākajās cilvēku plūsmas vietās, lai veicinātu atbildīgu atkritumu izmešanu un novērstu ielu piegružošanu."
+  },
+  "image": "assets/img/products/recycle-trash-bin1-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/recycle-trash-bin1-960.webp",
+   "base": "assets/img/products/recycle-trash-bin1",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Trash Bins",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/Recycle-Trash-Bin1.png",
+   "trim": {
+    "base": "assets/img/products/recycle-trash-bin1-trim",
+    "w": 1513,
+    "h": 1400,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Trash Bins",
+    "lv": "Atkritumu tvertnes"
+   }
+  },
+  "order": 3,
+  "highlighted": true,
+  "highlight_order": 3,
+  "published": true,
+  "product_count": 13,
+  "families": [
+   "trash-bin-12213",
+   "trash-bin-12208",
+   "trash-bin-12206",
+   "single-trash-bin-12212",
+   "single-trash-bin-12211",
+   "single-trash-bin-12209",
+   "single-trash-bin-12102",
+   "single-trash-bin-12202"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/trash-bins/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/atkritumu-tvertnes/"
+  },
+  "price_from_eur": 280,
+  "price_from_product": "trash-bin-12206",
+  "price_from_sku": "12206",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "bike-racks",
+  "slug": "bike-racks",
+  "name": {
+   "en": "Bike Racks",
+   "lv": "Velonovietnes"
+  },
+  "description": {
+   "en": "Urban areas are gradually turning into pedestrian and cyclist-centered places, often banning motorized transport from entering historical downtown areas altogether. Creating infrastructure is essential to facilitate this change, and we are happy to see that our products help turning our cities greener. Often bike and scooter parking places take over vast areas of transport hubs and residential quarters, becoming disorganized and inconvenient, therefore we adapt the product to help use the space efficiently. Compact Bike Racks 13301 allow vertical storage, saving over 50% of floor space, while dual-purpose solutions like the Bike Rack/Trunk Guard 18101.V combine bike storage with trunk protection.",
+   "lv": ""
+  },
+  "image": "assets/img/products/13301-20-bike-rack-1-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/13301-20-bike-rack-1-960.webp",
+   "base": "assets/img/products/13301-20-bike-rack-1",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Bike Racks",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/13301.20-bike-rack-1.png",
+   "trim": {
+    "base": "assets/img/products/13301-20-bike-rack-1-trim",
+    "w": 1419,
+    "h": 1253,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Bike Racks",
+    "lv": "Velonovietnes"
+   }
+  },
+  "order": 4,
+  "highlighted": true,
+  "highlight_order": 5,
+  "published": true,
+  "product_count": 21,
+  "families": [
+   "single-bike-rack-13218",
+   "bike-rack-13217",
+   "scooter-bike-rack-13208",
+   "compact-bike-rack-13301",
+   "single-13204-bike-rack",
+   "single-13203-bike-rack",
+   "single-bike-rack-13211",
+   "single-13212-bike-rack",
+   "single-bike-rack-13213",
+   "single-bike-rack-13214",
+   "bike-rack-13215",
+   "bike-rack-13101"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/bike-racks/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/velonovietnes/"
+  },
+  "price_from_eur": 75,
+  "price_from_product": "wall-mounted-bike-rack-13301-w",
+  "price_from_sku": "13301.W",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "planters",
+  "slug": "planters",
+  "name": {
+   "en": "Planters",
+   "lv": "Augu kastes"
+  },
+  "description": {
+   "en": "Urban planters contribute significantly to the greening of cities, fostering a healthier and more vibrant environment. By integrating outdoor flowerpots into urban spaces, greenery helps mitigate the effects of pollution; besides, they create pockets of biodiversity, attracting birds and insects enriching the urban ecosystem.",
+   "lv": "Augu kastes ir plaši izmantota metode pilsētvides apzaļumošanai īpaši zonās, kur augu stādīšana zemē dažādu apstākļu dēļ nav iespējama. Integrējot koku un puķu kastes pilsētas ainavā, tiek mazināta piesārņojuma ietekme un vienlaikus veicināta bioloģiskā daudzveidība, radot apstākļus, kuros labprāt uzturas putni un kukaiņi, tādējādi uzlabojot pilsētvides ekosistēmu."
+  },
+  "image": "assets/img/products/planter-bench-14204-solo-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/planter-bench-14204-solo-960.webp",
+   "base": "assets/img/products/planter-bench-14204-solo",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Planters",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/Planter-bench-14204.SOLO_.png",
+   "trim": {
+    "base": "assets/img/products/planter-bench-14204-solo-trim",
+    "w": 1320,
+    "h": 715,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Planters",
+    "lv": "Augu kastes"
+   }
+  },
+  "order": 5,
+  "highlighted": true,
+  "highlight_order": 4,
+  "published": true,
+  "product_count": 28,
+  "families": [
+   "planter-14204",
+   "square-planters",
+   "rectangular-planters",
+   "single-planter-14101",
+   "round-planters"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/planters/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/augu-kastes/"
+  },
+  "price_from_eur": 190,
+  "price_from_product": "planter-14202-1-1",
+  "price_from_sku": "14202.1.1",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "tree-guards",
+  "slug": "tree-guards",
+  "name": {
+   "en": "Tree Guards",
+   "lv": "Koku aizsargi"
+  },
+  "description": {
+   "en": "Commonly, we differentiate between tree trunk guards and tree root protectors or grates. Quite often they are installed jointly. Tree root protectors are widely used to maintain the health and longevity of urban trees. These durable grates provide essential protection for tree roots in paved areas, preventing from soil compaction and damage from pedestrian and vehicle traffic. By allowing proper air and water circulation, these metal tree grilles promote healthy tree growth while seamlessly integrating into the cityscape due to their variety of sizes and designs.",
+   "lv": ""
+  },
+  "image": "assets/img/products/root-guard-17204-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/root-guard-17204-960.webp",
+   "base": "assets/img/products/root-guard-17204",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "root guard from steel",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/root-guard-17204.png",
+   "trim": {
+    "base": "assets/img/products/root-guard-17204-trim",
+    "w": 1845,
+    "h": 1129,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Tree Guards",
+    "lv": "Koku aizsargi"
+   }
+  },
+  "order": 6,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 13,
+  "families": [
+   "trunk-guards",
+   "root-guards"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/tree-guards/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/koku-aizsargi/"
+  },
+  "price_from_eur": 280,
+  "price_from_product": "trunk-guard-18102",
+  "price_from_sku": "18102",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "barriers",
+  "slug": "barriers",
+  "name": {
+   "en": "Barriers",
+   "lv": "Barjeras"
+  },
+  "description": {
+   "en": "Whether it’s guiding pedestrian flow, separating vehicle lanes, or creating secure boundaries, barriers are designed with a primary focus on ensuring safety while effectively managing and controlling traffic in urban and industrial environments.",
+   "lv": ""
+  },
+  "image": "assets/img/products/barriers-kat-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/barriers-kat-960.webp",
+   "base": "assets/img/products/barriers-kat",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Barriers",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/Barriers-kat..png",
+   "trim": {
+    "base": "assets/img/products/barriers-kat-trim",
+    "w": 1471,
+    "h": 851,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Barriers",
+    "lv": "Barjeras"
+   }
+  },
+  "order": 7,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 3,
+  "families": [
+   "single-modular-barrier-22102",
+   "barrier-22101"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/barriers/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/barjeras/"
+  },
+  "price_from_eur": 95,
+  "price_from_product": "modular-barrier-22102",
+  "price_from_sku": "22102",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "shelters",
+  "slug": "shelters",
+  "name": {
+   "en": "Shelters",
+   "lv": "Nojumes"
+  },
+  "description": {
+   "en": "Whether it’s creating a convenient space for trash containers, marking a designated smoking area, building a picnic spot, or tool and equipment storage, our shelters are engineered to meet diverse needs. With built-in rainwater management systems, lightweight CNC-produced frames, and easy-to-install designs, our shelters are as practical as they are durable. For enhanced security and usability, shelters can be equipped with optional doors and access control features for additional protection.",
+   "lv": ""
+  },
+  "image": "assets/img/products/16103-1-photo-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/16103-1-photo-960.webp",
+   "base": "assets/img/products/16103-1-photo",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Shelters",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/16103.1-photo.png",
+   "trim": null,
+   "alt_text": {
+    "en": "Shelters",
+    "lv": "Nojumes"
+   }
+  },
+  "order": 8,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 2,
+  "families": [
+   "single-shelter-16103",
+   "single-shelter-16102"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/shelters/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/nojumes/"
+  },
+  "price_from_eur": 5380,
+  "price_from_product": "shelter-16103",
+  "price_from_sku": "16103",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "loungers",
+  "slug": "loungers",
+  "name": {
+   "en": "Loungers",
+   "lv": "Zvilņi"
+  },
+  "description": {
+   "en": "Loungers are a great addition to urban landscapes calming down the city pace and allowing to enjoy the landscape. We place them in commonly used urban settings such as promenades, waterfronts, outdoor recreational areas, or unconventional city spaces such as rooftop gardens, outdoor café terraces, and parks.",
+   "lv": "Atpūtas krēsli ir lielisks papildinājums pilsētvidē, tie palīdz mazināt pilsētas steigu un ļauj baudīt apkārtējo ainavu. Tie parasti tiek izvietoti promenādēs, ūdensmalās un āra atpūtas zonās, taču arī nepierastākās vietās – uz jumta dārziem, kafejnīcu āra terasēs un parkos. Zviļņu sēdvietas ģeometrija ir izstrādāta tā, lai nodrošinātu ērtu sēdēšanu, lietojot portatīvo datoru, lasot vai vienkārši patīkamu atpūtu guļus."
+  },
+  "image": "assets/img/products/lounger-19101-without-handrest-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/lounger-19101-without-handrest-960.webp",
+   "base": "assets/img/products/lounger-19101-without-handrest",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Lounger from wooden planks without handrest",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/lounger-19101-without-handrest.jpg",
+   "trim": {
+    "base": "assets/img/products/lounger-19101-without-handrest-trim",
+    "w": 1652,
+    "h": 1109,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Loungers",
+    "lv": "Zvilņi"
+   }
+  },
+  "order": 9,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 2,
+  "families": [
+   "single-lounger-19101-steel",
+   "single-lounger-19101"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/loungers/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/zvilni/"
+  },
+  "price_from_eur": 600,
+  "price_from_product": "lounger-19101",
+  "price_from_sku": "19101",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "bollards",
+  "slug": "bollards",
+  "name": {
+   "en": "Bollards",
+   "lv": "Stabiņi"
+  },
+  "description": {
+   "en": "Like barriers, bollards are used to guide pedestrian flow, separate vehicle lanes, and protect specific areas. They are particularly effective in visually marking boundaries for city greenery, sidewalks, and playgrounds. In some cases, they serve to designate specific areas, such as the Bollard 24207, marking a spot for pets.",
+   "lv": ""
+  },
+  "image": "assets/img/products/bollards-24201-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/bollards-24201-960.webp",
+   "base": "assets/img/products/bollards-24201",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "bollards from steel different heights",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/bollards-24201.png",
+   "trim": {
+    "base": "assets/img/products/bollards-24201-trim",
+    "w": 1207,
+    "h": 968,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Bollards",
+    "lv": "Stabiņi"
+   }
+  },
+  "order": 10,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 3,
+  "families": [
+   "single-bollard-24207",
+   "single-bollard-24201",
+   "single-bollard-24206"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/bollards/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/stabini/"
+  },
+  "price_from_eur": 95,
+  "price_from_product": "bollard-24206",
+  "price_from_sku": "24206",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "info-stands",
+  "slug": "info-stands",
+  "name": {
+   "en": "Info Stands",
+   "lv": "Info stendi"
+  },
+  "description": {
+   "en": "With their durable construction and versatile size options info stands provide a practical and visually appealing solution for clear communication in public spaces. Whether used for wayfinding, announcements, or promotional displays, they ensure information is accessible and well-presented.",
+   "lv": ""
+  },
+  "image": "assets/img/products/info-stands-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/info-stands-960.webp",
+   "base": "assets/img/products/info-stands",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "info stand",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/info-stands.png",
+   "trim": {
+    "base": "assets/img/products/info-stands-trim",
+    "w": 1066,
+    "h": 1222,
+    "orientation": "vertical"
+   },
+   "alt_text": {
+    "en": "Info Stands",
+    "lv": "Info stendi"
+   }
+  },
+  "order": 11,
+  "highlighted": false,
+  "highlight_order": null,
+  "published": true,
+  "product_count": 3,
+  "families": [
+   "info-stands-23110"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/info-stands/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/info-stendi/"
+  },
+  "price_from_eur": 1760,
+  "price_from_product": "info-stand-23110-3",
+  "price_from_sku": "23110.3",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "solar-furniture",
+  "slug": "solar-furniture",
+  "name": {
+   "en": "Solar Furniture",
+   "lv": "Solārās mēbeles"
+  },
+  "description": {
+   "en": "The most recent product line developed by Metalfabrik is the Solar Furniture that generates 100% clean energy to provide various functionalities without the need to hook it to the electrical grid. 1. Wireless Charging: Two charging surfaces powered by a 48 W solar panel and a 20 Ah Li-Ion battery. 2. LED Lighting: Energy-efficient lighting for safety and visibility at night, even in off-grid locations. 3. Wi-Fi Connectivity: Solar-powered Wi-Fi hubs for public spaces. 4. Air Quality Monitoring: Sensors to track and improve air quality. By integrating solar furniture into every street block, we can make cities smarter, greener, and more connected.",
+   "lv": ""
+  },
+  "image": "assets/img/products/solar-workstation-categ-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/solar-workstation-categ-960.webp",
+   "base": "assets/img/products/solar-workstation-categ",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2048,
+   "h": 1152,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Solar Furniture",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/solar-workstation-categ.png",
+   "trim": {
+    "base": "assets/img/products/solar-workstation-categ-trim",
+    "w": 1485,
+    "h": 1147,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Solar Furniture",
+    "lv": "Solārās mēbeles"
+   }
+  },
+  "order": 12,
+  "highlighted": true,
+  "highlight_order": 1,
+  "published": true,
+  "product_count": 4,
+  "families": [
+   "single-25106-workstation"
+  ],
+  "source": {
+   "en": "https://metalfabrik.eu/category/solar-furniture/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/solaras-mebeles/"
+  },
+  "price_from_eur": 1965,
+  "price_from_product": "bench-11210-solar-bench",
+  "price_from_sku": "11210.SOLAR.BENCH",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ },
+ {
+  "id": "modular-furniture",
+  "slug": "modular-furniture",
+  "name": {
+   "en": "Modular Furniture",
+   "lv": "Modulārās mēbeles"
+  },
+  "description": {
+   "en": "Modular furniture consists of individual components that can be combined in various ways to create unique shapes and layouts, making it easy to adapt to different spaces and purposes, while maintaining a cohesive design. In recent years, modular furniture has become a focus of our design lines as it allows for flexibility and efficient use of space, creating inclusive, welcoming spaces and playful landscapes.",
+   "lv": ""
+  },
+  "image": "assets/img/products/modular-furniture-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/modular-furniture-960.webp",
+   "base": "assets/img/products/modular-furniture",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 1600,
+   "h": 899,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "modular furniture",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/modular-furniture.webp",
+   "trim": {
+    "base": "assets/img/products/modular-furniture-trim",
+    "w": 1455,
+    "h": 600,
+    "orientation": "horizontal"
+   },
+   "alt_text": {
+    "en": "Modular Furniture",
+    "lv": "Modulārās mēbeles"
+   }
+  },
+  "order": 13,
+  "highlighted": true,
+  "highlight_order": 6,
+  "published": true,
+  "product_count": 17,
+  "families": [],
+  "source": {
+   "en": "https://metalfabrik.eu/category/modular-furniture/",
+   "lv": "https://metalfabrik.eu/lv/kategorija/modularas-mebeles/"
+  },
+  "price_from_eur": 95,
+  "price_from_product": "modular-barrier-22102",
+  "price_from_sku": "22102",
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+ }
+]

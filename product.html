@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product | Metalfabrik</title>
+<meta name="description" content="Street furniture by Metalfabrik: configurations, options, colours and downloads.">
+<meta name="theme-color" content="#F4F3EF">
+<script>
+/* Ask for the product file before anything else (stylesheets would hold an inline script back). Used by the script under <main> and by product.js. */
+(function () {
+  var s = (new URLSearchParams(location.search).get('p') || '').toLowerCase();
+  window.__ppSlug = /^[\w.-]+$/.test(s) ? s : '';
+  if (window.__ppSlug) window.__ppProduct = fetch('data/p/' + encodeURIComponent(s) + '.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+})();
+</script>
+<link rel="icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/product.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip-link" href="#product">Skip to product</a>
+<div data-site-header></div>
+
+<main id="main" class="pp-page">
+  <div class="pp-top">
+    <nav class="breadcrumbs pp-crumbs" data-mf-crumbs data-crumbs-manual aria-label="Breadcrumb"></nav>
+    <a class="btn btn--ghost btn--sm pp-back" href="categories.html" data-back hidden>
+      <span data-back-icon></span>
+      <span data-back-label>Back to category</span>
+    </a>
+  </div>
+
+  <div class="pp" id="product" aria-busy="true" aria-live="polite">
+    <section class="pp-hero pp-skel">
+      <div class="pp-gallery">
+        <div class="pp-thumbs"></div>
+        <div class="pp-stage"><div class="pp-track"><figure class="pp-slide" data-slide="0"><button class="pp-slide__btn" type="button" tabindex="-1" aria-hidden="true" data-skel-slot></button></figure></div></div>
+      </div>
+      <div class="pp-skel__buy"></div>
+    </section>
+    <div class="pp-rest" data-rest></div>
+    <noscript><p>This page needs JavaScript to show the product. Browse the <a href="categories.html">categories</a>.</p></noscript>
+  </div>
+  <script>
+  /* Picture first. The product file is requested right here and its main picture goes on the stage at once;
+     the page modules (layout.js, product.js) start as soon as that picture is in, and product.js reuses both the
+     same promise (window.__ppProduct) and the same <img>. Nothing loads twice; a slow picture never blocks the
+     modules for more than 0.6 s. */
+  (function () {
+    var started = false;
+    function start() {
+      if (started) return; started = true;
+      ['assets/js/layout.js', 'assets/js/product.js'].forEach(function (u) { var e = document.createElement('script'); e.type = 'module'; e.src = u; document.body.appendChild(e); });
+      /* not needed for the first picture: drawer/login styles and the category list */
+      var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'assets/css/catalog.css'; document.head.appendChild(c);
+      var d = document.createElement('link'); d.rel = 'preload'; d.as = 'fetch'; d.crossOrigin = 'anonymous'; d.href = 'data/categories.json'; document.head.appendChild(d);
+    }
+    if (!window.__ppProduct) return start();
+    setTimeout(start, 1500);
+    window.__ppProduct.then(function (p) {
+      var m = p && p.image_meta && p.image_meta[0], host = document.querySelector('[data-skel-slot]');
+      if (!m || !m.base || !host) return start();
+      if (!p.images || p.images.length < 2) { var g = host.closest('.pp-gallery'); g.className += ' pp-gallery--single'; g.firstElementChild.hidden = true; }
+      var b = (m.trim && (m.trim.base || m.base + '-trim')) || m.base, z = '(min-width: 900px) 56vw, 100vw';
+      var pic = document.createElement('picture'), src = document.createElement('source'), img = document.createElement('img');
+      var painted = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { setTimeout(start, 0); }); }); setTimeout(start, 400); };
+      img.addEventListener('load', painted); img.addEventListener('error', start);
+      setTimeout(start, 900);
+      var set = function (f) { return [480, 960, 1600].map(function (w) { return b + '-' + w + '.' + f + ' ' + w + 'w'; }).join(', '); };
+      src.type = 'image/avif'; src.srcset = set('avif'); src.sizes = z;
+      var d = (m.trim && m.trim.w) ? m.trim : m; if (d.w && d.h) { img.width = d.w; img.height = d.h; }
+      img.alt = ''; img.fetchPriority = 'high'; img.decoding = 'async'; img.sizes = z; img.srcset = set('webp'); img.src = b + '-960.webp';
+      if (m.kind === 'photo') host.parentNode.setAttribute('data-kind', 'photo');
+      pic.appendChild(src); pic.appendChild(img); host.appendChild(pic);
+    });
+  })();
+  </script>
+</main>
+
+<div data-site-footer></div>
+<noscript></noscript>
+</body>
+</html>

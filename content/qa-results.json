@@ -1,0 +1,196 @@
+{
+ "tag": "final",
+ "run_at": "19.12.2026 01:59 Kyiv",
+ "browser": "Chromium (Playwright)",
+ "viewports": [
+  320,
+  390,
+  412,
+  768,
+  1440
+ ],
+ "journey": {
+  "steps": [
+   {
+    "name": "Home loads: hero slider, 6 highlighted categories, Explore more",
+    "ok": true
+   },
+   {
+    "name": "Street furniture dropdown lists all categories",
+    "ok": true
+   },
+   {
+    "name": "Category page (Benches) shows product cards",
+    "ok": true
+   },
+   {
+    "name": "Open Bench 11221 product page from the category",
+    "ok": true
+   },
+   {
+    "name": "Switch configuration: opens its own product page",
+    "ok": true
+   },
+   {
+    "name": "Select an option value",
+    "ok": true
+   },
+   {
+    "name": "Add to basket, \"Continue shopping\" closes the basket",
+    "ok": true
+   },
+   {
+    "name": "Wishlist toggle on the product page",
+    "ok": true
+   },
+   {
+    "name": "Downloads: view opens in a new tab, 3D files locked for guests",
+    "ok": true
+   },
+   {
+    "name": "Log in (mock) unlocks 3D files",
+    "ok": true
+   },
+   {
+    "name": "Search by SKU \"11210.SOLAR\" from the header",
+    "ok": true
+   },
+   {
+    "name": "Search finds blog, footer pages and landing",
+    "ok": true
+   },
+   {
+    "name": "Search finds full text: product description and footer page body",
+    "ok": true
+   },
+   {
+    "name": "Product in two categories: Back to category follows the path (Solar furniture)",
+    "ok": true
+   },
+   {
+    "name": "Same product from Benches returns to Benches",
+    "ok": true
+   },
+   {
+    "name": "Switch to LV: interface and product texts change",
+    "ok": true
+   },
+   {
+    "name": "Gallery zoom opens a lightbox",
+    "ok": true
+   },
+   {
+    "name": "Palettes follow the materials (steel-only product shows one palette)",
+    "ok": true
+   },
+   {
+    "name": "Long product name H1 wraps without overflow",
+    "ok": true
+   },
+   {
+    "name": "Blog list and post open; footer page opens",
+    "ok": true
+   },
+   {
+    "name": "Deep links from requirements.html land on visible sections",
+    "ok": true
+   },
+   {
+    "name": "Admin demo: import preview validates the example file",
+    "ok": true
+   },
+   {
+    "name": "Mobile 390: menu → category → product → add to basket",
+    "ok": true
+   },
+   {
+    "name": "Mobile 390: deep links from requirements.html land on visible sections",
+    "ok": true
+   }
+  ]
+ },
+ "checks": {
+  "hero": true,
+  "home-cats": true,
+  "journey": true,
+  "menu": true,
+  "crumbs": true,
+  "configs": true,
+  "config-switch": true,
+  "options": true,
+  "quote": true,
+  "wishlist": true,
+  "downloads": true,
+  "auth-3d": true,
+  "login": true,
+  "search-sku": true,
+  "search-text": true,
+  "back": true,
+  "lang": true,
+  "gallery": true,
+  "palettes": true,
+  "h1": true,
+  "blog": true,
+  "footer": true,
+  "deeplinks": true,
+  "admin-import": true,
+  "responsive": true
+ },
+ "pages_checked": 70,
+ "console_errors": 0,
+ "overflow_pages": 0,
+ "lighthouse": {
+  "performance": 92,
+  "accessibility": 100,
+  "pages": [
+   {
+    "page": "admin-demo/index.html",
+    "perf": 93,
+    "a11y": 100,
+    "lcp": "1.9 s"
+   },
+   {
+    "page": "blog.html",
+    "perf": 94,
+    "a11y": 100,
+    "lcp": "3.0 s"
+   },
+   {
+    "page": "category.html?c=benches",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "1.5 s"
+   },
+   {
+    "page": "index.html",
+    "perf": 98,
+    "a11y": 100,
+    "lcp": "2.0 s"
+   },
+   {
+    "page": "page.html?p=solar-furniture",
+    "perf": 92,
+    "a11y": 100,
+    "lcp": "3.2 s"
+   },
+   {
+    "page": "product.html?p=bench-11221-01&from=benches",
+    "perf": 99,
+    "a11y": 100,
+    "lcp": "1.5 s"
+   },
+   {
+    "page": "requirements.html",
+    "perf": 98,
+    "a11y": 100,
+    "lcp": "1.6 s"
+   },
+   {
+    "page": "search.html?q=bench",
+    "perf": 100,
+    "a11y": 100,
+    "lcp": "1.5 s"
+   }
+  ]
+ }
+}

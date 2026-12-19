@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en" data-mf-lazy>
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metalfabrik | Street furniture producer | EU-wide delivery</title>
+<meta name="description" content="Street furniture of our own design, made in Latvia: benches, trash bins, bike racks, planters and solar furniture. EN 1090 certified, delivery to all European countries.">
+<meta name="theme-color" content="#F4F3EF">
+<link rel="icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" type="image/webp" href="assets/img/site/hero-11210-900.webp" imagesrcset="assets/img/site/hero-11210-900.webp 900w, assets/img/site/hero-11210-1600.webp 1600w" imagesizes="(max-width: 700px) 88vw, 52vw" fetchpriority="high">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/home.css">
+</head>
+<body>
+<div data-site-header></div>
+
+<main id="main">
+  <section class="hero hero--static" id="hero" aria-roledescription="carousel" aria-label="News">
+    <div class="container">
+      <div class="hero__slides" data-hero-slides></div>
+      <div class="hero__bar">
+        <div class="hero__tabs" role="tablist" aria-label="Slides" data-hero-tabs></div>
+        <div class="hero__arrows">
+          <button class="icon-btn icon-btn--line" type="button" data-hero-prev aria-label="Previous slide"><svg class="icon" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-left"/></svg></button>
+          <button class="icon-btn icon-btn--line" type="button" data-hero-next aria-label="Next slide"><svg class="icon" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-right"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cats" id="categories" aria-labelledby="cats-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="cats-title" data-reveal data-en="Street furniture" data-lv="Ielas mēbeles">Street furniture</h2>
+      </div>
+      <div class="cats__grid" data-cats></div>
+      <div class="cats__more" data-reveal>
+        <a class="btn btn--lg" href="categories.html"><span data-en="Explore more" data-lv="Skatīt vairāk">Explore more</span> <svg class="icon icon--move" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-right"/></svg></a>
+        <span class="t-muted" data-cats-count></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--surface gallery" id="gallery" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="section-head">
+        <h2 id="gallery-title" data-reveal data-en="Furniture for the city" data-lv="Mēbeles pilsētvidei">Furniture for the city</h2>
+      </div>
+      <div class="carousel carousel--auto carousel--bleed" data-carousel>
+        <div class="carousel__track" data-carousel-track data-gallery aria-label="Image gallery"></div>
+        <div class="gallery__tools">
+          <div class="carousel__progress" aria-hidden="true"><i></i></div>
+          <div class="carousel__nav">
+            <button class="icon-btn icon-btn--line" type="button" data-carousel-prev aria-label="Previous images"><svg class="icon" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-left"/></svg></button>
+            <button class="icon-btn icon-btn--line" type="button" data-carousel-next aria-label="Next images"><svg class="icon" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-right"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section values" id="values" aria-labelledby="values-title">
+    <div class="container">
+      <div class="values__grid">
+        <div class="values__intro">
+          <h2 class="t-caps t-muted" id="values-title" data-en="Our core values" data-lv="Mūsu vērtības">Our core values</h2>
+          <p class="values__statement" data-reveal data-en="We are for trustful and exciting collaborations." data-lv="Mēs veidojam godīgas, uzticamas un aizraujošas sadarbības.">We are for trustful and exciting collaborations.</p>
+          <p class="t-lead" data-reveal data-en="To better understand us, here are the core principles we stand for." data-lv="Lai labāk mūs izprastu, šīs ir vērtības un principi, kas ir mūsu darbības pamatā.">To better understand us, here are the core principles we stand for.</p>
+          <div class="stage stage--photo values__photo" data-reveal>
+            <picture>
+              <source type="image/avif" srcset="assets/img/site/ph-orange-wall-800.avif 800w, assets/img/site/ph-orange-wall-1600.avif 1600w" sizes="(max-width: 900px) 92vw, 40vw">
+              <img class="stage__img" src="assets/img/site/ph-orange-wall-800.webp" srcset="assets/img/site/ph-orange-wall-800.webp 800w, assets/img/site/ph-orange-wall-1600.webp 1600w" sizes="(max-width: 900px) 92vw, 40vw" width="1600" height="900" loading="lazy" decoding="async" alt="Metalfabrik benches and trash bins along an orange facade" data-alt-lv="Metalfabrik soli un atkritumu tvertnes pie oranžas fasādes">
+            </picture>
+          </div>
+        </div>
+        <div class="values__list" data-values></div>
+      </div>
+      <dl class="facts" data-facts></dl>
+    </div>
+  </section>
+
+  <section class="section section--surface blog" id="blog" aria-labelledby="blog-title" hidden>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="blog-title" data-en="Blog" data-lv="Blogs">Blog</h2>
+        <a class="link-arrow" href="blog.html"><span data-en="All articles" data-lv="Visi raksti">All articles</span> <svg class="icon icon--sm" aria-hidden="true"><use href="assets/img/site/icons.svg#arrow-right"/></svg></a>
+      </div>
+      <div class="blog__list" data-blog></div>
+    </div>
+  </section>
+</main>
+
+<div data-site-footer></div>
+
+<!-- Home content. In WordPress these are admin fields (hero slides with Publish/Hide, highlighted categories, gallery, blog block on/off).
+     -->
+<script type="application/json" id="home-data">
+{
+  "hero": {
+    "autoplay_ms": 7000,
+    "slides": [
+      {
+        "id": "solar", "published": true, "kind": "cutout", "code": "11210", "tab": {"en": "Solar furniture", "lv": "Solārās mēbeles"},
+        "title": {"en": "Solar furniture for future cities", "lv": "Solārās ielas mēbeles nākotnes pilsētām"},
+        "text": {"en": "Smart urban furniture that fosters connection in every city block.", "lv": "Ilgtspējīgas tehnoloģijas un 100% tīra enerģija katrā pilsētas kvartālā."},
+        "cta": {"label": {"en": "Explore solar furniture", "lv": "Apskatīt klāstu"}, "href": "category.html?c=solar-furniture"},
+        "link": {"label": {"en": "About solar furniture", "lv": "Par solārajām mēbelēm"}, "href": "page.html?p=solar-furniture"},
+        "facts": [{"en": "48 W solar panel", "lv": "48 W saules panelis"}, {"en": "2 wireless charging pads", "lv": "2 bezvadu uzlādes vietas"}],
+        "image": "hero-11210", "image_wh": [1600, 985], "image_alt": {"en": "Bench 11210.SOLAR with a solar panel in the seat", "lv": "Sols 11210.SOLAR ar saules paneli sēdvirsmā"},
+        "photo": "ph-solar-6", "photo_alt": {"en": "Bench 11210.SOLAR on a city street", "lv": "Sols 11210.SOLAR pilsētas ielā"},
+        "caption": {"name": "Bench 11210.SOLAR", "text": {"en": "Solar bench with backrest", "lv": "Solārais sols ar atzveltni"}, "price_from_eur": 2115, "href": "product.html?p=bench-11210-solar&from=solar-furniture"}
+      },
+      {
+        "id": "self-watering", "published": true, "kind": "cutout", "code": "14202", "tab": {"en": "Self-watering planters", "lv": "Pašmitrinošās augu kastes"},
+        "title": {"en": "Self-watering planters", "lv": "Pašmitrinošās augu kastes"},
+        "text": {"en": "Any METALFABRIK planter can be equipped with the smart hydration system.", "lv": "Jebkuru METALFABRIK augu kasti var aprīkot ar pašmitrināšanas sistēmu."},
+        "cta": {"label": {"en": "Explore planters range", "lv": "Apskatīt augu kastes"}, "href": "category.html?c=planters"},
+        "link": {"label": {"en": "How self-watering works", "lv": "Kā darbojas pašmitrināšana"}, "href": "blog.html?p=self-watering-planters"},
+        "facts": [{"en": "Up to 75% lower water consumption", "lv": "Līdz 75% mazāks ūdens patēriņš"}, {"en": "Watering up to 90% less often", "lv": "Laistīšana līdz 90% retāk"}],
+        "image": "hero-14202", "image_wh": [1600, 815], "image_alt": {"en": "Round steel planters 14202 in five sizes", "lv": "Apaļas tērauda augu kastes 14202 piecos izmēros"},
+        "photo": "ph-planters-riga", "photo_alt": {"en": "Metalfabrik planters with trees in Riga Old Town", "lv": "Metalfabrik augu kastes ar kokiem Vecrīgā"},
+        "caption": {"name": "Planter 14202", "text": {"en": "With self-watering system", "lv": "Ar pašmitrināšanas sistēmu"}, "price_from_eur": 300, "href": "category.html?c=planters"}
+      },
+      {
+        "id": "corten", "published": true, "kind": "photo", "tone": "corten", "code": "CORTEN", "tab": {"en": "Corten steel", "lv": "Corten steel"},
+        "title": {"en": "Corten steel street furniture", "lv": "Corten steel ielas mēbeles"},
+        "text": {"en": "Premium Corten steel for durable and timeless urban furniture.", "lv": "Augstākās kvalitātes corten steel mūsdienīgām pilsētas mēbelēm."},
+        "cta": {"label": {"en": "Explore Corten steel products", "lv": "Apskatīt corten steel produktus"}, "href": "category.html?c=planters"},
+        "facts": [{"en": "Planters 14202 in Corten steel", "lv": "Augu kastes 14202 no Corten steel"}],
+        "photo": "ph-corten-riga", "photo_w": [900, 1800], "photo_wh": [1800, 851], "photo_alt": {"en": "Corten steel and white Metalfabrik planters on a street in Riga", "lv": "Corten steel un baltas Metalfabrik augu kastes Rīgas ielā"},
+        "caption": {"name": "Planter 14202.1.1 Corten", "text": {"en": "Corten steel", "lv": "Corten steel"}, "price_from_eur": 215, "href": "category.html?c=planters"}
+      },
+      {
+        "id": "modular", "published": false, "kind": "cutout", "code": "MODULAR", "tab": {"en": "Modular furniture", "lv": "Modulāras mēbeles"},
+        "title": {"en": "Modular furniture", "lv": "Modulāras mēbeles"}, "text": {"en": "", "lv": ""},
+        "cta": {"label": {"en": "Explore modular furniture", "lv": "Apskatīt klāstu"}, "href": "category.html?c=modular-furniture"},
+        "image": "hero-modular", "image_wh": [1406, 538], "image_alt": {"en": "Modular bench", "lv": "Modulārs sols"}
+      }
+    ]
+  },
+  "highlighted": [
+    {"slug": "benches", "name": {"en": "Benches", "lv": "Soli"}, "image": "cat-benches", "w": 900, "h": 681, "price_from_eur": 220},
+    {"slug": "trash-bins", "name": {"en": "Trash bins", "lv": "Atkritumu tvertnes"}, "image": "cat-trash-bins", "w": 900, "h": 820, "price_from_eur": 280},
+    {"slug": "solar-furniture", "name": {"en": "Solar furniture", "lv": "Solārās mēbeles"}, "image": "cat-solar-furniture", "w": 900, "h": 487, "price_from_eur": 1965},
+    {"slug": "planters", "name": {"en": "Planters", "lv": "Augu kastes"}, "image": "cat-planters", "w": 900, "h": 447},
+    {"slug": "bike-racks", "name": {"en": "Bike racks", "lv": "Velonovietnes"}, "image": "cat-bike-racks", "w": 900, "h": 646, "price_from_eur": 75},
+    {"slug": "modular-furniture", "name": {"en": "Modular furniture", "lv": "Modulāras mēbeles"}, "image": "cat-modular-furniture", "w": 900, "h": 391}
+  ],
+  "categories_total": 13,
+  "gallery": [
+    {"image": "ph-bench-laptop", "w": 1600, "h": 900, "alt": {"en": "Woman working on a laptop on a Metalfabrik bench", "lv": "Sieviete strādā ar datoru uz Metalfabrik sola"}},
+    {"image": "pv-bench-dogs", "w": 900, "h": 1111, "alt": {"en": "Wooden bench with planters on a city street", "lv": "Koka sols ar augu kastēm pilsētas ielā"}},
+    {"image": "ph-street", "w": 1600, "h": 900, "alt": {"en": "Bench and trash bin in front of a glass facade", "lv": "Sols un atkritumu tvertne pie stikla fasādes"}},
+    {"image": "ph-library", "w": 1600, "h": 874, "alt": {"en": "Bike racks at the National Library of Latvia", "lv": "Velonovietnes pie Latvijas Nacionālās bibliotēkas"}},
+    {"image": "pv-trash-bin", "w": 900, "h": 1200, "alt": {"en": "Trash bin with wooden cladding", "lv": "Atkritumu tvertne ar koka apdari"}},
+    {"image": "ph-solar-4", "w": 1600, "h": 900, "alt": {"en": "Bench 11210.SOLAR in use", "lv": "Sols 11210.SOLAR lietošanā"}},
+    {"image": "ph-modular-bench", "w": 1600, "h": 1066, "alt": {"en": "Long modular bench in a residential courtyard", "lv": "Garš modulārs sols dzīvojamā pagalmā"}},
+    {"image": "pv-bike-racks", "w": 900, "h": 1086, "alt": {"en": "Steel bike racks in front of a modern house", "lv": "Tērauda velonovietnes pie modernas ēkas"}},
+    {"image": "ph-bike-stands", "w": 1600, "h": 900, "alt": {"en": "Bike stands along a planted street", "lv": "Velonovietnes apzaļumotā ielā"}},
+    {"image": "pv-picnic", "w": 900, "h": 1154, "alt": {"en": "Family at a Metalfabrik picnic table", "lv": "Ģimene pie Metalfabrik piknika galda"}},
+    {"image": "ph-benches-yard", "w": 1600, "h": 1066, "alt": {"en": "Benches in a courtyard with brick buildings", "lv": "Soli pagalmā starp ķieģeļu ēkām"}}
+  ],
+  "values": [
+    {"title": {"en": "Predictable process and end result", "lv": "Prognozējams process un rezultāts"},
+     "text": {"en": "The process management at METALFABRIK is set up to minimise faults in production, and communication, as well as for materials we use. That leads to a smoother process, a satisfied employee and a happy customer.", "lv": "Esam izstrādājuši procesu pārvaldību, lai pēc iespējas samazinātu kļūdas ražošanā, komunikācijā, kā arī izejmateriālu izvēlē. Tas nodrošina procesu plūdumu bez aizķeršanās, kas rezultējas gan darbinieku, gan klientu apmierinātībā."}},
+    {"title": {"en": "Sustainable product", "lv": "Ilgtspējīgs produkts"},
+     "text": {"en": "The remarkable life-cycle of the product is achieved by focusing on details at the design stage and by choosing quality materials and components at the production stage. Maintenance frequency is minimised by selecting the right surface treatment.", "lv": "Produkta dzīves cikla ilgmūžība tiek panākta, pievēršot uzmanību detaļām jau dizaina izstrādes posmā, un vēlāk ražošanas procesā, izvēloties kvalitatīvus izejmateriālus un komponentes. Lai samazinātu nepieciešamo apkopi, izvēlamies piemērotāko virsmas apstrādi un pārklājumu."}},
+    {"title": {"en": "Footprint", "lv": "Vides ietekme"},
+     "text": {"en": "We are aware of the environmental footprint that is left after any production process. We strive to minimise it by sourcing local materials, by producing in batches, thus reducing waste and energy per unit.", "lv": "Ražošanas ietekme uz vidi ir nenoliedzama. To apzinoties, mēs cenšamies savu nospiedumu samazināt gan izvēloties vietējo izejmateriālu, gan optimizējot ražošanu partijās, lai efektivizētu enerģijas patēriņu uz vienu vienību un samazinātu neizmantojamo atlikumu."}},
+    {"title": {"en": "Design vs function", "lv": "Dizains un funkcionalitāte"},
+     "text": {"en": "Every piece of street furniture is designed to suit our aspiration for aesthetics and beauty. And equally to accommodate our need for comfort.", "lv": "Katrs Metalfabrik radītais elements pilda kādu funkciju. Taču tajos var saskatīt tiekšanos pēc skaistuma un vienkāršības, atmetot lieko. Mēs ticam, ka ar pārdomātu un estētisku vidi pilsētnieku dzīvi spējam padarīt labāku un harmoniskāku."}}
+  ],
+  "facts": [
+    {"value": {"en": "2002", "lv": "2002"}, "label": {"en": "Metalworking since", "lv": "Metālapstrāde kopš"}},
+    {"value": {"en": "EN 1090", "lv": "EN 1090"}, "label": {"en": "Certified production", "lv": "Sertificēta ražošana"}},
+    {"value": {"en": "5 years", "lv": "5 gadi"}, "label": {"en": "Warranty", "lv": "Garantija"}},
+    {"value": {"en": "22", "lv": "22"}, "label": {"en": "RAL colours", "lv": "RAL toņi"}},
+    {"value": {"en": "Europe", "lv": "Eiropa"}, "label": {"en": "Delivery to all European countries", "lv": "Piegāde uz visām Eiropas valstīm"}}
+  ],
+  "blog": {"enabled": true, "limit": 3}
+}
+</script>
+
+<script>
+/* Home rendering (owner: builder-design-system). Runs synchronously so the first slide paints without waiting for modules. */
+(function () {
+  'use strict';
+  var IMG = 'assets/img/site/';
+  var DATA = JSON.parse(document.getElementById('home-data').textContent);
+  var qs = new URLSearchParams(location.search);
+  function lang() {
+    if (window.MF && MF.i18n && MF.i18n.lang) return MF.i18n.lang();
+    var q = qs.get('lang'); if (q === 'lv' || q === 'en') return q;
+    try { return (localStorage.getItem('mf.lang') || localStorage.getItem('mf_lang')) === 'lv' ? 'lv' : 'en'; } catch (e) { return 'en'; }
+  }
+  function tr(f) { return f == null ? '' : typeof f === 'string' ? f : (f[lang()] || f.en || ''); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function icon(n, cls) { return '<svg class="icon ' + (cls || '') + '" aria-hidden="true"><use href="' + IMG + 'icons.svg#' + n + '"/></svg>'; }
+  function price(n) { return lang() === 'lv' ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' €' : '€' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function from(n) { return (lang() === 'lv' ? 'no ' : 'from ') + '<b>' + price(n) + '</b> <span class="price__vat">' + (lang() === 'lv' ? 'bez PVN' : 'excl. VAT') + '</span>'; }
+  function pic(name, widths, sizes, alt, attrs, alpha, wh) {
+    var set = function (ext) { return widths.map(function (w) { return IMG + name + '-' + w + '.' + ext + ' ' + w + 'w'; }).join(', '); };
+    return '<picture>' + (alpha ? '' : '<source type="image/avif" srcset="' + set('avif') + '" sizes="' + sizes + '">') +
+      '<img src="' + IMG + name + '-' + widths[0] + '.webp" srcset="' + set('webp') + '" sizes="' + sizes + '" alt="' + esc(alt || '') + '" ' + (wh ? 'width="' + wh[0] + '" height="' + wh[1] + '" ' : '') + (attrs || '') + '></picture>';
+  }
+
+  /* ---------------- hero ---------------- */
+  var hero = document.getElementById('hero');
+  var slidesEl = hero.querySelector('[data-hero-slides]'), tabsEl = hero.querySelector('[data-hero-tabs]');
+  var slides = [], idx = 0, timer = 0, playing = false, ms = DATA.hero.autoplay_ms || 7000;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function renderHero() {
+    slides = DATA.hero.slides.filter(function (s) { return s.published !== false || qs.get('preview') === s.id; });
+    if (idx >= slides.length) idx = 0;
+    slidesEl.innerHTML = slides.map(function (s, i) {
+      var first = i === 0, H = first ? 'h1' : 'p', hAttr = first ? '' : ' role="heading" aria-level="2"';
+      var load = first ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"';
+      var photoW = s.photo_w || [800, 1600];
+      var cap = s.caption;
+      return '<div class="hero__slide hero__slide--' + s.kind + (s.tone ? ' hero__slide--' + s.tone : '') + (i === idx ? ' is-active' : '') + '" role="tabpanel" id="hero-slide-' + s.id + '" aria-labelledby="hero-tab-' + s.id + '"' + (i === idx ? '' : ' aria-hidden="true" inert') + ' style="--chars:' + ((s.code || '').length || 5) + '">' +
+        '<div class="hero__head"><' + H + ' class="hero__title' + (tr(s.title).length > 36 ? ' hero__title--long' : '') + '"' + hAttr + '>' + esc(tr(s.title)) + '</' + H + '>' +
+          '<div class="hero__aside">' + (tr(s.text) ? '<p class="hero__text">' + esc(tr(s.text)) + '</p>' : '') +
+            (s.facts ? '<ul class="fact-pills">' + s.facts.map(function (f) { return '<li class="fact-pill">' + esc(tr(f)) + '</li>'; }).join('') + '</ul>' : '') +
+            '<div class="hero__cta">' + (s.cta ? '<a class="btn btn--accent btn--lg btn--arrow" href="' + esc(s.cta.href) + '">' + esc(tr(s.cta.label)) + ' <span class="btn__circle">' + icon('arrow-right', 'icon--sm') + '</span></a>' : '') +
+              (s.link ? '<a class="btn btn--ghost btn--lg" href="' + esc(s.link.href) + '">' + esc(tr(s.link.label)) + '</a>' : '') + '</div></div></div>' +
+        '<div class="hero__stage">' +
+          (s.photo_src ? '<div class="hero__photo"><img src="' + esc(s.photo_src) + '" alt="' + esc(tr(s.photo_alt)) + '" loading="lazy" decoding="async"></div>' : '') +
+          (s.photo ? '<div class="hero__photo">' + pic(s.photo, photoW, s.kind === 'photo' ? '(max-width: 700px) 100vw, 94vw' : '36vw', tr(s.photo_alt), s.kind === 'photo' && first ? load : 'loading="lazy" decoding="async"', false, s.photo_wh || [1600, 900]) + '</div>' : '') +
+          (s.code ? '<p class="code code--xl hero__code" aria-hidden="true">' + esc(s.code) + '</p>' : '') +
+          (s.image ? '<div class="hero__cut"' + (s.cut_style ? ' style="' + esc(s.cut_style) + '"' : '') + '>' + pic(s.image, [900, 1600], '(max-width: 700px) 88vw, 52vw', tr(s.image_alt), load, true, s.image_wh) + '</div>' : '') +
+          (cap ? '<a class="hero__caption" href="' + esc(cap.href) + '"><span class="hero__caption-name">' + esc(cap.name) + ' ' + icon('arrow-right', 'icon--sm') + '</span>' +
+            '<span class="hero__caption-text">' + esc(tr(cap.text)) + '</span>' + (cap.price_from_eur ? '<span class="price">' + from(cap.price_from_eur) + '</span>' : '') + '</a>' : '') +
+        '</div></div>';
+    }).join('');
+    if (!hydrated) [].forEach.call(slidesEl.children, function (el, i) {
+      if (i === idx) return;
+      el.querySelectorAll('img, source').forEach(function (n) { ['src', 'srcset'].forEach(function (a) { if (n.hasAttribute(a)) { n.setAttribute('data-' + a, n.getAttribute(a)); n.removeAttribute(a); } }); });
+    });
+    tabsEl.innerHTML = slides.map(function (s, i) {
+      return '<button class="hero__tab" type="button" role="tab" id="hero-tab-' + s.id + '" aria-controls="hero-slide-' + s.id + '" aria-selected="' + (i === idx) + '" tabindex="' + (i === idx ? 0 : -1) + '" data-i="' + i + '">' +
+        (s.code ? '<span class="code">' + esc(s.code) + '</span>' : '') + '<span class="hero__tab-label">' + esc(tr(s.tab)) + '</span></button>';
+    }).join('');
+    var one = slides.length < 2;
+    hero.querySelector('.hero__bar').hidden = one;
+  }
+  /* images of the slides that are not on screen load after the page has settled, or at the first slide change */
+  var hydrated = false;
+  function hydrate() {
+    if (hydrated) return; hydrated = true;
+    slidesEl.querySelectorAll('[data-src], [data-srcset]').forEach(function (n) { ['srcset', 'src'].forEach(function (a) { var v = n.getAttribute('data-' + a); if (v) { n.setAttribute(a, v); n.removeAttribute('data-' + a); } }); });
+  }
+  function go(n, user) {
+    hydrate();
+    if (!slides.length) return;
+    n = (n + slides.length) % slides.length; if (n === idx) return;
+    hero.classList.remove('hero--static');
+    var els = slidesEl.children, old = els[idx], next = els[n];
+    old.classList.remove('is-active'); old.classList.add('is-leaving'); old.setAttribute('aria-hidden', 'true'); old.setAttribute('inert', '');
+    setTimeout(function () { old.classList.remove('is-leaving'); }, 280);
+    next.classList.add('is-active'); next.removeAttribute('aria-hidden'); next.removeAttribute('inert');
+    [].forEach.call(tabsEl.children, function (t, i) { t.setAttribute('aria-selected', i === n); t.tabIndex = i === n ? 0 : -1; });
+    idx = n;
+    if (user) stop(); else restart();
+  }
+  function restart() {
+    clearTimeout(timer); if (!playing) return;
+    hero.classList.remove('is-playing'); void hero.offsetWidth; hero.classList.add('is-playing');
+    timer = setTimeout(function () { go(idx + 1); }, ms);
+  }
+  function play() { if (reduce.matches || slides.length < 2 || playing) return; playing = true; hero.style.setProperty('--hero-ms', ms + 'ms'); restart(); }
+  function stop() { playing = false; clearTimeout(timer); hero.classList.remove('is-playing'); }
+  hero.addEventListener('click', function (e) {
+    var t = e.target.closest('.hero__tab'); if (t) { go(+t.dataset.i, true); return; }
+    if (e.target.closest('[data-hero-prev]')) go(idx - 1, true);
+    if (e.target.closest('[data-hero-next]')) go(idx + 1, true);
+  });
+  tabsEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); go(idx + (e.key === 'ArrowRight' ? 1 : -1), true); tabsEl.children[idx].focus();
+  });
+  var sx = null;
+  slidesEl.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  slidesEl.addEventListener('touchend', function (e) { if (sx == null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 48) go(idx + (dx < 0 ? 1 : -1), true); }, { passive: true });
+  hero.addEventListener('focusin', stop);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { if (!en[0].isIntersecting) { clearTimeout(timer); hero.classList.add('is-paused'); } else { hero.classList.remove('is-paused'); if (playing) restart(); } }, { threshold: 0.35 }).observe(hero);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) clearTimeout(timer); else if (playing) restart(); });
+
+  /* ---------------- highlighted categories ---------------- */
+  var catsEl = document.querySelector('[data-cats]');
+  var catData = null, minPrice = {};
+  function highlighted() {
+    if (!catData) return DATA.highlighted;
+    var own = {}; DATA.highlighted.forEach(function (h) { own[h.slug] = h; });
+    var list = catData.filter(function (c) { return c.highlighted && c.published !== false; }).sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).slice(0, 6);
+    if (list.length < 3) return DATA.highlighted;
+    return list.map(function (c) { var o = own[c.slug] || {}; return { slug: c.slug, name: c.name, image: o.image, image_url: o.image ? null : c.image, w: o.w, h: o.h, price_from_eur: c.price_from_eur || o.price_from_eur || minPrice[c.id] || minPrice[c.slug] }; });
+  }
+  function renderCats() {
+    catsEl.innerHTML = highlighted().map(function (c, i) {
+      var img = c.image ? pic(c.image, [480, 900], '(max-width: 560px) 92vw, (max-width: 1000px) 46vw, 36vw', '', 'class="stage__img" loading="lazy" decoding="async"', false, c.w ? [c.w, c.h] : null)
+        : (c.image_url ? '<img class="stage__img" src="' + esc(c.image_url) + '" width="960" height="720" alt="" loading="lazy" decoding="async">' : '');
+      return '<a class="cat-tile" href="category.html?c=' + encodeURIComponent(c.slug) + '" data-reveal style="--i:' + (i % 3) + '">' +
+        '<div class="stage cat-tile__media">' + img + '</div>' +
+        '<div class="cat-tile__body"><div class="cat-tile__text"><h3 class="cat-tile__name">' + esc(tr(c.name)) + '</h3>' +
+        (c.price_from_eur ? '<span class="price">' + from(c.price_from_eur) + '</span>' : '') + '</div>' +
+        '<span class="cat-tile__go">' + icon('arrow-right') + '</span></div></a>';
+    }).join('');
+    var n = catData ? catData.filter(function (c) { return c.published !== false && !c.parent; }).length : DATA.categories_total;
+    document.querySelector('[data-cats-count]').textContent = lang() === 'lv' ? 'Visas ' + n + ' kategorijas' : 'All ' + n + ' categories';
+  }
+
+  /* ---------------- gallery ---------------- */
+  function renderGallery() {
+    document.querySelector('[data-gallery]').innerHTML = DATA.gallery.filter(function (g) { return g.published !== false; }).map(function (g) {
+      var big = g.w >= 1600 ? 1600 : 900, small = g.w >= 1600 ? 800 : 480, vertical = g.h > g.w;
+      return '<a class="carousel__slide gallery__item" href="' + IMG + g.image + '-' + big + '.webp" data-lightbox="home-gallery" data-alt="' + esc(tr(g.alt)) + '" style="--ar:' + g.w + '/' + g.h + '">' +
+        pic(g.image, [small, big], vertical ? '(max-width: 700px) 60vw, 30vw' : '(max-width: 700px) 90vw, 55vw', tr(g.alt), 'loading="lazy" decoding="async" width="' + g.w + '" height="' + g.h + '"') +
+        '<span class="icon-btn">' + icon('arrows-out-simple') + '</span></a>';
+    }).join('');
+  }
+
+  /* ---------------- values, facts ---------------- */
+  function renderValues() {
+    document.querySelector('[data-values]').innerHTML = DATA.values.map(function (v, i) {
+      return '<article class="value" data-reveal style="--i:' + (i % 2) + '"><h3>' + esc(tr(v.title)) + '</h3><p>' + esc(tr(v.text)) + '</p></article>';
+    }).join('');
+    document.querySelector('[data-facts]').innerHTML = DATA.facts.map(function (f) {
+      return '<div class="facts__item"><dt class="facts__label">' + esc(tr(f.label)) + '</dt><dd class="facts__value">' + esc(tr(f.value)) + '</dd></div>';
+    }).join('');
+    var ph = document.querySelector('.values__photo img'); if (ph) { if (!ph.dataset.altEn) ph.dataset.altEn = ph.alt; ph.alt = lang() === 'lv' ? ph.dataset.altLv : ph.dataset.altEn; }
+  }
+
+  /* ---------------- blog (optional block) ---------------- */
+  var posts = null;
+  function nice(t) { return t && t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t; }
+  function renderBlog() {
+    var sec = document.getElementById('blog');
+    var on = DATA.blog && DATA.blog.enabled !== false && qs.get('blog') !== 'off' && posts && posts.length;
+    sec.hidden = !on; if (!on) return;
+    var l = lang();
+    var list = posts.filter(function (p) { return p.published !== false && p.image && p.title && (l === 'lv' ? (p.has_lv !== undefined ? p.has_lv : !!p.title.lv) : !!p.title.en); }).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, DATA.blog.limit || 3);
+    if (!list.length) list = posts.filter(function (p) { return p.published !== false && p.image; }).slice(0, DATA.blog.limit || 3);
+    document.querySelector('[data-blog]').innerHTML = list.map(function (p, i) {
+      var d = new Date(p.date + 'T12:00:00'); var ds = isNaN(d) ? p.date : d.toLocaleDateString(l === 'lv' ? 'lv-LV' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+      return '<a class="post-card" href="blog.html?p=' + encodeURIComponent(p.slug) + '" data-reveal style="--i:' + i + '">' +
+        '<div class="stage stage--photo"><img class="stage__img" src="' + esc(p.image_sm || p.image) + '" width="600" height="400" alt="" loading="lazy" decoding="async"></div>' +
+        '<div class="post-card__body"><time class="post-card__date" datetime="' + esc(p.date) + '">' + esc(ds) + '</time>' +
+        '<h3 class="post-card__title">' + esc(nice(tr(p.title))) + '</h3><p class="post-card__excerpt">' + esc(tr(p.excerpt)) + '</p></div></a>';
+    }).join('');
+  }
+
+  function renderAll() { renderHero(); renderCats(); renderGallery(); renderValues(); renderBlog(); if (window.MF && MF.reveal) { MF.reveal(); MF.initCarousels(); } }
+  renderAll();
+  document.addEventListener('mf:lang', function () { var was = playing; stop(); hero.classList.add('hero--static'); renderAll(); if (was) play(); });
+  window.addEventListener('load', function () { setTimeout(hydrate, 2500); setTimeout(play, 3200); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { window.addEventListener(t, hydrate, { once: true, passive: true }); });
+
+  /* optional data: categories (highlight flags, order), products (price from), blog posts */
+  /* Deep links (index.html#values, #blog ...): sections below the fold get their real height when they render,
+     so the jump is repeated while the layout settles, unless the visitor has started to scroll. */
+  var hashTimers = [];
+  function settleHash() {
+    hashTimers.forEach(clearTimeout); hashTimers = [];
+    var id = location.hash.slice(1); if (!id) return;
+    [0, 250, 700, 1400].forEach(function (ms) { hashTimers.push(setTimeout(function () {
+      var el = document.getElementById(id); if (el && !el.hidden && Math.abs(el.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop || 0)) > 4) el.scrollIntoView();
+    }, ms)); });
+  }
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function (t) { window.addEventListener(t, function () { hashTimers.forEach(clearTimeout); hashTimers = []; }, { passive: true }); });
+  window.addEventListener('hashchange', settleHash); window.addEventListener('load', function () { var n = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (!n || n.type === 'navigate') settleHash(); });   /* reload and back keep the browser's own scroll position */
+  function getJSON(p) { return fetch(p).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  /* data/slides.json (builder-data) is the admin side of the hero: Publish/Hide flag and order per slide. */
+  function href(l) { if (!l) return '#'; if (typeof l === 'string') return l; var t = l.type, v = l.slug || l.id || '';
+    return t === 'category' ? 'category.html?c=' + v : t === 'family' ? 'category.html?c=' + (l.category || v) : t === 'product' ? 'product.html?p=' + v : t === 'blog' ? 'blog.html?p=' + v : t === 'page' ? 'page.html?p=' + v : (l.url || l.href || '#'); }
+  getJSON('data/slides.json').then(function (j) {
+    var list = j && (Array.isArray(j) ? j : j.slides); if (!list || !list.length) return;
+    var art = {}; DATA.hero.slides.forEach(function (s) { art[s.id] = s; });
+    var merged = list.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); }).map(function (d) {
+      var a = art[d.id];
+      if (a) { a.published = d.published !== false; delete art[d.id]; return a; }
+      var im = d.image || {};
+      return { id: d.id, published: d.published !== false, kind: 'photo', code: '', tab: d.headline, title: d.headline, text: d.text,
+        cta: d.cta && { label: d.cta.label, href: href(d.cta.link) }, link: d.cta2 && { label: d.cta2.label, href: href(d.cta2.link) }, photo_src: im.src, photo_alt: im.alt };
+    });
+    Object.keys(art).forEach(function (k) { merged.push(art[k]); });      /* slides that exist only here keep their own flag */
+    var before = JSON.stringify(slides.map(function (s) { return s.id; }));
+    DATA.hero.slides = merged;
+    if (JSON.stringify(merged.filter(function (s) { return s.published !== false; }).map(function (s) { return s.id; })) !== before) { var was = playing; stop(); hero.classList.add('hero--static'); renderHero(); if (was) play(); }
+  });
+  Promise.all([getJSON('data/categories.json'), getJSON('data/catalog.json')]).then(function (r) {
+    var cats = r[0] && (Array.isArray(r[0]) ? r[0] : r[0].categories), prods = r[1] && (Array.isArray(r[1]) ? r[1] : r[1].products);
+    if (prods && prods.length > 40) prods.forEach(function (p) { (p.categories || []).forEach(function (c) { if (p.price_from_eur > 0 && (!minPrice[c] || p.price_from_eur < minPrice[c])) minPrice[c] = p.price_from_eur; }); });
+    if (cats && cats.length) { catData = cats; renderCats(); if (window.MF && MF.reveal) MF.reveal(); }
+  });
+  getJSON('content/blog.json').then(function (j) {
+    posts = j && (Array.isArray(j) ? j : j.posts); renderBlog(); if (window.MF && MF.reveal) MF.reveal();
+    /* the blog block appears after its data: honour a deep link to it */
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0]; if (location.hash === '#blog' && (!nav || nav.type === 'navigate')) settleHash();
+  });
+})();
+</script>
+<script type="module" src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,659 @@
+/* Metalfabrik demo · store.js (owner: builder-catalog-search)
+ * Guest wishlist, quote basket (no online payment, with "Continue shopping") and a mock login that unlocks 3D files.
+ * Everything lives in localStorage; nothing is sent anywhere. Drawers reuse the design-system classes
+ * (.drawer, .drawer__panel, .line-item, .btn, .field, .input, .toast) inside a native <dialog> (focus trap, Esc).
+ *
+ * Header hooks (no JS needed in layout.js):
+ *   [data-mf | data-mf-open = "wishlist" | "cart" | "login"]  → open the wishlist drawer / basket drawer / login dialog
+ *   window event 'mf:open' {detail:{panel}}                    → same; we call preventDefault()
+ *   [data-mf-count="wishlist" | "cart"]                        → live count (+ data-count, [data-empty] when 0)
+ *   [data-mf-user-label]                                       → "Log in" / "My account"
+ *   [data-mf-wish="<product id>"]                              → toggles the product in the wishlist (aria-pressed synced)
+ *   [data-mf-add="<product id>"]                               → adds the product to the basket and opens it
+ * API (exports, also window.MF.store):
+ *   known(products[])  register product objects so drawers can show name/image/price
+ *   wishlist.has(id) .toggle(prodOrId) .add() .remove(id) .list() .count() .open()
+ *   cart.add(prodOrItem, {qty, options, sku, price, open}) .lines() .count() .total() .setQty(key,n) .remove(key) .clear() .open()
+ *       item form (product page): {id, slug, sku, name, config, options:[{name, values:[]}], qty, price_from_eur, image, url, from}
+ *   auth.user() .isLoggedIn() .login({email,…}) (no e-mail → opens the dialog, resolves true/false) .logout() .open('login'|'register')
+ *   ui.openCart() .openWishlist() .openAuth() .toast(text) .close()
+ * Events (bubbling from document, so window listeners get them too):
+ *   'mf:store' {type, cart, wishlist} · 'mf:storechange' {type} · 'mf:auth' {user} · 'mf:authchange' {loggedIn}
+ */
+import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from './i18n.js';
+import { urls } from './breadcrumbs.js';
+
+const K = { wish: 'mf.wishlist', cart: 'mf.cart', user: 'mf.user', quotes: 'mf.quotes' };
+const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const emit = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
+const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------------------- product snapshots
+const registry = new Map();
+export function known(products) {
+  (products || []).forEach((p) => { if (p && p.id != null) registry.set(String(p.id), p); });
+}
+function snapshot(p) {
+  if (!p) return null;
+  return {
+    id: String(p.id), slug: p.slug || String(p.id), sku: p.sku || '',
+    name: p.name || p.sku || String(p.id),
+    img: (p.images && p.images[0]) || p.image || p.img || '',
+    price: p.price_from_eur != null ? Number(p.price_from_eur) : (p.price != null ? Number(p.price) : null),
+    config: p.config_label || p.config || null,
+    url: p.url || '',
+  };
+}
+let lightPromise = null;
+async function resolveMissing(entries) {
+  const missing = entries.filter((e) => !e.name || !e.img);
+  if (!missing.length) return;
+  if (missing.some((e) => !registry.has(e.id))) {
+    lightPromise = lightPromise || getJSON('catalog').then((c) => (Array.isArray(c) && c.length ? c : getProducts()));
+    known(await lightPromise);
+  }
+  missing.forEach((e) => {
+    const s = snapshot(registry.get(e.id));
+    if (!s) return;
+    for (const k of Object.keys(s)) if (!e[k] && s[k]) e[k] = s[k];
+  });
+}
+
+// ---------------------------------------------------------------------------- wishlist
+let wish = read(K.wish, []);
+function toSnap(p) {
+  if (p && typeof p === 'object') return snapshot(p);
+  return snapshot(registry.get(String(p))) || { id: String(p) };
+}
+export const wishlist = {
+  list: () => wish.slice(),
+  count: () => wish.length,
+  has: (id) => wish.some((w) => w.id === String(id)),
+  add(p) {
+    const s = toSnap(p);
+    if (!s || wishlist.has(s.id)) return true;
+    wish.unshift({ ...s, at: Date.now() });
+    save('wishlist');
+    return true;
+  },
+  remove(id) { wish = wish.filter((w) => w.id !== String(id)); save('wishlist'); return false; },
+  toggle(p) {
+    const id = String(p && typeof p === 'object' ? p.id : p);
+    return wishlist.has(id) ? wishlist.remove(id) : wishlist.add(p);
+  },
+  open: () => openWishlist(),
+};
+
+// ---------------------------------------------------------------------------- basket (quote request)
+let lines = read(K.cart, []);
+function normOptions(o) {
+  if (!o) return [];
+  if (Array.isArray(o)) return o.map((x) => ({ name: x.name, value: x.value != null ? x.value : (x.values || []).map(tr).join(', ') }));
+  return Object.entries(o).map(([name, value]) => ({ name, value }));
+}
+export const cart = {
+  lines: () => lines.slice(),
+  count: () => lines.reduce((n, l) => n + (l.qty || 1), 0),
+  add(p, opts) {
+    opts = opts || {};
+    const isItem = p && typeof p === 'object' && !p.images && ('image' in p || 'options' in p || 'qty' in p);
+    const s = toSnap(p);
+    const options = normOptions(opts.options || (isItem ? p.options : null));
+    const sku = opts.sku || s.sku || '';
+    const key = s.id + '|' + sku + '|' + JSON.stringify(options.map((o) => [tr(o.name), tr(o.value)]));
+    const qty = Math.max(1, Math.min(999, parseInt(opts.qty != null ? opts.qty : isItem ? p.qty : 1, 10) || 1));
+    const unit = opts.price != null ? Number(opts.price) : s.price;
+    const ex = lines.find((l) => l.key === key);
+    if (ex) ex.qty = Math.min(999, ex.qty + qty);
+    else lines.push({ ...s, key, sku, options, qty, price: unit, from: (isItem && p.from) || opts.from || '', at: Date.now() });
+    save('cart');
+    if (opts.open) openCart();
+    return key;
+  },
+  setQty(key, n) {
+    const l = lines.find((x) => x.key === key);
+    if (!l) return;
+    n = parseInt(n, 10);
+    if (!n || n < 1) return cart.remove(key);
+    l.qty = Math.min(999, n);
+    save('cart');
+  },
+  remove(key) { lines = lines.filter((l) => l.key !== key); save('cart'); },
+  clear() { lines = []; save('cart'); },
+  total: () => lines.reduce((s, l) => s + (l.price || 0) * (l.qty || 1), 0),
+  open: () => openCart(),
+};
+
+// ---------------------------------------------------------------------------- auth (mock)
+let authWaiters = [];
+export const auth = {
+  user: () => read(K.user, null),
+  isLoggedIn: () => !!read(K.user, null),
+  login(u) {
+    if (!u || !u.email) {
+      if (auth.isLoggedIn()) return Promise.resolve(true);
+      openAuth('login');
+      return new Promise((resolve) => authWaiters.push(resolve));
+    }
+    const user = { email: String(u.email).trim(), name: u.name || '', company: u.company || '', at: Date.now() };
+    write(K.user, user);
+    syncAuth();
+    emit('mf:auth', { user });
+    emit('mf:authchange', { loggedIn: true, user });
+    return user;
+  },
+  logout() {
+    try { localStorage.removeItem(K.user); } catch (e) {}
+    syncAuth();
+    emit('mf:auth', { user: null });
+    emit('mf:authchange', { loggedIn: false, user: null });
+  },
+  open(mode) { openAuth(mode || 'login'); },
+};
+function settleAuthWaiters() {
+  const ok = auth.isLoggedIn();
+  authWaiters.forEach((r) => r(ok));
+  authWaiters = [];
+}
+
+function save(type) {
+  if (type === 'wishlist') write(K.wish, wish);
+  if (type === 'cart') write(K.cart, lines);
+  syncCounts();
+  if (type === 'wishlist') syncWishButtons();
+  emit('mf:store', { type, cart: cart.count(), wishlist: wishlist.count() });
+  emit('mf:storechange', { type: type === 'cart' ? 'quote' : type });
+  if (view && (view.type === type || (type === 'cart' && view.type === 'wishlist'))) renderView();
+}
+
+// ---------------------------------------------------------------------------- DOM sync
+function syncCounts() {
+  const c = { wishlist: wishlist.count(), cart: cart.count() };
+  document.querySelectorAll('[data-mf-count]').forEach((el) => {
+    const n = c[el.getAttribute('data-mf-count')];
+    if (n == null) return;
+    el.textContent = n ? (n > 99 ? '99+' : String(n)) : '';
+    el.setAttribute('data-count', String(n));
+    el.toggleAttribute('data-empty', n === 0);
+  });
+}
+function syncWishButtons(root) {
+  (root || document).querySelectorAll('[data-mf-wish]').forEach((el) => {
+    const on = wishlist.has(el.getAttribute('data-mf-wish'));
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const label = on ? t('wish.remove') : t('wish.add');
+    el.setAttribute('aria-label', label);
+    el.setAttribute('title', label);
+  });
+}
+function syncAuth() {
+  const u = auth.user();
+  const initial = u ? (u.name || u.email || '?').trim().charAt(0).toUpperCase() : '';
+  // page-wide flag for any CSS/JS: <html data-auth="in|out"> (+ data-user-initial)
+  document.documentElement.dataset.auth = u ? 'in' : 'out';
+  if (u) document.documentElement.dataset.userInitial = initial; else delete document.documentElement.dataset.userInitial;
+  document.querySelectorAll('[data-mf="login"], [data-mf-open="login"]').forEach((el) => {
+    el.toggleAttribute('data-auth', !!u);
+    if (u) el.setAttribute('data-user-initial', initial); else el.removeAttribute('data-user-initial');
+    const label = u ? t('auth.signedIn', { email: u.email }) + ' · ' + t('auth.account') : t('auth.login');
+    el.setAttribute('aria-label', label);
+    el.setAttribute('title', label);
+  });
+  document.querySelectorAll('[data-mf-user-label]').forEach((el) => { el.textContent = u ? t('auth.account') : t('auth.login'); });
+  document.querySelectorAll('[data-mf-user-email]').forEach((el) => { el.textContent = u ? u.email : ''; el.hidden = !u; });
+}
+export function sync(root) { syncCounts(); syncWishButtons(root); syncAuth(); }
+
+// ---------------------------------------------------------------------------- UI shell (native dialog + design-system drawer classes)
+let dlg = null;
+let view = null; // {type:'cart'|'wishlist'|'auth', step?, mode?, count?}
+let lastFocus = null;
+let closeTimer = null;
+
+export function ensureCss() {
+  // catalog.css is linked on catalog pages; elsewhere it is loaded on first need (dialog, dropdown) and awaited
+  if (window.__mfCatCss) return window.__mfCatCss;
+  const have = [...document.styleSheets].some((s) => s.href && s.href.includes('/catalog.css'));
+  if (have) return (window.__mfCatCss = Promise.resolve());
+  let l = document.querySelector('link[href*="catalog.css"]');
+  window.__mfCatCss = new Promise((res) => {
+    if (!l) { l = document.createElement('link'); l.rel = 'stylesheet'; l.href = siteUrl('assets/css/catalog.css'); document.head.appendChild(l); }
+    l.addEventListener('load', () => res(), { once: true });
+    l.addEventListener('error', () => res(), { once: true });
+    setTimeout(res, 1500);
+  });
+  return window.__mfCatCss;
+}
+
+const ICON = {
+  close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  minus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  plus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  heart: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  bag: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6.5a3 3 0 0 1 6 0V8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  check: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  arrow: '<svg class="icon icon--sm icon--move" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
+function shell() {
+  if (dlg) return dlg;
+  ensureCss();
+  dlg = document.createElement('dialog');
+  dlg.className = 'drawer mf-dialog';
+  dlg.setAttribute('aria-labelledby', 'mf-dlg-title');
+  dlg.innerHTML = '<div class="drawer__scrim" data-act="close"></div><div class="drawer__panel mf-dialog__panel"></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  dlg.addEventListener('close', () => {
+    dlg.classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    const was = view;
+    view = null;
+    if (was && was.type === 'auth') settleAuthWaiters();
+    if (lastFocus && lastFocus.isConnected && lastFocus.focus) lastFocus.focus();
+  });
+  return dlg;
+}
+
+async function open(v) {
+  await ensureCss();
+  const d = shell();
+  clearTimeout(closeTimer);
+  view = v;
+  d.classList.toggle('drawer--center', v.type === 'auth');
+  d.dataset.view = v.type;
+  renderView().then(() => focusFirst());
+  if (!d.open) {
+    lastFocus = document.activeElement;
+    document.body.classList.add('is-locked');
+    d.showModal();
+    // the mobile menu (layout.js) may close itself in the same click and drop the scroll lock: set it again
+    const show = () => { d.classList.add('is-open'); document.body.classList.add('is-locked'); };
+    if (reduce()) { show(); requestAnimationFrame(show); }
+    else requestAnimationFrame(() => requestAnimationFrame(show));
+  } else d.classList.add('is-open');
+  // another component (mobile menu) may move focus back to its own button while closing
+  setTimeout(() => { if (d.open && !d.contains(document.activeElement)) focusFirst(); }, 420);
+}
+function close() {
+  if (!dlg || !dlg.open) return;
+  dlg.classList.remove('is-open');
+  clearTimeout(closeTimer);
+  closeTimer = setTimeout(() => { if (dlg.open) dlg.close(); }, reduce() ? 0 : 320);
+}
+function focusFirst() {
+  if (!dlg) return;
+  const f = dlg.querySelector('[autofocus]') || dlg.querySelector('.mf-dialog__close');
+  if (f) f.focus({ preventScroll: true });
+}
+
+function head(title, sub) {
+  return `<header class="drawer__head"><h2 id="mf-dlg-title" class="drawer__title">${esc(title)}${sub ? ` <span class="mf-dialog__sub">${esc(sub)}</span>` : ''}</h2>
+  <button type="button" class="icon-btn mf-dialog__close" data-act="close" aria-label="${esc(t('ui.close'))}">${ICON.close}</button></header>`;
+}
+function optionsHtml(opts) {
+  if (!opts || !opts.length) return '';
+  return '<ul class="mf-line__opts">' + opts.map((o) => `<li><span>${esc(tr(o.name))}:</span> ${esc(tr(o.value))}</li>`).join('') + '</ul>';
+}
+function thumb(src, href) {
+  const img = src ? `<img class="stage__img" src="${esc(siteUrl(src))}" alt="" width="144" height="144" loading="lazy" decoding="async">` : '';
+  return `<a class="stage mf-line__media" href="${esc(href)}" tabindex="-1" aria-hidden="true">${img}</a>`;
+}
+const lineHref = (l) => (l.url ? l.url : urls.product(l.slug || l.id, l.from));
+
+async function renderView() {
+  if (!dlg || !view) return;
+  const panel = dlg.querySelector('.mf-dialog__panel');
+  const v = view;
+  if (v.type === 'cart') {
+    await resolveMissing(lines);
+    panel.innerHTML = v.step === 'form' ? cartForm() : v.step === 'done' ? cartDone(v) : cartList();
+    if (v.step === 'form') prefillForm(panel);
+  } else if (v.type === 'wishlist') {
+    await resolveMissing(wish);
+    panel.innerHTML = wishList();
+  } else if (v.type === 'auth') {
+    panel.innerHTML = authView(v.mode);
+  }
+}
+
+// ---- basket views
+function emptyBlock(icon, text) {
+  return `<div class="drawer__body mf-dialog__empty"><span class="mf-dialog__emptyicon" aria-hidden="true">${icon}</span><p>${esc(text)}</p></div>`;
+}
+function cartList() {
+  const n = cart.count();
+  if (!lines.length) {
+    return head(t('cart.title')) + emptyBlock(ICON.bag, t('cart.empty')) +
+      `<footer class="drawer__foot"><a class="btn btn--accent btn--block" href="${esc(urls.categories())}">${esc(t('nav.allCategories'))} ${ICON.arrow}</a>
+      <button type="button" class="btn btn--ghost btn--block" data-act="continue">${esc(t('cart.continue'))}</button></footer>`;
+  }
+  const items = lines.map((l) => {
+    const name = tr(l.name);
+    const href = lineHref(l);
+    return `<li class="line-item mf-line" data-key="${esc(l.key)}">
+      ${thumb(l.img, href)}
+      <div class="mf-line__main">
+        <a class="line-item__name" href="${esc(href)}">${esc(name)}</a>
+        ${l.sku && l.sku !== name && !name.includes(l.sku) ? `<span class="mf-line__sku">${esc(l.sku)}</span>` : ''}
+        ${optionsHtml(l.options)}
+        <div class="mf-line__row">
+          <div class="mf-qty" role="group" aria-label="${esc(t('cart.qty'))}: ${esc(name)}">
+            <button type="button" data-act="dec" aria-label="${esc(t('cart.qtyDec'))}"${l.qty <= 1 ? ' disabled' : ''}>${ICON.minus}</button>
+            <input type="number" inputmode="numeric" min="1" max="999" value="${l.qty}" aria-label="${esc(t('cart.qty'))}" data-act="qty">
+            <button type="button" data-act="inc" aria-label="${esc(t('cart.qtyInc'))}">${ICON.plus}</button>
+          </div>
+          <span class="price mf-line__price">${l.price ? `${esc(t('price.from'))} <b>${esc(price(l.price * l.qty))}</b>` : esc(t('price.onRequest'))}</span>
+        </div>
+      </div>
+      <button type="button" class="icon-btn mf-line__remove" data-act="remove" aria-label="${esc(t('cart.remove'))}: ${esc(name)}">${ICON.close}</button>
+    </li>`;
+  }).join('');
+  const total = cart.total();
+  return head(t('cart.title'), tn('cart.items', 'cart.item1', n)) +
+    `<div class="drawer__body"><ul class="mf-lines">${items}</ul></div>
+    <footer class="drawer__foot">
+      ${total ? `<p class="mf-total"><span>${esc(t('cart.total'))}</span><span class="price price--lg">${esc(t('price.from'))} <b>${esc(price(total))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span></p>` : ''}
+      <p class="mf-note">${esc(t('cart.note'))}</p>
+      <button type="button" class="btn btn--accent btn--block" data-act="to-form">${esc(t('cart.request'))} ${ICON.arrow}</button>
+      <button type="button" class="btn btn--ghost btn--block" data-act="continue">${esc(t('cart.continue'))}</button>
+    </footer>`;
+}
+
+function field(name, label, type, opts) {
+  opts = opts || {};
+  const id = 'mf-f-' + name;
+  const req = opts.required ? ' required aria-required="true"' : '';
+  const ctl = type === 'textarea'
+    ? `<textarea class="textarea" id="${id}" name="${name}" rows="3"${req}></textarea>`
+    : `<input class="input" id="${id}" name="${name}" type="${type}"${opts.auto ? ` autocomplete="${opts.auto}"` : ''}${opts.list ? ` list="${opts.list}"` : ''}${req}${opts.autofocus ? ' autofocus' : ''}${type === 'email' ? ' inputmode="email"' : ''}>`;
+  return `<div class="field"><label class="field__label" for="${id}">${esc(label)}${opts.required ? ' <span aria-hidden="true">*</span>' : ''}</label>${ctl}<p class="field__error" id="${id}-err" hidden></p></div>`;
+}
+
+function cartForm() {
+  const n = cart.count();
+  const summary = lines.map((l) => `<li><span class="mf-summary__q">${esc(l.qty)}×</span><span>${esc(tr(l.name))}${l.sku && !tr(l.name).includes(l.sku) ? ` <em>${esc(l.sku)}</em>` : ''}</span></li>`).join('');
+  return head(t('cart.request'), tn('cart.items', 'cart.item1', n)) +
+    `<form class="mf-form" novalidate data-form="quote">
+      <div class="drawer__body">
+        <ul class="mf-summary">${summary}</ul>
+        <h3 class="mf-form__title t-caps">${esc(t('cart.form.title'))}</h3>
+        ${field('name', t('cart.form.name'), 'text', { required: true, auto: 'name', autofocus: true })}
+        ${field('company', t('cart.form.company'), 'text', { auto: 'organization' })}
+        ${field('email', t('cart.form.email'), 'email', { required: true, auto: 'email' })}
+        ${field('country', t('cart.form.country'), 'text', { required: true, auto: 'country-name', list: 'mf-countries' })}
+        ${field('phone', t('cart.form.phone'), 'tel', { auto: 'tel' })}
+        ${field('message', t('cart.form.message'), 'textarea')}
+        <datalist id="mf-countries">${countryOptions()}</datalist>
+      </div>
+      <footer class="drawer__foot">
+        <p class="mf-note">${esc(t('cart.note'))}</p>
+        <button type="submit" class="btn btn--accent btn--block">${esc(t('cart.form.send'))} ${ICON.arrow}</button>
+        <button type="button" class="btn btn--ghost btn--block" data-act="to-list">${esc(t('cart.form.back'))}</button>
+      </footer>
+    </form>`;
+}
+function prefillForm(root) {
+  const u = auth.user();
+  const f = root.querySelector('form.mf-form');
+  if (!f || !u) return;
+  if (u.email) f.elements.email.value = u.email;
+  if (u.name) f.elements.name.value = u.name;
+  if (u.company) f.elements.company.value = u.company;
+}
+
+const EUROPE = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI', 'LT', 'LU', 'MT', 'NL', 'NO', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'CH', 'GB', 'UA', 'AL', 'BA', 'ME', 'MK', 'RS', 'MD'];
+function countryOptions() {
+  let names;
+  try { const dn = new Intl.DisplayNames([lang()], { type: 'region' }); names = EUROPE.map((c) => dn.of(c)); } catch (e) { names = EUROPE; }
+  names.sort((a, b) => a.localeCompare(b, lang()));
+  return names.map((n) => `<option value="${esc(n)}"></option>`).join('');
+}
+
+function cartDone(v) {
+  return head(t('cart.done.title')) +
+    `<div class="drawer__body mf-dialog__empty mf-done">
+      <span class="mf-dialog__emptyicon mf-done__icon" aria-hidden="true">${ICON.check}</span>
+      <p role="status">${esc(t('cart.done.text', { n: tn('cart.items', 'cart.item1', v.count || 0) }))}</p>
+    </div>
+    <footer class="drawer__foot">
+      <a class="btn btn--accent btn--block" href="${esc(urls.categories())}">${esc(t('cart.done.close'))} ${ICON.arrow}</a>
+      <button type="button" class="btn btn--ghost btn--block" data-act="close">${esc(t('ui.close'))}</button>
+    </footer>`;
+}
+
+// ---- wishlist view
+function wishList() {
+  if (!wish.length) {
+    return head(t('wish.title')) + emptyBlock(ICON.heart, t('wish.empty')) +
+      `<footer class="drawer__foot"><a class="btn btn--accent btn--block" href="${esc(urls.categories())}">${esc(t('nav.allCategories'))} ${ICON.arrow}</a>
+      <button type="button" class="btn btn--ghost btn--block" data-act="continue">${esc(t('cart.continue'))}</button></footer>`;
+  }
+  const items = wish.map((w) => {
+    const name = tr(w.name);
+    const href = lineHref(w);
+    return `<li class="line-item mf-line" data-id="${esc(w.id)}">
+      ${thumb(w.img, href)}
+      <div class="mf-line__main">
+        <a class="line-item__name" href="${esc(href)}">${esc(name)}</a>
+        <div class="mf-line__row">
+          <span class="price mf-line__price">${w.price ? `${esc(t('price.from'))} <b>${esc(price(w.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span>` : ''}</span>
+          <button type="button" class="btn btn--sm btn--ghost" data-act="wish-to-cart">${esc(t('cart.add'))}</button>
+        </div>
+      </div>
+      <button type="button" class="icon-btn mf-line__remove" data-act="unwish" aria-label="${esc(t('wish.remove'))}: ${esc(name)}">${ICON.close}</button>
+    </li>`;
+  }).join('');
+  return head(t('wish.title'), t('wish.count', { n: wish.length })) +
+    `<div class="drawer__body"><ul class="mf-lines">${items}</ul></div>
+    <footer class="drawer__foot">
+      ${cart.count() ? `<button type="button" class="btn btn--accent btn--block" data-act="to-cart">${esc(t('cart.title'))} (${cart.count()}) ${ICON.arrow}</button>` : ''}
+      <button type="button" class="btn btn--ghost btn--block" data-act="continue">${esc(t('cart.continue'))}</button></footer>`;
+}
+
+// ---- auth view
+function authView(mode) {
+  const u = auth.user();
+  if (u) {
+    return head(t('auth.account')) + `<div class="drawer__body mf-auth">
+      <span class="mf-dialog__emptyicon" aria-hidden="true">${ICON.check}</span>
+      <p class="mf-auth__who">${esc(t('auth.signedIn', { email: u.email }))}</p>
+      <p class="mf-note">${esc(t('auth.unlocked'))}</p></div>
+      <footer class="drawer__foot"><button type="button" class="btn btn--ghost btn--block" data-act="logout">${esc(t('auth.logout'))}</button>
+      <button type="button" class="btn btn--block" data-act="close">${esc(t('ui.close'))}</button></footer>`;
+  }
+  const reg = mode === 'register';
+  return head(reg ? t('auth.regTitle') : t('auth.title')) +
+    `<form class="mf-form" novalidate data-form="${reg ? 'register' : 'login'}">
+      <div class="drawer__body mf-auth">
+        <p class="mf-auth__why">${ICON.lock}<span>${esc(t('auth.why'))}</span></p>
+        ${reg ? field('name', t('auth.name'), 'text', { required: true, auto: 'name', autofocus: true }) : ''}
+        ${reg ? field('company', t('auth.company'), 'text', { auto: 'organization' }) : ''}
+        ${field('email', t('auth.email'), 'email', { required: true, auto: 'email', autofocus: !reg })}
+        ${field('password', t('auth.password'), 'password', { required: true, auto: reg ? 'new-password' : 'current-password' })}
+      </div>
+      <footer class="drawer__foot">
+        <button type="submit" class="btn btn--accent btn--block">${esc(reg ? t('auth.regSubmit') : t('auth.submit'))} ${ICON.arrow}</button>
+        <p class="mf-auth__switch">${esc(reg ? t('auth.haveAccount') : t('auth.noAccount'))}
+          <button type="button" class="link" data-act="${reg ? 'to-login' : 'to-register'}">${esc(reg ? t('auth.login') : t('auth.register'))}</button></p>
+      </footer>
+    </form>`;
+}
+
+// ---- form validation + submit
+function validate(form) {
+  let ok = true;
+  let first = null;
+  form.querySelectorAll('input, textarea').forEach((el) => {
+    const err = form.querySelector('#' + el.id + '-err');
+    let msg = '';
+    const v = el.value.trim();
+    if (el.required && !v) msg = t('cart.form.required');
+    else if (el.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = t('cart.form.emailInvalid');
+    else if (el.type === 'password' && v && v.length < 6) msg = t('auth.pwShort');
+    if (err) { err.textContent = msg; err.hidden = !msg; }
+    if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', el.id + '-err'); ok = false; first = first || el; } else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  });
+  if (first) first.focus();
+  return ok;
+}
+
+function onSubmit(e) {
+  const form = e.target.closest && e.target.closest('form.mf-form');
+  if (!form || !dlg || !dlg.contains(form)) return;
+  e.preventDefault();
+  if (!validate(form)) return;
+  const kind = form.getAttribute('data-form');
+  const data = Object.fromEntries(new FormData(form).entries());
+  if (kind === 'quote') {
+    const count = cart.count();
+    const quotes = read(K.quotes, []);
+    quotes.unshift({ at: new Date().toISOString(), contact: { name: data.name, company: data.company, email: data.email, country: data.country, phone: data.phone }, message: data.message, lines: lines.map((l) => ({ id: l.id, sku: l.sku, qty: l.qty, options: l.options })) });
+    write(K.quotes, quotes.slice(0, 20));
+    lines = [];
+    write(K.cart, lines);
+    syncCounts();
+    emit('mf:store', { type: 'cart', cart: 0, wishlist: wishlist.count() });
+    emit('mf:storechange', { type: 'quote' });
+    view = { type: 'cart', step: 'done', count };
+    renderView().then(focusFirst);
+    return;
+  }
+  if (kind === 'login' || kind === 'register') {
+    // mock: any valid e-mail + 6+ character password signs in; the password is never stored
+    auth.login({ email: data.email, name: data.name, company: data.company });
+    settleAuthWaiters();
+    close();
+    toast(t('auth.signedIn', { email: data.email }) + '. ' + t('auth.unlocked'));
+  }
+}
+
+function onDialogClick(e) {
+  if (!dlg || !dlg.contains(e.target)) return;
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.getAttribute('data-act');
+  const li = b.closest('.mf-line');
+  const go = (v) => { view = v; dlg.dataset.view = v.type; renderView().then(focusFirst); };
+  switch (act) {
+    case 'close': case 'continue': close(); break;
+    case 'to-form': go({ type: 'cart', step: 'form' }); break;
+    case 'to-list': case 'to-cart': go({ type: 'cart', step: 'list' }); break;
+    case 'remove': if (li) { cart.remove(li.dataset.key); refocus('.mf-line__remove'); } break;
+    case 'dec': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l && l.qty > 1) cart.setQty(l.key, l.qty - 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="dec"]`); } break;
+    case 'inc': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l) cart.setQty(l.key, l.qty + 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="inc"]`); } break;
+    case 'unwish': if (li) { wishlist.remove(li.dataset.id); refocus('.mf-line__remove'); } break;
+    case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: [w.img], price_from_eur: w.price }); go({ type: 'cart', step: 'list' }); } } break;
+    case 'to-register': go({ type: 'auth', mode: 'register' }); break;
+    case 'to-login': go({ type: 'auth', mode: 'login' }); break;
+    case 'logout': auth.logout(); close(); toast(t('auth.logout') + ' ✓'); break;
+  }
+}
+function refocus(sel) {
+  setTimeout(() => {
+    if (!dlg) return;
+    let f = dlg.querySelector(sel) || dlg.querySelector('.mf-line__remove') || dlg.querySelector('.drawer__foot .btn') || dlg.querySelector('.mf-dialog__close');
+    if (f && f.disabled) f = f.parentNode.querySelector('[data-act="inc"]') || dlg.querySelector('.mf-dialog__close');
+    if (f) f.focus();
+  }, 40);
+}
+function onDialogChange(e) {
+  const inp = e.target.closest && e.target.closest('input[data-act="qty"]');
+  if (!inp || !dlg || !dlg.contains(inp)) return;
+  const li = inp.closest('.mf-line');
+  if (li) cart.setQty(li.dataset.key, inp.value);
+}
+
+// ---------------------------------------------------------------------------- toast (design-system .toast)
+let toastHost = null;
+let toastTimer = null;
+export function toast(text) {
+  ensureCss();
+  if (!toastHost) {
+    toastHost = document.createElement('div');
+    toastHost.className = 'toast-host mf-toast-host';
+    toastHost.innerHTML = '<div class="toast" role="status" aria-live="polite"></div>';
+  }
+  const host = dlg && dlg.open ? dlg : document.body; // inside an open modal so it stays above the backdrop
+  if (toastHost.parentNode !== host) host.appendChild(toastHost);
+  const el = toastHost.firstElementChild;
+  el.textContent = text;
+  requestAnimationFrame(() => el.classList.add('is-in'));
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('is-in'), 2800);
+}
+
+export function openCart() { open({ type: 'cart', step: 'list' }); }
+export function openWishlist() { open({ type: 'wishlist' }); }
+export function openAuth(mode) { open({ type: 'auth', mode: mode || 'login' }); }
+export const ui = { openCart, openWishlist, openAuth, toast, close };
+
+function openPanel(kind) {
+  if (kind === 'wishlist') openWishlist();
+  else if (kind === 'cart' || kind === 'quote' || kind === 'basket') openCart();
+  else if (kind === 'login' || kind === 'account') openAuth('login');
+  else return false;
+  return true;
+}
+
+// ---------------------------------------------------------------------------- global listeners
+let viaEvent = false;
+window.addEventListener('mf:open', (e) => {
+  const panel = e.detail && e.detail.panel;
+  if (openPanel(panel)) { e.preventDefault(); viaEvent = true; setTimeout(() => { viaEvent = false; }); }
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest) return;
+  const hook = e.target.closest('[data-mf], [data-mf-open]');
+  if (hook && !(dlg && dlg.contains(hook))) {
+    const kind = hook.getAttribute('data-mf') || hook.getAttribute('data-mf-open');
+    if (['wishlist', 'cart', 'login'].includes(kind)) {
+      e.preventDefault();
+      if (!viaEvent) openPanel(kind);
+      return;
+    }
+  }
+  const w = e.target.closest('[data-mf-wish]');
+  if (w && !(dlg && dlg.contains(w))) {
+    e.preventDefault();
+    e.stopPropagation();
+    const on = wishlist.toggle(w.getAttribute('data-mf-wish'));
+    toast(on ? t('wish.added') : t('wish.removed'));
+    return;
+  }
+  const a = e.target.closest('[data-mf-add]');
+  if (a) { e.preventDefault(); cart.add(a.getAttribute('data-mf-add'), { open: true }); return; }
+  onDialogClick(e);
+});
+document.addEventListener('submit', onSubmit);
+document.addEventListener('change', onDialogChange);
+window.addEventListener('storage', (e) => {
+  if (e.key === K.wish) wish = read(K.wish, []);
+  else if (e.key === K.cart) lines = read(K.cart, []);
+  else if (e.key !== K.user) return;
+  sync();
+  if (view) renderView();
+});
+onLang(() => { sync(); if (view) renderView(); });
+// a missing image file must never show alt text or a broken-image icon inside a stage / list thumb
+document.addEventListener('error', (e) => {
+  const el = e.target;
+  if (el && el.tagName === 'IMG' && el.closest('.stage, .mf-suggest, .sr-row__link, .line-item')) el.classList.add('is-broken');
+}, true);
+function boot() { sync(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+document.addEventListener('mf:layout', () => sync());
+// header injected later (layout.js): re-sync when hook elements appear
+new MutationObserver((muts) => {
+  for (const m of muts) for (const n of m.addedNodes) {
+    if (n.nodeType === 1 && (n.matches('[data-mf],[data-mf-open],[data-mf-count],[data-mf-wish]') || n.querySelector('[data-mf],[data-mf-open],[data-mf-count],[data-mf-wish]'))) { sync(); return; }
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
+const api = { known, wishlist, cart, quote: cart, auth, ui, sync, toast, open: openPanel };
+window.MF = window.MF || {};
+window.MF.store = api;
+export default api;

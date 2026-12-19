@@ -1,0 +1,109 @@
+/* METALFABRIK design tokens (owner: builder-design-system)
+   Everyone uses these variables. Nobody hardcodes colours, fonts, radii or easings.
+   Shape rule (Artur 19.12): generous continuous radii, no glass or blur. Buttons, chips and the search field are pills,
+   icon buttons are circles, fields 14px, cards / stages / images 24px, hero panels 32px. Shadows stay minimal. */
+
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400 800; font-stretch: 100% 125%; font-display: swap;
+  src: url("../fonts/archivo-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Archivo"; font-style: normal; font-weight: 400 800; font-stretch: 100% 125%; font-display: swap;
+  src: url("../fonts/archivo-var-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/geist-var-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/geist-var-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+:root {
+  /* ---------- Colour ---------- */
+  --c-bg: #F4F3EF;            /* page, warm off-white */
+  --c-surface: #FFFFFF;       /* cards, panels, inputs */
+  --c-stage: #EAE8E2;         /* calm stage behind cut-out renders */
+  --c-stage-2: #E1DED6;       /* deeper stage, hover */
+  --c-ink: #121417;           /* graphite text */
+  --c-ink-2: #3D4249;         /* secondary text */
+  --c-muted: #5A5F67;         /* captions, meta (AA on bg and surface) */
+  --c-line: rgba(18, 20, 23, .14);
+  --c-line-strong: rgba(18, 20, 23, .32);
+  --c-accent: #00AEEF;        /* brand cyan: fills, lines, large type only */
+  --c-accent-ink: #006E99;    /* cyan for small text and links on light (AA) */
+  --c-accent-soft: #D9F3FD;   /* tinted fill */
+  --c-on-accent: #121417;     /* text on cyan */
+  --c-corten: #B5562A;        /* material accent only (Corten products) */
+  --c-dark: #121417;          /* footer, dark panels */
+  --c-dark-2: #1C1F24;
+  --c-on-dark: #F4F3EF;
+  --c-on-dark-muted: #A4A9B0;
+  --c-line-dark: rgba(244, 243, 239, .16);
+  --c-ok: #1F7A4D;
+  --c-error: #B3261E;
+  --c-focus: #006E99;
+  --c-scrim: rgba(18, 20, 23, .48);
+
+  /* ---------- Type ---------- */
+  --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --f-text: "Geist", "Segoe UI", system-ui, sans-serif;
+  --wdth-display: 112;        /* font-stretch of headings */
+  --wdth-code: 125;           /* product codes, the typographic signature */
+
+  --t-code-xl: clamp(5.5rem, 21.5vw, 24rem);   /* hero product code */
+  --t-display: clamp(2.25rem, 1.1rem + 4.6vw, 5.5rem);
+  --t-h1: clamp(2rem, 1.3rem + 2.9vw, 4rem);
+  --t-h2: clamp(1.625rem, 1.2rem + 1.8vw, 2.875rem);
+  --t-h3: clamp(1.25rem, 1.1rem + .6vw, 1.625rem);
+  --t-h4: 1.125rem;
+  --t-lead: clamp(1.0625rem, 1rem + .3vw, 1.25rem);
+  --t-body: 1rem;
+  --t-small: .875rem;
+  --t-micro: .75rem;
+  --lh-tight: 1.02;
+  --lh-head: 1.1;
+  --lh-body: 1.55;
+  --track-display: -0.025em;
+  --track-caps: .08em;
+
+  /* ---------- Space (4px base) ---------- */
+  --s-1: .25rem; --s-2: .5rem; --s-3: .75rem; --s-4: 1rem; --s-5: 1.5rem; --s-6: 2rem;
+  --s-7: 3rem; --s-8: 4rem; --s-9: 6rem; --s-10: 8rem;
+  --section-y: clamp(4.5rem, 3rem + 7vw, 10rem);
+  --gutter: clamp(1.25rem, .5rem + 3.2vw, 3.5rem);   /* page side padding */
+  --gap: clamp(1rem, .7rem + 1vw, 1.75rem);          /* grid gap */
+  --container: 95rem;                                 /* 1520px */
+  --measure: 62ch;
+
+  /* ---------- Shape, depth ---------- */
+  --r-pill: 999px;            /* buttons, CTA, chips, filter pills, steppers, search field, badges */
+  --r-sm: 8px;                /* checkboxes, small marks */
+  --r-md: 14px;               /* inputs, selects, option tiles, swatches, thumbnails */
+  --r-lg: 24px;               /* cards, category tiles, product stage, gallery, hero stage and photos, info card, drawers, lightbox */
+  --r-xl: 32px;               /* the biggest hero / feature panels */
+  --r-round: 50%;             /* icon buttons, carousel arrows, counters */
+  --r-0: 0;                   /* full-bleed bands only */
+  --r-ctl: var(--r-md);       /* legacy alias: use --r-pill for buttons and chips, --r-md for fields */
+  --shadow-1: 0 1px 2px rgba(18, 20, 23, .05), 0 8px 24px -14px rgba(18, 20, 23, .14);
+  --shadow-2: 0 2px 4px rgba(18, 20, 23, .06), 0 24px 60px -24px rgba(18, 20, 23, .32);
+
+  /* ---------- Motion ---------- */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --d-press: 140ms;
+  --d-fast: 180ms;
+  --d-base: 260ms;
+  --d-slow: 520ms;
+  --d-reveal: 800ms;
+
+  /* ---------- Layout constants ---------- */
+  --header-h: 4.5rem;         /* 72px desktop */
+  --z-header: 100;
+  --z-menu: 110;
+  --z-drawer: 200;
+  --z-lightbox: 300;
+  --z-toast: 400;
+}
+
+@media (max-width: 900px) {
+  :root { --header-h: 3.75rem; }
+}

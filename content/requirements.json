@@ -1,0 +1,2204 @@
+{
+"generated": "",
+"sections": [
+{
+"num": "0",
+"title": "Primary focus",
+"intro": "B2B: product exploration and information finding first, no online payment.",
+"items": [
+{
+"id": "0.1",
+"text": "Remove online payment; the basket stays for enquiries",
+"status": "demo",
+"how": "The basket collects products with their chosen options and ends in a quote request. There is no payment step anywhere.",
+"links": [
+{
+"label": "Add a product, open the basket",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": [
+"quote"
+]
+},
+{
+"id": "0.2",
+"text": "Shorter journey to the product and its configurations",
+"status": "demo",
+"how": "Menu → Category → Product page. The family page is gone; all configurations sit on the product page.",
+"links": [
+{
+"label": "Start at Home",
+"href": "index.html"
+},
+{
+"label": "Benches category",
+"href": "category.html?c=benches"
+}
+],
+"checks": [
+"journey"
+]
+},
+{
+"id": "0.3",
+"text": "Bulk Import / Export tool",
+"status": "sim",
+"how": "Real CSV and XLSX templates generated from the catalogue, plus an import preview with validation (see 3.4).",
+"links": [
+{
+"label": "Admin demo: bulk data",
+"href": "admin-demo/index.html#bulk"
+}
+],
+"checks": []
+},
+{
+"id": "0.4",
+"text": "Automatic PNG / JPG / JPEG compression and conversion to WebP",
+"status": "sim",
+"how": "Every image in this demo is served as WebP (most also AVIF) at 480 / 960 / 1600 px. In production the conversion runs on upload.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+}
+]
+},
+{
+"num": "1.1",
+"title": "Home page",
+"intro": "Structure of the current home page kept, executed at a higher level.",
+"items": [
+{
+"id": "1.1.1",
+"text": "Hero block: several news announcements in a carousel / slider",
+"status": "demo",
+"how": "Slider with several announcements; arrows, dots, swipe and keyboard.",
+"links": [
+{
+"label": "Home hero",
+"href": "index.html#hero"
+}
+],
+"checks": [
+"hero"
+]
+},
+{
+"id": "1.1.2",
+"text": "Publish / Hide switch for each announcement",
+"status": "sim",
+"how": "Each slide in the data has a \"published\" flag; hidden slides are not rendered. In WordPress it is the post status of each slide.",
+"links": [
+{
+"label": "Home hero",
+"href": "index.html#hero"
+},
+{
+"label": "Admin demo: hero slides",
+"href": "admin-demo/index.html#hero"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.3",
+"text": "Each slide: background image, H1 headline, short text, optional CTA, internal or external link",
+"status": "demo",
+"how": "All five fields are used; the button is optional per slide and its link can point to a category, page, blog post or an external URL.",
+"links": [
+{
+"label": "Home hero",
+"href": "index.html#hero"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.4",
+"text": "6 highlighted categories, each with image, name and link",
+"status": "demo",
+"how": "Six category tiles taken from the real catalogue (highlighted flag in the data).",
+"links": [
+{
+"label": "Highlighted categories",
+"href": "index.html#categories"
+}
+],
+"checks": [
+"home-cats"
+]
+},
+{
+"id": "1.1.5",
+"text": "\"Explore more\" button to the Categories page with all categories, as in the dropdown",
+"status": "demo",
+"how": "The button opens the Categories page; it lists the same categories as the Street Furniture dropdown. Note: your current menu has 13 categories (the spec says 12), so the demo shows all 13.",
+"links": [
+{
+"label": "Categories page",
+"href": "categories.html"
+}
+],
+"checks": [
+"categories"
+]
+},
+{
+"id": "1.1.6",
+"text": "Admin can add, edit, reorder and publish / hide categories in this block",
+"status": "sim",
+"how": "Driven by the category data (order, highlighted). In WordPress: product categories with a \"Show on home\" switch and drag-and-drop order.",
+"links": [
+{
+"label": "Admin demo: categories",
+"href": "admin-demo/index.html#categories"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.7",
+"text": "Image gallery carousel for horizontal and vertical images",
+"status": "demo",
+"how": "Mixed-ratio carousel: vertical and horizontal photos keep their proportions, no cropping into one format.",
+"links": [
+{
+"label": "Home gallery",
+"href": "index.html#gallery"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.8",
+"text": "Image format conversion to WebP",
+"status": "sim",
+"how": "See 0.4.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.9",
+"text": "Our Core Values (layout may change)",
+"status": "demo",
+"how": "New layout, their own values text.",
+"links": [
+{
+"label": "Values",
+"href": "index.html#values"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.10",
+"text": "Header: logo unchanged",
+"status": "demo",
+"how": "Original Metalfabrik logo file, not redrawn.",
+"links": [
+{
+"label": "Any page header",
+"href": "index.html"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.11",
+"text": "Street Furniture dropdown supports adding new categories or hiding existing ones",
+"status": "sim",
+"how": "The site dropdown is built from the category data, so a hidden category disappears from the menu and the Categories page. Adding and hiding is shown in the admin demo (categories manager with a live menu preview).",
+"links": [
+{
+"label": "Open the menu on Home",
+"href": "index.html"
+},
+{
+"label": "Admin demo: categories",
+"href": "admin-demo/index.html#categories"
+}
+],
+"checks": [
+"menu"
+]
+},
+{
+"id": "1.1.12",
+"text": "Catalogue (PDF): no changes",
+"status": "demo",
+"how": "Header link to the catalogue, as now.",
+"links": [
+{
+"label": "Header",
+"href": "index.html"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.13",
+"text": "Log in / Sign in: no changes",
+"status": "demo",
+"how": "Login and registration dialog (mock: any e-mail and a 6-character password work, nothing is sent). In production: the WooCommerce account, as now.",
+"links": [
+{
+"label": "Header: Log in",
+"href": "index.html"
+}
+],
+"checks": [
+"login"
+]
+},
+{
+"id": "1.1.14",
+"text": "Cart (cart and checkout) with a \"Continue shopping\" button",
+"status": "demo",
+"how": "Basket drawer with \"Continue shopping\"; it ends in a quote request (no payment, see 0.1).",
+"links": [
+{
+"label": "Add to basket on a product",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": [
+"quote"
+]
+},
+{
+"id": "1.1.15",
+"text": "Wishlist for guests and registered users: no changes",
+"status": "demo",
+"how": "Heart on product cards and product pages; works for guests (stored in the browser) and after login.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": [
+"wishlist"
+]
+},
+{
+"id": "1.1.16",
+"text": "Search: product SKU",
+"status": "demo",
+"how": "Main SKUs and every configuration / variation code are indexed.",
+"links": [
+{
+"label": "Search \"11210.SOLAR\"",
+"href": "search.html?q=11210.SOLAR"
+},
+{
+"label": "Search \"11221\"",
+"href": "search.html?q=11221"
+}
+],
+"checks": [
+"search-sku"
+]
+},
+{
+"id": "1.1.17",
+"text": "Search: category name and category description",
+"status": "demo",
+"how": "Categories appear as their own results.",
+"links": [
+{
+"label": "Search \"bike racks\"",
+"href": "search.html?q=bike%20racks"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.18",
+"text": "Search: product name and product description",
+"status": "demo",
+"how": "Full description text is indexed, EN and LV.",
+"links": [
+{
+"label": "Search \"wireless charging\"",
+"href": "search.html?q=wireless%20charging"
+}
+],
+"checks": [
+"search-text"
+]
+},
+{
+"id": "1.1.19",
+"text": "Search: product options (material, finish, size)",
+"status": "demo",
+"how": "Attribute names and values are indexed.",
+"links": [
+{
+"label": "Search \"stainless\"",
+"href": "search.html?q=stainless"
+},
+{
+"label": "Search \"Corten\"",
+"href": "search.html?q=corten"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.20",
+"text": "Search: tags",
+"status": "demo",
+"how": "Product and blog tags are indexed.",
+"links": [
+{
+"label": "Search \"softwood\"",
+"href": "search.html?q=softwood"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.21",
+"text": "Search: footer pages (title, content)",
+"status": "demo",
+"how": "Warranty, Delivery, Maintenance and the other footer pages are searchable.",
+"links": [
+{
+"label": "Search \"warranty\"",
+"href": "search.html?q=warranty"
+},
+{
+"label": "Search \"self pick-up\"",
+"href": "search.html?q=self%20pick-up"
+}
+],
+"checks": [
+"search-text"
+]
+},
+{
+"id": "1.1.22",
+"text": "Search: blog (title, content, tags)",
+"status": "demo",
+"how": "The real blog posts from metalfabrik.eu are indexed.",
+"links": [
+{
+"label": "Search \"galvanizing\"",
+"href": "search.html?q=galvanizing"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.23",
+"text": "Search: landing pages (e.g. /solar-furniture/)",
+"status": "demo",
+"how": "The Solar furniture landing page is indexed.",
+"links": [
+{
+"label": "Search \"solar\"",
+"href": "search.html?q=solar"
+},
+{
+"label": "Solar furniture landing",
+"href": "page.html?p=solar-furniture"
+}
+],
+"checks": []
+},
+{
+"id": "1.1.24",
+"text": "Language switch EN / LV",
+"status": "demo",
+"how": "Switch in the header on every page. LV texts come from the current LV site; pages that have no LV version there are shown in English and marked.",
+"links": [
+{
+"label": "Home in LV",
+"href": "index.html?lang=lv"
+}
+],
+"checks": [
+"lang"
+]
+},
+{
+"id": "1.1.25",
+"text": "Blog: new optional section (active / hidden)",
+"status": "sim",
+"how": "The blog block on Home and the blog pages work on the site. The on/off switch is shown in the admin demo; a preview link opens Home with the block switched off.",
+"links": [
+{
+"label": "Home blog block",
+"href": "index.html#blog"
+},
+{
+"label": "Blog",
+"href": "blog.html"
+},
+{
+"label": "Admin demo: blog switch",
+"href": "admin-demo/index.html#hero"
+}
+],
+"checks": [
+"blog"
+]
+},
+{
+"id": "1.1.26",
+"text": "Footer: no changes",
+"status": "demo",
+"how": "Same footer links as now; each footer page is a real page with their content.",
+"links": [
+{
+"label": "About",
+"href": "page.html?p=about"
+},
+{
+"label": "Delivery",
+"href": "page.html?p=delivery"
+},
+{
+"label": "FAQ",
+"href": "page.html?p=faq"
+}
+],
+"checks": [
+"footer"
+]
+}
+]
+},
+{
+"num": "1.2",
+"title": "Product catalogue",
+"intro": "The Product Family page is removed; family products become Configurations on the product page.",
+"items": [
+{
+"id": "1.2.1",
+"text": "Structure: Street Furniture dropdown → Category → Product page (no family page)",
+"status": "demo",
+"how": "Category pages show one card per product; the card opens the product page directly.",
+"links": [
+{
+"label": "Benches",
+"href": "category.html?c=benches"
+}
+],
+"checks": [
+"journey"
+]
+},
+{
+"id": "1.2.2",
+"text": "All products of a family are Configurations on the product page, on an equal tier",
+"status": "demo",
+"how": "Every configuration of the family is listed on each of its product pages; there are no sub-categories.",
+"links": [
+{
+"label": "Bench 11221 configurations",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": [
+"configs"
+]
+},
+{
+"id": "1.2.3",
+"text": "Example: Bench 11221 family shows all its configurations on the product page",
+"status": "demo",
+"how": "Built from the real Bench 11221 family on metalfabrik.eu.",
+"links": [
+{
+"label": "Bench 11221",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": [
+"configs"
+]
+},
+{
+"id": "1.2.4",
+"text": "Configurations shown in a carousel / slider under the product",
+"status": "demo",
+"how": "Carousel under the product summary.",
+"links": [
+{
+"label": "Configurations carousel",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.2.5",
+"text": "Each configuration has its own short designation (e.g. With armrests, S-shape, Solo)",
+"status": "demo",
+"how": "Short labels derived from the real product names, shown under each configuration.",
+"links": [
+{
+"label": "Configuration labels",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.2.6",
+"text": "Each configuration opens as a separate product page",
+"status": "demo",
+"how": "Own URL, own H1, own SKU, price, images and downloads.",
+"links": [
+{
+"label": "Bench 11221",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": [
+"config-switch"
+]
+}
+]
+},
+{
+"num": "1.3",
+"title": "Product page",
+"intro": "Built on the three sketches in the spec: Planter, Bike rack, Bench.",
+"items": [
+{
+"id": "1.3.1",
+"text": "Structure follows the three examples: Planter, Bike rack, Bench",
+"status": "demo",
+"how": "Same template, real data for each.",
+"links": [
+{
+"label": "Planter",
+"href": "product.html?p=planter-14202-11-1&from=planters",
+"ref": "14202.11.1"
+},
+{
+"label": "Bike rack",
+"href": "product.html?p=bike-rack-13218&from=bike-racks",
+"ref": "13218"
+},
+{
+"label": "Bench",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.2",
+"text": "Custom Tabs removed; one main description field",
+"status": "demo",
+"how": "Plain description area, no tabs.",
+"links": [
+{
+"label": "Description",
+"href": "product.html?p=bench-11221-01&from=benches#description",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.3",
+"text": "Options as photo + text",
+"status": "demo",
+"how": "Attribute values with an image and a label (e.g. wood type, steel finish).",
+"links": [
+{
+"label": "Photo + text options",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": [
+"options"
+]
+},
+{
+"id": "1.3.4",
+"text": "Options as text only",
+"status": "demo",
+"how": "Text buttons for values such as length.",
+"links": [
+{
+"label": "Text options",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.5",
+"text": "Options: choose one from available",
+"status": "demo",
+"how": "Single-select groups behave like radio buttons.",
+"links": [
+{
+"label": "Single select",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": [
+"options"
+]
+},
+{
+"id": "1.3.6",
+"text": "Options: choose several at once",
+"status": "demo",
+"how": "Multi-select groups behave like checkboxes; the selection is carried to the basket.",
+"links": [
+{
+"label": "Multi select",
+"href": "product.html?p=25106-workstation&from=solar-furniture#options",
+"ref": "25106.WORKSTATION"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.7",
+"text": "Varying number of attributes; 2 to 13 values per attribute",
+"status": "sim",
+"how": "The option template takes any number of groups and up to 13 values per group. In your current catalogue a product uses at most 6 values of one attribute (the global attribute lists are longer, e.g. \"Quantity in block\" has 16 values across all products), so a 13-value group on one product is shown in the admin demo as a UI capability demo, clearly labelled, not as one of your products.",
+"links": [
+{
+"label": "Product with the most values (6)",
+"href": "product.html?p=double-sided-bike-rack-13217-2&from=bike-racks#options",
+"ref": "13217.2"
+},
+{
+"label": "13-value demo",
+"href": "admin-demo/index.html#attributes"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.8",
+"text": "Downloads: downloadable and viewable in a separate tab",
+"status": "demo",
+"how": "Each file has \"View\" (new tab) and \"Download\".",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+}
+],
+"checks": [
+"downloads"
+]
+},
+{
+"id": "1.3.9",
+"text": "3D files behind an authentication wall",
+"status": "demo",
+"how": "3D files are locked for guests; logging in (mock) unlocks them. In production: WooCommerce account + file protection for \"_r\" files.",
+"links": [
+{
+"label": "3D files",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+}
+],
+"checks": [
+"auth-3d"
+]
+},
+{
+"id": "1.3.10",
+"text": "Colour palettes: fixed pictures with RAL numbers, by material (steel / pine wood / tropical wood)",
+"status": "demo",
+"how": "Steel-only product shows only the steel palette; pine + steel shows both; tropical wood shows its own palette.",
+"links": [
+{
+"label": "Steel only",
+"href": "product.html?p=bike-rack-13218&from=bike-racks#palettes",
+"ref": "13218"
+},
+{
+"label": "Pine + steel",
+"href": "product.html?p=bench-11221-01&from=benches#palettes",
+"ref": "11221.01"
+},
+{
+"label": "Tropical wood",
+"href": "product.html?p=planter-14204-set&from=planters#palettes",
+"ref": "14204.SET"
+}
+],
+"checks": [
+"palettes"
+]
+},
+{
+"id": "1.3.11",
+"text": "Image gallery with zoom, more convenient than now",
+"status": "demo",
+"how": "Large stage with thumbnails, hover magnifier on desktop, full-screen zoom with pan, swipe and keyboard.",
+"links": [
+{
+"label": "Gallery",
+"href": "product.html?p=bench-11221-01&from=benches#gallery",
+"ref": "11221.01"
+}
+],
+"checks": [
+"gallery"
+]
+},
+{
+"id": "1.3.12",
+"text": "Add to Wishlist remains",
+"status": "demo",
+"how": "Wishlist button next to the main action.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": [
+"wishlist"
+]
+},
+{
+"id": "1.3.13",
+"text": "\"To next product\" removed",
+"status": "demo",
+"how": "Not present on the product page.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.14",
+"text": "\"Back to category\" button",
+"status": "demo",
+"how": "Returns to the category the visitor came from (see 2.1.5).",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": [
+"back"
+]
+},
+{
+"id": "1.3.15",
+"text": "Quantity in stock removed",
+"status": "demo",
+"how": "No stock figures anywhere.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.16",
+"text": "Configurations: carousel, up to 6 visible",
+"status": "demo",
+"how": "Up to 6 at desktop width, fewer on tablet and mobile, swipe on touch.",
+"links": [
+{
+"label": "Configurations",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.17",
+"text": "Projects gallery: carousel of 3-4 horizontal images",
+"status": "demo",
+"how": "Carousel of horizontal (4:3) photos: 3-4 per view on desktop, 2 on tablets, swipe on phones; click to zoom. Your current site has no separate project field, so the demo uses only photos of the product in real places from your galleries (35 products have none, so their page has no Projects block); in WordPress a Project gallery field holds 3-4 photos per product.",
+"links": [
+{
+"label": "Projects",
+"href": "product.html?p=bench-11221-01&from=benches#projects",
+"ref": "11221.01"
+},
+{
+"label": "Admin demo: project gallery",
+"href": "admin-demo/index.html#projects"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.18",
+"text": "Related products: carousel, up to 6 visible",
+"status": "demo",
+"how": "Related products from the current site data.",
+"links": [
+{
+"label": "Related",
+"href": "product.html?p=bench-11221-01&from=benches#related",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "1.3.19",
+"text": "Description and Downloads in sticky columns",
+"status": "demo",
+"how": "On wider screens the shorter column stays in view while the longer one scrolls.",
+"links": [
+{
+"label": "Description + downloads",
+"href": "product.html?p=bench-11221-01&from=benches#description",
+"ref": "11221.01"
+}
+],
+"checks": []
+}
+]
+},
+{
+"num": "2",
+"title": "UX / UI improvements",
+"intro": "",
+"items": [
+{
+"id": "2.1.1",
+"text": "Clear, consistent navigation structure on every page",
+"status": "demo",
+"how": "One header, one footer, breadcrumbs on every internal page.",
+"links": [
+{
+"label": "Home",
+"href": "index.html"
+}
+],
+"checks": []
+},
+{
+"id": "2.1.2",
+"text": "Breadcrumbs on all internal pages, at the top below the header",
+"status": "demo",
+"how": "Category, product, search, blog, footer pages and landing pages.",
+"links": [
+{
+"label": "Category",
+"href": "category.html?c=benches"
+},
+{
+"label": "Footer page",
+"href": "page.html?p=warranty"
+},
+{
+"label": "Blog post",
+"href": "blog.html?p=solar-furniture"
+}
+],
+"checks": [
+"crumbs"
+]
+},
+{
+"id": "2.1.3",
+"text": "Each breadcrumb level clickable, except the current page",
+"status": "demo",
+"how": "The current page is plain text with aria-current.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": [
+"crumbs"
+]
+},
+{
+"id": "2.1.4",
+"text": "Breadcrumbs generated automatically from the page hierarchy",
+"status": "demo",
+"how": "Built from the category / product data, never typed by hand.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "2.1.5",
+"text": "Product in two or more categories: \"back\" returns to the category the visitor came from",
+"status": "demo",
+"how": "Bench 11210.SOLAR is in Benches and Solar furniture. Open it from each category: breadcrumbs and \"Back to category\" follow your path.",
+"links": [
+{
+"label": "11210.SOLAR from Benches",
+"href": "product.html?p=bench-11210-solar&from=benches",
+"ref": "11210.SOLAR"
+},
+{
+"label": "11210.SOLAR from Solar furniture",
+"href": "product.html?p=bench-11210-solar&from=solar-furniture",
+"ref": "11210.SOLAR"
+}
+],
+"checks": [
+"back"
+]
+},
+{
+"id": "2.2",
+"text": "Responsive: desktop, tablet, mobile",
+"status": "demo",
+"how": "Checked at 390, 412, 768 and 1440 px on every page type (QA report).",
+"links": [
+{
+"label": "QA report",
+"href": "requirements.html#qa"
+}
+],
+"checks": [
+"responsive"
+]
+},
+{
+"id": "2.3.1",
+"text": "Google Analytics integration",
+"status": "wp",
+"how": "GA4 is added in production behind the cookie consent; not loaded in this demo on purpose (no tracking of reviewers).",
+"links": [
+{
+"label": "Admin demo: analytics",
+"href": "admin-demo/index.html#analytics"
+}
+],
+"checks": []
+},
+{
+"id": "2.3.2",
+"text": "Connected to Google Search Console",
+"status": "wp",
+"how": "Domain verification and XML sitemap submission at launch.",
+"links": [
+{
+"label": "Admin demo: analytics",
+"href": "admin-demo/index.html#analytics"
+}
+],
+"checks": []
+},
+{
+"id": "2.3.3",
+"text": "Tracking complies with GDPR",
+"status": "sim",
+"how": "A Consent Mode v2 banner is shown as a working mock in the admin demo (everything denied until the visitor accepts). GDPR compliance is configured in production (Complianz).",
+"links": [
+{
+"label": "Admin demo: analytics",
+"href": "admin-demo/index.html#analytics"
+}
+],
+"checks": []
+},
+{
+"id": "2.4",
+"text": "Automated translation tool: easy to edit, AI supported, trainable on industry and brand terms",
+"status": "wp",
+"how": "The demo has a working EN / LV switch on the same data model. Production adds an AI translation layer with an editable glossary on top of the language plugin.",
+"links": [
+{
+"label": "Home in LV",
+"href": "index.html?lang=lv"
+},
+{
+"label": "Admin demo: translation",
+"href": "admin-demo/index.html#translation"
+}
+],
+"checks": [
+"lang"
+]
+},
+{
+"id": "2.5.1",
+"text": "Browsing: Home → Street Furniture dropdown → Category",
+"status": "demo",
+"how": "Dropdown in the header on every page.",
+"links": [
+{
+"label": "Home",
+"href": "index.html"
+}
+],
+"checks": [
+"journey"
+]
+},
+{
+"id": "2.5.2",
+"text": "Category page → product page with its configurations",
+"status": "demo",
+"how": "One card per product; configurations live on the product page.",
+"links": [
+{
+"label": "Benches",
+"href": "category.html?c=benches"
+}
+],
+"checks": [
+"journey"
+]
+},
+{
+"id": "2.5.3",
+"text": "View images, description, options, colours, documents, photos in environment",
+"status": "demo",
+"how": "All on one product page: gallery, description, options, palettes, downloads, projects.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "2.5.4",
+"text": "Proceed to other configurations and related products (separate pages)",
+"status": "demo",
+"how": "Both carousels link to product pages.",
+"links": [
+{
+"label": "Configurations",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+},
+{
+"label": "Related",
+"href": "product.html?p=bench-11221-01&from=benches#related",
+"ref": "11221.01"
+}
+],
+"checks": [
+"config-switch"
+]
+},
+{
+"id": "2.5.5",
+"text": "Download documentation, add to Wishlist, add to Basket",
+"status": "demo",
+"how": "From the product page.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": [
+"quote",
+"wishlist"
+]
+},
+{
+"id": "2.6.1",
+"text": "Technical info: product page → description → Downloads",
+"status": "demo",
+"how": "Downloads sit next to the description.",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+}
+],
+"checks": [
+"downloads"
+]
+},
+{
+"id": "2.6.2",
+"text": "File preview for all files except 3D",
+"status": "demo",
+"how": "PDF and image files open in a new tab. For 16 of the 19 Word (.docx) maintenance manuals the demo shows an HTML preview made from the same file; the other 3 source files are 404 on your current site. 3D files are download-only.",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+},
+{
+"label": "What we found",
+"href": "requirements.html#findings"
+}
+],
+"checks": []
+},
+{
+"id": "2.6.3",
+"text": "Downloads: Dimensions, Product sheet, Installation manual, Maintenance manual, LCA report (provisional)",
+"status": "sim",
+"how": "Dimensions, Installation and Maintenance files work in the demo wherever the product has them on your current site. Product sheet and LCA: the slot is built, but no such files exist on your current site yet (LCA is provisional in the spec).",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+},
+{
+"label": "Admin demo: downloads",
+"href": "admin-demo/index.html#downloads"
+}
+],
+"checks": []
+},
+{
+"id": "2.6.4",
+"text": "3D files: register or log in, then access restricted downloads on the product page",
+"status": "demo",
+"how": "See 1.3.9.",
+"links": [
+{
+"label": "3D files",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+}
+],
+"checks": [
+"auth-3d"
+]
+}
+]
+},
+{
+"num": "3",
+"title": "Content and data administration",
+"intro": "Admin features live in WordPress; the admin demo shows the data model, templates and flows on the real catalogue.",
+"items": [
+{
+"id": "3.1.1",
+"text": "Manual entry with draft and publish workflow",
+"status": "wp",
+"how": "Standard WordPress statuses: draft, pending, scheduled, published.",
+"links": [
+{
+"label": "Admin demo: workflow",
+"href": "admin-demo/index.html#workflow"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.2",
+"text": "Hero block: image, CTA buttons, title / description",
+"status": "sim",
+"how": "Slides are content items with these fields and a publish switch.",
+"links": [
+{
+"label": "Home hero",
+"href": "index.html#hero"
+},
+{
+"label": "Admin demo: hero",
+"href": "admin-demo/index.html#hero"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.3",
+"text": "Blog posts: create, assign date, add thumbnail",
+"status": "demo",
+"how": "Blog list shows date and thumbnail of each real post.",
+"links": [
+{
+"label": "Blog",
+"href": "blog.html"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.4",
+"text": "Footer pages: titles and content",
+"status": "demo",
+"how": "Footer pages are plain pages with title and content.",
+"links": [
+{
+"label": "Warranty",
+"href": "page.html?p=warranty"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.5",
+"text": "Product content: SKU, name, description, categories, tags, regular price, attributes, download titles, related products",
+"status": "sim",
+"how": "All fields exist in the demo data and in the import / export template.",
+"links": [
+{
+"label": "Product CSV template",
+"href": "admin-demo/templates/products.csv"
+},
+{
+"label": "Admin demo: product fields",
+"href": "admin-demo/index.html#product"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.6",
+"text": "SEO fields: SEO title, meta description, URL slug",
+"status": "sim",
+"how": "Separate SEO template for bulk edits.",
+"links": [
+{
+"label": "SEO CSV template",
+"href": "admin-demo/templates/seo.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.7",
+"text": "Media: product, gallery, hover, project, hero and blog images",
+"status": "demo",
+"how": "Every image type is used in the demo.",
+"links": [
+{
+"label": "Product gallery",
+"href": "product.html?p=bench-11221-01&from=benches#gallery",
+"ref": "11221.01"
+},
+{
+"label": "Projects",
+"href": "product.html?p=bench-11221-01&from=benches#projects",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.8",
+"text": "PNG, JPG, JPEG, WEBP uploads converted to WebP automatically",
+"status": "wp",
+"how": "Conversion on upload; originals kept as backup.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.9",
+"text": "Files over 500 KB compressed automatically, keeping visual quality",
+"status": "wp",
+"how": "Compression on upload. Demo images are all already optimised.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.10",
+"text": "No duplicate file names (automatic suffix)",
+"status": "wp",
+"how": "WordPress adds a numeric suffix to a repeated file name.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.11",
+"text": "Product images not duplicated in the Media Library when translating",
+"status": "wp",
+"how": "Translations share the same media items.",
+"links": [
+{
+"label": "Admin demo: translation",
+"href": "admin-demo/index.html#translation"
+}
+],
+"checks": []
+},
+{
+"id": "3.1.12",
+"text": "Media Library filter by product (\"Uploaded to\")",
+"status": "wp",
+"how": "Filter by attached product in the Media Library.",
+"links": [
+{
+"label": "Admin demo: media",
+"href": "admin-demo/index.html#media"
+}
+],
+"checks": []
+},
+{
+"id": "3.2",
+"text": "Synchronised fields across languages and variations: ID, description, SKU, price, attributes, images, related, palettes, downloads, SEO",
+"status": "sim",
+"how": "The demo data model stores each product once; only texts have EN / LV values. Everything else is shared, so it cannot drift.",
+"links": [
+{
+"label": "Admin demo: synchronisation",
+"href": "admin-demo/index.html#sync"
+}
+],
+"checks": []
+},
+{
+"id": "3.3",
+"text": "System-generated: product ID, variation ID, permalink (editable), relationships, variation combinations, image alt text (editable)",
+"status": "wp",
+"how": "Generated by WordPress / WooCommerce; the export template shows IDs and permalinks read-only.",
+"links": [
+{
+"label": "Admin demo: generated fields",
+"href": "admin-demo/index.html#generated"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.1",
+"text": "Import: update and match existing products by SKU, Product ID and Parent ID",
+"status": "sim",
+"how": "Template columns ID, SKU, Parent SKU; the import preview matches rows to the current catalogue.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": [
+"admin-import"
+]
+},
+{
+"id": "3.4.2",
+"text": "Import: create new attributes and values automatically",
+"status": "sim",
+"how": "The preview lists new attributes / values before import.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.3",
+"text": "Import: create and update variations, including new variation SKUs",
+"status": "sim",
+"how": "Variations template with parent link.",
+"links": [
+{
+"label": "Variations template",
+"href": "admin-demo/templates/variations.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.4",
+"text": "Import: partial field updates without overwriting other data",
+"status": "sim",
+"how": "Empty cells are ignored; only filled columns change.",
+"links": [
+{
+"label": "Price-only template",
+"href": "admin-demo/templates/price-update.csv"
+},
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.5",
+"text": "Import: product descriptions in plain text (not HTML)",
+"status": "sim",
+"how": "Description column is plain text; paragraphs are blank lines.",
+"links": [
+{
+"label": "Product template",
+"href": "admin-demo/templates/products.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.6",
+"text": "Import: bulk price updates",
+"status": "sim",
+"how": "Two-column SKU + price template.",
+"links": [
+{
+"label": "Price-only template",
+"href": "admin-demo/templates/price-update.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.7",
+"text": "Import: downloads and media files by URL",
+"status": "sim",
+"how": "Image and download columns take URLs.",
+"links": [
+{
+"label": "Product template",
+"href": "admin-demo/templates/products.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.8",
+"text": "Import: translations are not treated as duplicate products",
+"status": "sim",
+"how": "One row per product with EN and LV columns side by side.",
+"links": [
+{
+"label": "Product template",
+"href": "admin-demo/templates/products.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.9",
+"text": "Import: file validation and error reporting",
+"status": "sim",
+"how": "The preview validates required fields, duplicate SKUs, price format, unknown categories.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": [
+"admin-import"
+]
+},
+{
+"id": "3.4.10",
+"text": "Import: preview before the final import",
+"status": "sim",
+"how": "Upload or paste a CSV and see what would change.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": [
+"admin-import"
+]
+},
+{
+"id": "3.4.11",
+"text": "Import: manage SEO fields across many products",
+"status": "sim",
+"how": "SEO template.",
+"links": [
+{
+"label": "SEO template",
+"href": "admin-demo/templates/seo.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.12",
+"text": "Export the full product structure as an import template",
+"status": "sim",
+"how": "The product template is a full export of the demo catalogue.",
+"links": [
+{
+"label": "Product template",
+"href": "admin-demo/templates/products.csv"
+}
+],
+"checks": []
+},
+{
+"id": "3.4.13",
+"text": "Formats: CSV and XLS",
+"status": "sim",
+"how": "Every template in CSV and in Excel format (XLSX, the current Excel format; it also opens in older Excel versions with the compatibility pack).",
+"links": [
+{
+"label": "Templates",
+"href": "admin-demo/index.html#bulk"
+}
+],
+"checks": []
+},
+{
+"id": "3.5",
+"text": "Content oversight: consistent structure, required fields, no duplicate SKUs, synchronisation, clear error messages",
+"status": "sim",
+"how": "Same rules as the import preview. Run on today's catalogue they already find variations that have no SKU of their own and repeat the parent SKU (e.g. 11210.SOLAR): the kind of error this rule stops.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": [
+"admin-import"
+]
+}
+]
+},
+{
+"num": "4",
+"title": "Product management (admin)",
+"intro": "",
+"items": [
+{
+"id": "4.1.1",
+"text": "Product categories managed as now",
+"status": "wp",
+"how": "Standard product categories, translated.",
+"links": [
+{
+"label": "Admin demo: categories",
+"href": "admin-demo/index.html#categories"
+}
+],
+"checks": []
+},
+{
+"id": "4.1.2",
+"text": "Family managed inside each product: default product, configurations in the family, add / move / delete, display order",
+"status": "sim",
+"how": "Families in the demo data: default product + ordered configuration list; the product page follows that order.",
+"links": [
+{
+"label": "Admin demo: families",
+"href": "admin-demo/index.html#families"
+},
+{
+"label": "Result on the product page",
+"href": "product.html?p=bench-11221-01&from=benches#configurations",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "4.1.3",
+"text": "A configuration can belong to more than one family",
+"status": "sim",
+"how": "The data model allows it (family list per product).",
+"links": [
+{
+"label": "Admin demo: families",
+"href": "admin-demo/index.html#families"
+}
+],
+"checks": []
+},
+{
+"id": "4.1.4",
+"text": "A product is not shown unless it is linked to a category and / or family",
+"status": "sim",
+"how": "Validation rule in the admin demo; every demo product passes it.",
+"links": [
+{
+"label": "Admin demo: families",
+"href": "admin-demo/index.html#families"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.1",
+"text": "Remove Custom Tabs: Description, Specs, Installation, Maintenance, Downloads",
+"status": "demo",
+"how": "See 1.3.2.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches#description",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.2",
+"text": "Downloads section: Dimensions, Product sheet, Installation scheme, Maintenance manual, LCA (provisional), 3D files (restricted, \"_r\" in file name)",
+"status": "sim",
+"how": "Download slots per product; files named with \"_r\" are treated as restricted. Product sheet and LCA slots are ready but empty: there are no such files on the current site yet.",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+},
+{
+"label": "Admin demo: downloads",
+"href": "admin-demo/index.html#downloads"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.3",
+"text": "Download files managed via Media Library links",
+"status": "wp",
+"how": "Each slot holds a Media Library item.",
+"links": [
+{
+"label": "Admin demo: downloads",
+"href": "admin-demo/index.html#downloads"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.4",
+"text": "Permalink: /category-name/product-name/",
+"status": "wp",
+"how": "Permalink base set to the primary category, e.g. metalfabrik.eu/trash-bins/trash-bin-12212/. The demo uses product.html?p=… because it is a static prototype; the target permalink of every product is in the SEO template and on the admin product screen.",
+"links": [
+{
+"label": "SEO template",
+"href": "admin-demo/templates/seo.csv"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.5",
+"text": "H1 supports long names (up to 30 characters) on two lines",
+"status": "demo",
+"how": "H1 wraps cleanly; checked on the longest product name.",
+"links": [
+{
+"label": "Longest product name",
+"href": "product.html?p=13208-uni-scooter-bike-rack&from=bike-racks",
+"ref": "13208.UNI"
+}
+],
+"checks": [
+"h1"
+]
+},
+{
+"id": "4.2.6",
+"text": "Added hyperlinks open in a new tab by default",
+"status": "demo",
+"how": "External links in descriptions, pages and posts open in a new tab.",
+"links": [
+{
+"label": "Solar furniture landing",
+"href": "page.html?p=solar-furniture"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.7",
+"text": "Image gallery: 1st = main image, 2nd = hover image, 3rd-10th = gallery in manual order; horizontal and vertical",
+"status": "demo",
+"how": "Category cards swap to the 2nd image on hover; the product gallery shows them all in data order.",
+"links": [
+{
+"label": "Category (hover a card)",
+"href": "category.html?c=benches"
+},
+{
+"label": "Gallery",
+"href": "product.html?p=bench-11221-01&from=benches#gallery",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.8",
+"text": "Project gallery administration",
+"status": "sim",
+"how": "Project images per product.",
+"links": [
+{
+"label": "Projects",
+"href": "product.html?p=bench-11221-01&from=benches#projects",
+"ref": "11221.01"
+},
+{
+"label": "Admin demo: project gallery",
+"href": "admin-demo/index.html#projects"
+}
+],
+"checks": []
+},
+{
+"id": "4.2.9",
+"text": "Colour palettes administration",
+"status": "sim",
+"how": "Three palettes (steel, pine, tropical) assigned by material.",
+"links": [
+{
+"label": "Admin demo: palettes",
+"href": "admin-demo/index.html#palettes"
+}
+],
+"checks": []
+},
+{
+"id": "4.3.1",
+"text": "Attributes managed as now (global and per product)",
+"status": "wp",
+"how": "WooCommerce attributes, translated.",
+"links": [
+{
+"label": "Admin demo: attributes",
+"href": "admin-demo/index.html#attributes"
+}
+],
+"checks": []
+},
+{
+"id": "4.3.2",
+"text": "Image on attribute values (e.g. Steel & wood, Length)",
+"status": "demo",
+"how": "Values with images render as photo + text options.",
+"links": [
+{
+"label": "Photo + text options",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "4.4.1",
+"text": "Translation without duplication; EN default, LV now, more languages later",
+"status": "sim",
+"how": "EN / LV in one data model; adding a language adds a column, not a copy.",
+"links": [
+{
+"label": "Admin demo: translation",
+"href": "admin-demo/index.html#translation"
+}
+],
+"checks": [
+"lang"
+]
+},
+{
+"id": "4.4.2",
+"text": "Translatable: catalogue, category names and descriptions, tags, attribute names and terms",
+"status": "demo",
+"how": "Switch to LV: categories, options and descriptions change language where the LV site has them.",
+"links": [
+{
+"label": "Category in LV",
+"href": "category.html?c=benches&lang=lv"
+}
+],
+"checks": [
+"lang"
+]
+},
+{
+"id": "4.5",
+"text": "Dashboard: Products as the main screen after admin login",
+"status": "wp",
+"how": "Admin landing page set to Products.",
+"links": [
+{
+"label": "Admin demo: dashboard",
+"href": "admin-demo/index.html#dashboard"
+}
+],
+"checks": []
+}
+]
+},
+{
+"num": "A1",
+"title": "Annex 1: adding and editing a product",
+"intro": "Admin-side rules. Shown with the data model, templates and validation in the admin demo.",
+"items": [
+{
+"id": "A1.1",
+"text": "Simple and variable products; unique SKUs; variation SKU differs from the parent and from every other SKU; error on duplicate",
+"status": "sim",
+"how": "Validation in the import preview rejects duplicate and parent-equal SKUs with a clear message. Try \"Check today's catalogue\".",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+],
+"checks": [
+"admin-import"
+]
+},
+{
+"id": "A1.1b",
+"text": "Price format 00.00, stored and shown excluding VAT; per variation for variable products",
+"status": "demo",
+"how": "Prices show \"from € … excl. VAT\".",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "A1.2",
+"text": "Long product titles wrap to two lines",
+"status": "demo",
+"how": "See 4.2.5.",
+"links": [
+{
+"label": "Longest name",
+"href": "product.html?p=13208-uni-scooter-bike-rack&from=bike-racks",
+"ref": "13208.UNI"
+}
+],
+"checks": [
+"h1"
+]
+},
+{
+"id": "A1.3",
+"text": "Custom Tabs removed",
+"status": "demo",
+"how": "See 1.3.2.",
+"links": [
+{
+"label": "Product page",
+"href": "product.html?p=bench-11221-01&from=benches#description",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "A1.4",
+"text": "Description editor: HTML and visual editing, toolbar, link search across products, \"open in new tab\" checkbox",
+"status": "wp",
+"how": "Standard WordPress editor with internal link search.",
+"links": [
+{
+"label": "Admin demo: product",
+"href": "admin-demo/index.html#product"
+}
+],
+"checks": []
+},
+{
+"id": "A1.5",
+"text": "Primary category plus additional categories; a product without a category cannot be published",
+"status": "sim",
+"how": "Primary category first in the data; 11210.SOLAR is in two categories.",
+"links": [
+{
+"label": "Bench in two categories",
+"href": "product.html?p=bench-11210-solar&from=benches",
+"ref": "11210.SOLAR"
+},
+{
+"label": "Admin demo: publishing rule",
+"href": "admin-demo/index.html#families"
+}
+],
+"checks": []
+},
+{
+"id": "A1.6",
+"text": "Attributes: add / remove, new values from the product screen, \"used for variations\", \"visible on product page\", drag and drop",
+"status": "wp",
+"how": "WooCommerce attribute panel; the CSV template carries the same flags.",
+"links": [
+{
+"label": "Admin demo: attributes",
+"href": "admin-demo/index.html#attributes"
+}
+],
+"checks": []
+},
+{
+"id": "A1.7",
+"text": "Variations: automatic or manual, default combination, unique SKU / ID, price required, optional image shown on selection, enabled flag, weight and size",
+"status": "sim",
+"how": "The product page opens with the default options pre-selected, shows the exact variation SKU and price for the selection and switches to the variation image where one exists.",
+"links": [
+{
+"label": "Options",
+"href": "product.html?p=bench-11221-01&from=benches#options",
+"ref": "11221.01"
+},
+{
+"label": "Variations template",
+"href": "admin-demo/templates/variations.csv"
+}
+],
+"checks": []
+},
+{
+"id": "A1.8",
+"text": "Related products: choose by category, tag, attribute or product; exclude categories; search by SKU or name; no limit",
+"status": "wp",
+"how": "Related products field with search; the demo shows the resulting carousel.",
+"links": [
+{
+"label": "Related",
+"href": "product.html?p=bench-11221-01&from=benches#related",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "A1.9",
+"text": "Product tags: choose or create; a tag can show a specific menu bar",
+"status": "wp",
+"how": "Tags are in the data and searchable.",
+"links": [
+{
+"label": "Admin demo: product",
+"href": "admin-demo/index.html#product"
+}
+],
+"checks": []
+},
+{
+"id": "A1.10",
+"text": "Downloads managed in their own section; 3D files restricted (\"_r\"); Media Library links",
+"status": "sim",
+"how": "See 4.2.2.",
+"links": [
+{
+"label": "Downloads",
+"href": "product.html?p=bench-11221-01&from=benches#downloads",
+"ref": "11221.01"
+},
+{
+"label": "Admin demo: downloads",
+"href": "admin-demo/index.html#downloads"
+}
+],
+"checks": []
+},
+{
+"id": "A1.11",
+"text": "Images: default, hover, gallery 3-10 in manual order; horizontal and vertical",
+"status": "demo",
+"how": "See 4.2.7.",
+"links": [
+{
+"label": "Gallery",
+"href": "product.html?p=bench-11221-01&from=benches#gallery",
+"ref": "11221.01"
+}
+],
+"checks": []
+},
+{
+"id": "A1.12",
+"text": "New product: unique ID, automatic editable permalink, draft status, preview before publishing",
+"status": "wp",
+"how": "Standard WordPress behaviour.",
+"links": [
+{
+"label": "Admin demo: workflow",
+"href": "admin-demo/index.html#workflow"
+}
+],
+"checks": []
+}
+]
+},
+{
+"num": "A2",
+"title": "Annex: SEO on the product page",
+"intro": "",
+"items": [
+{
+"id": "A2.1",
+"text": "SEO in the product editor: focus keyphrase, SEO title, meta description, URL slug",
+"status": "sim",
+"how": "Fields per product in the SEO template, filled from the current site where available.",
+"links": [
+{
+"label": "SEO template",
+"href": "admin-demo/templates/seo.csv"
+}
+],
+"checks": []
+}
+]
+}
+],
+"findings": [
+{
+"title": "SKUs: missing, repeated or with another model code",
+"detail": "19 variations have no SKU of their own (WooCommerce repeats the parent SKU, e.g. 11210.SOLAR, 13101.1, 13301.12, 16102, root guards 17101-17205). Round Table 11210.TABLE.D30 and Double-sided Bike Rack 13301 have an empty SKU, Bench 11209 has \"Bench 11209\" in the SKU field. On 9 products the code in the name differs from the SKU (e.g. Trash Bin 12206.LID = SKU 12206.L), and on 22 products variation SKUs carry another model code, some of them typos (\"25180.W-CHAIR\" for 25108, \"4202.13.2\" for 14202.13.2, \"11209. SEAT\" with a space).",
+"action": "The import validation stops these cases (Annex 1.1). Try \"Check today's catalogue\" in the admin demo.",
+"links": [
+{
+"label": "Import preview",
+"href": "admin-demo/index.html#import"
+}
+]
+},
+{
+"title": "Two different SWIFT codes",
+"detail": "Contacts (EN and LV) say SWIFT HABALV2X, the Payment page says HABALV22 (the code Swedbank uses); the IBAN is the same. The demo shows HABALV22 on both pages.",
+"action": "Please confirm the bank details.",
+"links": [
+{
+"label": "Contacts",
+"href": "page.html?p=contacts"
+},
+{
+"label": "Payment",
+"href": "page.html?p=payment"
+}
+]
+},
+{
+"title": "Warranty: 5 years or 24 months?",
+"detail": "The Warranty page says 5 years for all products and 6 months for electronic components. Bench 11210.SOLAR and 11210.SOLAR.BENCH say \"Warranty 24 months, battery warranty 12 months\".",
+"action": "Please confirm which applies to the solar benches; the demo keeps both texts as they are on the site.",
+"links": [
+{
+"label": "Warranty",
+"href": "page.html?p=warranty"
+},
+{
+"label": "Bench 11210.SOLAR",
+"href": "product.html?p=bench-11210-solar&from=benches"
+}
+]
+},
+{
+"title": "Downloads: no product sheets or LCA yet, 19 manuals in Word format",
+"detail": "No product on the current site has a Product sheet or an LCA file, both listed in the spec. 19 products link the maintenance manual as .docx, which a browser cannot open in a tab; the demo shows an HTML preview made from the same file.",
+"action": "The slots are ready. Uploading the manuals as PDF makes \"View\" work natively.",
+"links": [
+{
+"label": "Downloads on a product",
+"href": "product.html?p=bench-11221-01&from=benches#downloads"
+}
+]
+},
+{
+"title": "Six download links are broken",
+"detail": "These links return \"not found\" on the live site: the dimension drawings of 13217.2 and 25108.SET, the mounting-method image of 13217.1, and the maintenance manual of 25108.JUNIOR, 25108.W-CHAIR and 25108.SET (they point to a file in the uploads root). The demo hides them instead of showing a broken link.",
+"action": "The maintenance manual exists live at /wp-content/uploads/2021/08/Street-furniture-maintenance-manual.docx (the BASIC table uses it): point the three slots there and re-upload the three images.",
+"links": []
+},
+{
+"title": "Latvian gaps",
+"detail": "The LV versions of Maintenance, Delivery, Payment, Returns, FAQ, Affiliate Partnerships, Privacy Policy and Terms are empty on the current LV site, so the demo shows them in English with a note. Six products have no LV description and five LV product pages carry the English one (14204.SET, .TRA, .TRI, 25108.JUNIOR, 25108.W-CHAIR). 627 of 890 product images show the English alt text on the LV site. In the blog, the corrosion (July) and custom furniture (September) articles exist only in English, the two posts of 14 December (Meet & Play, Organowood) only in Latvian; the demo blog shows four of the English posts, three of them also in Latvian.",
+"action": "The AI translation step (2.4) can fill these as drafts for review.",
+"links": [
+{
+"label": "Delivery in LV",
+"href": "page.html?p=delivery&lang=lv"
+}
+]
+},
+{
+"title": "Typos corrected in the demo",
+"detail": "\"Inovative\" (4x), \"112 10.SOLAR\" (4x) and \"securinga\" in solar texts; \"Antracite Grey\" (RAL 7024 label); slider button \"Explore Cortel Steel Products\"; LV \"kvatrtālā\"; About \"Foundend\". Contacts: the EN address now uses \"Stūnīši\" as on the LV page, and the inquiries phone from the LV page is shown in both languages. Kept as on the site, for your editors: the same finish is called \"Carbon steel galvanized & painted\" (option) and \"Hot dip galvanized and painted\" (specification); the internal tag \"specific-type-galavanized-color\" (not shown to visitors); the LV text of 11210.SOLAR lists the stainless frame under add-ons, the EN text as a material.",
+"action": "Worth correcting on the live site too.",
+"links": [
+{
+"label": "About",
+"href": "page.html?p=about"
+}
+]
+},
+{
+"title": "Image alt texts and one hidden product",
+"detail": "124 of 890 product images have an empty or file-name-like alt text (e.g. \"3\"). ANCHOR.200 (anchor set) is \"Uncategorized\", so under rule 4.1 it is not shown, although many product texts link to it.",
+"action": "Alt texts are generated and editable in the new admin (3.3); assign ANCHOR.200 to a category if it should be visible.",
+"links": []
+},
+{
+"title": "No project photos yet",
+"detail": "The spec asks for a Projects gallery of 3-4 horizontal photos per product, but the current site has no project field. The demo fills it only with photos of the product in real places taken from your own product galleries (no renders, no stock); 35 products have no such photo, so their page has no Projects block.",
+"action": "Pick 3-4 project photos per product at launch (admin: Project gallery).",
+"links": [
+{
+"label": "Admin demo: project gallery",
+"href": "admin-demo/index.html#projects"
+}
+]
+}
+]
+}

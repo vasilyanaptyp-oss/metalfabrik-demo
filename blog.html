@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog · Metalfabrik</title>
+<meta name="description" content="Metalfabrik blog: materials, finishes and ideas for public space.">
+<link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* start content requests at parse time (integration-qa) */(function(){var q=new URLSearchParams(location.search).get('p')||'',j=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.__mf={idx:j('content/blog.json'),body:q?j('content/blog/'+q.replace(/[^a-z0-9-]/gi,'')+'.json'):null};if(!q)window.__mf.idx.then(function(l){if(!l||!l.length)return;var p=l.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];if(!p.image)return;var k=document.createElement('link');k.rel='preload';k.as='image';k.setAttribute('fetchpriority','high');if(p.image_sm){k.setAttribute('imagesrcset',p.image_sm+' 800w, '+p.image+' 1600w');k.setAttribute('imagesizes','(min-width: 900px) 60vw, 100vw');}else{k.href=p.image;}document.head.appendChild(k);});})();</script>
+<link rel="icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body data-page="blog">
+<main id="main">
+  <div class="container page-top"><nav data-mf-crumbs></nav></div>
+  <div class="container" data-blog><p class="t-muted" style="padding-block:4rem">Loading…</p></div>
+</main>
+<script type="module" src="assets/js/layout.js"></script>
+<script type="module" src="assets/js/i18n.js"></script>
+<script type="module" src="assets/js/breadcrumbs.js"></script>
+<script type="module" src="assets/js/store.js"></script>
+<script type="module" src="assets/js/search.js"></script>
+<script type="module" src="assets/js/pages.js"></script>
+</body>
+</html>

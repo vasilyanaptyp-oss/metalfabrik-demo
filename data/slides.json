@@ -1,0 +1,162 @@
+{
+ "_note": "Hero slides of the current home page. published=false hides a slide (admin Publish/Hide flag).",
+ "slides": [
+  {
+   "id": "solar",
+   "order": 1,
+   "published": true,
+   "headline": {
+    "en": "Solar Furniture For Future Cities",
+    "lv": "Solārās ielas mēbeles nākotnes pilsētām"
+   },
+   "text": {
+    "en": "Smart urban furniture that fosters connection in every city block",
+    "lv": "Ilgtspējīgas tehnoloģijas un 100% tīra enerģija katrā pilsētas kvartālā"
+   },
+   "cta": {
+    "label": {
+     "en": "Explore Now",
+     "lv": "Apskatīt klāstu"
+    },
+    "link": {
+     "type": "category",
+     "id": "solar-furniture"
+    }
+   },
+   "cta2": {
+    "label": {
+     "en": "Read More",
+     "lv": "Lasīt vairāk"
+    },
+    "link": {
+     "type": "page",
+     "slug": "solar-furniture"
+    }
+   },
+   "image": {
+    "src": "assets/img/products/solar-fotosesija-6-1600.webp",
+    "base": "assets/img/products/solar-fotosesija-6",
+    "widths": [
+     480,
+     960,
+     1600
+    ],
+    "formats": [
+     "avif",
+     "webp"
+    ],
+    "w": 2048,
+    "h": 1152,
+    "kind": "photo",
+    "alt": {
+     "en": "Bench 11210.SOLAR in a park",
+     "lv": "Sols 11210.SOLAR parkā"
+    }
+   },
+   "brand_file": null,
+   "source": "https://metalfabrik.eu/ (slide 1); photo from https://metalfabrik.eu/product/bench-11210-solar/"
+  },
+  {
+   "id": "self-watering",
+   "order": 2,
+   "published": true,
+   "headline": {
+    "en": "Self-Watering Planters",
+    "lv": "Pašmitrinošās augu kastes"
+   },
+   "text": {
+    "en": "Any METALFABRIK planter can be equipped with the smart hydration system",
+    "lv": "Jebkuru METALFABRIK augu kasti var aprīkot ar pašmitrināšanas sistēmu"
+   },
+   "cta": {
+    "label": {
+     "en": "Explore Planters range",
+     "lv": "Apskatīt augu kastes"
+    },
+    "link": {
+     "type": "category",
+     "id": "planters"
+    }
+   },
+   "cta2": {
+    "label": {
+     "en": "Learn more",
+     "lv": "Uzzināt vairāk"
+    },
+    "link": {
+     "type": "blog",
+     "slug": "self-watering-planters"
+    }
+   },
+   "image": {
+    "src": "assets/img/products/self-watering-planter-1-1600.webp",
+    "base": "assets/img/products/self-watering-planter-1",
+    "widths": [
+     480,
+     960,
+     1600
+    ],
+    "formats": [
+     "avif",
+     "webp"
+    ],
+    "w": 2048,
+    "h": 1152,
+    "kind": "cutout",
+    "alt": {
+     "en": "Self-watering planter set 14204",
+     "lv": "Pašmitrinošo augu kastu komplekts 14204"
+    }
+   },
+   "brand_file": "brand/Untitled-design9.webp",
+   "source": "https://metalfabrik.eu/ (slide 2)"
+  },
+  {
+   "id": "corten",
+   "order": 3,
+   "published": true,
+   "headline": {
+    "en": "Corten Steel Street Furniture",
+    "lv": "Corten steel ielas mēbeles"
+   },
+   "text": {
+    "en": "Premium Corten steel for durable and timeless urban furniture",
+    "lv": "Augstākās kvalitātes corten steel mūsdienīgām pilsētas mēbelēm"
+   },
+   "cta": {
+    "label": {
+     "en": "Explore Corten Steel Products",
+     "lv": "Apskatīt corten steel produktus"
+    },
+    "link": {
+     "type": "family",
+     "id": "round-planters",
+     "category": "planters"
+    }
+   },
+   "cta2": null,
+   "image": {
+    "src": "assets/img/products/corten-planter-14202-1-1600.webp",
+    "base": "assets/img/products/corten-planter-14202-1",
+    "widths": [
+     480,
+     960,
+     1600
+    ],
+    "formats": [
+     "avif",
+     "webp"
+    ],
+    "w": 2560,
+    "h": 1440,
+    "kind": "cutout",
+    "alt": {
+     "en": "Corten steel planter 14202",
+     "lv": "Corten tērauda augu kaste 14202"
+    }
+   },
+   "brand_file": null,
+   "source": "https://metalfabrik.eu/ (slide 3)"
+  }
+ ]
+}

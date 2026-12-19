@@ -1,0 +1,260 @@
+{
+ "steel": {
+  "image": "assets/img/products/ral-colors-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/ral-colors-960.webp",
+   "base": "assets/img/products/ral-colors",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 1024,
+   "h": 584,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "RAL colours: Contemporary, Nature and Accents palettes",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/RAL_colors-1024x584.png",
+   "trim": null
+  },
+  "source": "https://metalfabrik.eu/colors/",
+  "name": {
+   "en": "Steel color",
+   "lv": "Tērauda krāsa"
+  },
+  "group_label": {
+   "en": "Palette",
+   "lv": "Krāsu palete"
+  },
+  "note": {
+   "en": "Powder coating, RAL colour chart, matt finish unless specified. Other colours on request.",
+   "lv": ""
+  },
+  "groups": [
+   {
+    "name": "CONTEMPORARY",
+    "colors": [
+     {
+      "code": "RAL1013",
+      "name": "Oyster white",
+      "hex": "#e4e0cb",
+      "note": "( € 10.00 excl. VAT)"
+     },
+     {
+      "code": "RAL9006",
+      "name": "Metallic Silver",
+      "hex": "#b8b6b1"
+     },
+     {
+      "code": "RAL7045",
+      "name": "Telegrey",
+      "hex": "#91969b"
+     },
+     {
+      "code": "RAL7012",
+      "name": "Basalt Grey",
+      "hex": "#5b6162"
+     },
+     {
+      "code": "RAL7024",
+      "name": "Anthracite Grey",
+      "hex": "#46494f"
+     },
+     {
+      "code": "RAL7016",
+      "name": "Graphite Grey",
+      "hex": "#343940"
+     },
+     {
+      "code": "RAL9005",
+      "name": "Black",
+      "hex": "#2a2d2f"
+     }
+    ]
+   },
+   {
+    "name": "NATURE",
+    "colors": [
+     {
+      "code": "RAL1014",
+      "name": "Ivory",
+      "hex": "#ddd0a5"
+     },
+     {
+      "code": "RAL1020",
+      "name": "Olive Yellow",
+      "hex": "#9a9165"
+     },
+     {
+      "code": "RAL1005",
+      "name": "Honey Yellow",
+      "hex": "#c38d32"
+     },
+     {
+      "code": "RAL8004",
+      "name": "Copper Brown",
+      "hex": "#94573b"
+     },
+     {
+      "code": "RAL8008",
+      "name": "Olive Brown",
+      "hex": "#6d5231"
+     },
+     {
+      "code": "RAL6003",
+      "name": "Olive Green",
+      "hex": "#505440"
+     },
+     {
+      "code": "RAL5009",
+      "name": "Mint Turkuoise",
+      "hex": "#4e8782"
+     }
+    ]
+   },
+   {
+    "name": "ACCENTS",
+    "colors": [
+     {
+      "code": "RAL1016",
+      "name": "Sulphur Yellow",
+      "hex": "#e0e958"
+     },
+     {
+      "code": "RAL6018",
+      "name": "Yellow Green",
+      "hex": "#529740"
+     },
+     {
+      "code": "RAL6036",
+      "name": "Pearl Opal Green",
+      "hex": "#185349"
+     },
+     {
+      "code": "RAL2004",
+      "name": "Pure Orange",
+      "hex": "#d96523"
+     },
+     {
+      "code": "RAL3003",
+      "name": "Ruby Red",
+      "hex": "#83292c"
+     },
+     {
+      "code": "RAL4010",
+      "name": "Telemagenta",
+      "hex": "#bb4173"
+     },
+     {
+      "code": "RAL5015",
+      "name": "Sky Blue",
+      "hex": "#3469a8"
+     },
+     {
+      "code": "RAL5002",
+      "name": "RALRAL5002 Ultramarine Blue",
+      "hex": "#2b2574"
+     }
+    ]
+   }
+  ],
+  "ral": [
+   "RAL1013",
+   "RAL9006",
+   "RAL7045",
+   "RAL7012",
+   "RAL7024",
+   "RAL7016",
+   "RAL9005",
+   "RAL1014",
+   "RAL1020",
+   "RAL1005",
+   "RAL8004",
+   "RAL8008",
+   "RAL6003",
+   "RAL5009",
+   "RAL1016",
+   "RAL6018",
+   "RAL6036",
+   "RAL2004",
+   "RAL3003",
+   "RAL4010",
+   "RAL5015",
+   "RAL5002"
+  ]
+ },
+ "pine": {
+  "image": "assets/img/products/rammers-color-palette-e1783431807130-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/rammers-color-palette-e1783431807130-960.webp",
+   "base": "assets/img/products/rammers-color-palette-e1783431807130",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 988,
+   "h": 412,
+   "orientation": "horizontal",
+   "kind": "palette",
+   "scene": "palette",
+   "alt": {
+    "en": "Remmers stain colours for pine",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/rammers-color-palette-e1783431807130.png",
+   "trim": null
+  },
+  "source": "https://metalfabrik.eu/materials-finish/",
+  "name": {
+   "en": "Pine tree",
+   "lv": "Priede"
+  },
+  "ral": []
+ },
+ "tropical": {
+  "image": "assets/img/products/oiled-tropical-wood-e1783431930812-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/oiled-tropical-wood-e1783431930812-960.webp",
+   "base": "assets/img/products/oiled-tropical-wood-e1783431930812",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 304,
+   "h": 318,
+   "orientation": "square",
+   "kind": "palette",
+   "scene": "palette",
+   "alt": {
+    "en": "Untreated vs oiled tropical wood",
+    "lv": ""
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/oiled-tropical-wood-e1783431930812.png",
+   "trim": null
+  },
+  "source": "https://metalfabrik.eu/materials-finish/",
+  "name": {
+   "en": "Tropical wood",
+   "lv": "Tropu koks"
+  },
+  "ral": []
+ }
+}

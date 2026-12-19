@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin demo · Metalfabrik website</title>
+<meta name="description" content="How the Metalfabrik team will manage products, families, palettes, downloads and bulk imports in the new WordPress site.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="../assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="../assets/img/site/apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/components.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body data-page="admin-demo">
+<main id="main">
+  <div class="container page-top">
+    <nav data-mf-crumbs data-crumbs-title="Admin demo" data-crumbs-title-lv="Administrēšana"></nav>
+  </div>
+
+  <header class="container adm-hero">
+    <p class="t-caps t-muted">WordPress + WooCommerce · admin side</p>
+    <h1 class="adm-hero__title">How your team will run the catalogue</h1>
+    <p class="t-lead">The demo site runs on a copy of your current catalogue. This page shows the admin side on the same data: what a product screen holds, how families and configurations are managed, and the bulk import and export templates, generated from your real products.</p>
+    <dl class="facts">
+      <div class="facts__item"><dt class="facts__label">Products and configurations</dt><dd class="facts__value t-num" data-stat="products">–</dd></div>
+      <div class="facts__item"><dt class="facts__label">Variations (options with their own price)</dt><dd class="facts__value t-num" data-stat="variations">–</dd></div>
+      <div class="facts__item"><dt class="facts__label">Product families</dt><dd class="facts__value t-num" data-stat="families">–</dd></div>
+      <div class="facts__item"><dt class="facts__label">Import / export templates</dt><dd class="facts__value t-num">4</dd></div>
+    </dl>
+  </header>
+
+  <div class="container adm-body">
+    <nav class="adm-toc" aria-label="On this page">
+      <p class="t-caps t-muted">On this page</p>
+      <ol>
+        <li><a href="#product">Product screen</a></li>
+        <li><a href="#families">Families and configurations</a></li>
+        <li><a href="#attributes">Attributes and options</a></li>
+        <li><a href="#projects">Project gallery</a></li>
+        <li><a href="#palettes">Colour palettes</a></li>
+        <li><a href="#downloads">Downloads and 3D access</a></li>
+        <li><a href="#bulk">Import / export templates</a></li>
+        <li><a href="#import">Import preview</a></li>
+        <li><a href="#sync">Synchronised fields</a></li>
+        <li><a href="#translation">Translation</a></li>
+        <li><a href="#generated">System-generated fields</a></li>
+        <li><a href="#media">Media</a></li>
+        <li><a href="#hero">Home: hero slides</a></li>
+        <li><a href="#categories">Categories</a></li>
+        <li><a href="#workflow">Draft, preview, publish</a></li>
+        <li><a href="#analytics">Analytics and GDPR</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+      </ol>
+    </nav>
+
+    <div class="adm-main">
+
+      <!-- PRODUCT -->
+      <section class="adm-sec" id="product" aria-labelledby="product-t">
+        <div class="adm-sec__head">
+          <h2 id="product-t">One product screen, no custom tabs</h2>
+          <p>Every field from your requirements sits on one edit screen. Below is the real Bench <span class="code">11221.00</span> as an admin will see it; the same fields are columns in the import template.</p>
+          <p class="adm-sec__spec">Spec 3.1, 4.2, Annex 1 · <a href="../requirements.html#s-3">checklist</a></p>
+        </div>
+        <div class="adm-panel" data-product-screen>
+          <div class="adm-panel__bar"><span>Edit product</span><span data-ps-status>Published</span></div>
+          <div class="adm-panel__body"><p class="t-muted">Loading the product…</p></div>
+        </div>
+      </section>
+
+      <!-- FAMILIES -->
+      <section class="adm-sec" id="families" aria-labelledby="families-t">
+        <div class="adm-sec__head">
+          <h2 id="families-t">Families and configurations</h2>
+          <p>A family is managed from any of its products: pick the default product, add or remove configurations, and drag them into the order the product page shows. A configuration can belong to more than one family. A product linked to no category or family stays off the site.</p>
+          <p class="adm-sec__spec">Spec 1.2, 4.1 · try it: reorder below, the preview follows. Nothing is saved.</p>
+        </div>
+        <div class="adm-panel">
+          <div class="adm-panel__bar"><span data-fam-title>Family</span><span>Drag order = product page order</span></div>
+          <div class="adm-panel__body">
+            <ol class="fam-list" data-fam-list></ol>
+            <div class="adm-field"><span class="adm-field__label">Configurations carousel on the product page</span><div class="fam-preview" data-fam-preview tabindex="0" role="region" aria-label="Configurations carousel preview"></div></div>
+            <p class="t-small"><a class="link-arrow" data-fam-open href="../index.html">Open the family on the site <svg class="icon icon--sm" aria-hidden="true"><use href="../assets/img/site/icons.svg#arrow-right"/></svg></a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTRIBUTES -->
+      <section class="adm-sec" id="attributes" aria-labelledby="attributes-t">
+        <div class="adm-sec__head">
+          <h2 id="attributes-t">Attributes and options</h2>
+          <p>Attributes stay global (Length, Wood type, Material &amp; finish…) and are picked per product. Each value can carry an image, which turns the option into photo + text on the product page. Two switches per attribute: single or multiple choice, and "used for variations".</p>
+          <p class="adm-sec__spec">Spec 1.3, 4.3, Annex 1.6</p>
+        </div>
+        <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Attributes table"><table class="adm-table" data-attr-table><thead><tr><th>Attribute</th><th>Values</th><th>Display</th><th>Choice</th><th>Used in products</th></tr></thead><tbody><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+        <div class="adm-panel adm-cap">
+          <div class="adm-panel__bar"><span>UI capability demo · not a Metalfabrik product</span><span data-cap-count>13 values</span></div>
+          <div class="adm-panel__body">
+            <p class="t-small">Today a product uses at most 6 values of one attribute (e.g. 13217.2 "Quantity in block"; the table above lists all values an attribute has across products, so some rows are longer). The spec allows up to 13 values on one product, so here is the same option control with 13 placeholder values. Switch between single and multiple choice.</p>
+            <div class="adm-switch-row">
+              <label class="adm-switch"><input type="checkbox" data-cap-multi><span class="adm-switch__track" aria-hidden="true"></span><span>Multiple choice</span></label>
+              <span class="t-small t-muted" data-cap-state></span>
+            </div>
+            <div class="chip-group adm-cap__vals" role="radiogroup" aria-label="Demo attribute with 13 values" data-cap-vals></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="adm-sec" id="projects" aria-labelledby="projects-t">
+        <div class="adm-sec__head">
+          <h2 id="projects-t">Project gallery</h2>
+          <p>Each product gets its own Project gallery field: 3-4 horizontal photos of the product installed in real places, ordered by drag and drop. The product page shows them as a carousel under the description; vertical photos are cropped to the horizontal frame or left out by the editor.</p>
+          <p>Your current site has no separate project field. To show the layout, the demo uses the photos of products in real places from your galleries (35 products have none, so their page shows no projects block); at launch your team picks 3-4 project photos per product.</p>
+          <p class="adm-sec__spec">Spec 1.3 (projects gallery 3-4 horizontal images), 4.2</p>
+        </div>
+      </section>
+
+      <!-- PALETTES -->
+      <section class="adm-sec" id="palettes" aria-labelledby="palettes-t">
+        <div class="adm-sec__head">
+          <h2 id="palettes-t">Colour palettes follow the material</h2>
+          <p>Three fixed palette pictures with RAL numbers, uploaded once. The product page shows the palettes that match the product's materials: steel only → steel palette; pine and steel → both; tropical wood → the tropical palette.</p>
+          <p class="adm-sec__spec">Spec 1.3, 4.2</p>
+        </div>
+        <div class="pal-grid" data-palettes></div>
+      </section>
+
+      <!-- DOWNLOADS -->
+      <section class="adm-sec" id="downloads" aria-labelledby="downloads-t">
+        <div class="adm-sec__head">
+          <h2 id="downloads-t">Downloads and 3D access</h2>
+          <p>Each product has fixed download slots instead of custom tabs, each filled from the Media Library. Anything named with <span class="code">_r</span> (for example <span class="code">11205_2D_r.dwg</span>) is treated as restricted: visitors see it listed, but only logged-in users can download it.</p>
+          <p class="adm-sec__spec">Spec 1.3, 2.6, 4.2.2, Annex 1.10</p>
+        </div>
+        <div class="adm-grid2">
+          <ol class="adm-steps">
+            <li><span><strong>Dimensions</strong> · PNG or PDF, preview in a new tab</span></li>
+            <li><span><strong>Product sheet</strong> · PDF, preview in a new tab</span></li>
+            <li><span><strong>Installation scheme</strong> · PDF, preview in a new tab</span></li>
+            <li><span><strong>Maintenance manual</strong> · PDF, preview in a new tab</span></li>
+            <li><span><strong>LCA certificate</strong> · provisional, PDF or PNG</span></li>
+            <li><span><strong>3D files</strong> · DWG / 3D formats, "_r", login required</span></li>
+          </ol>
+          <div class="adm-panel"><div class="adm-panel__bar"><span>In today's catalogue</span></div><div class="adm-panel__body" data-dl-stats><p class="t-muted">Counting…</p></div></div>
+        </div>
+      </section>
+
+      <!-- BULK -->
+      <section class="adm-sec" id="bulk" aria-labelledby="bulk-t">
+        <div class="adm-sec__head">
+          <h2 id="bulk-t">Import / export templates</h2>
+          <p>Generated from your current catalogue, so they double as a full export. Open them in Excel: one row per product or variation, English and Latvian side by side, lists separated by " | ", prices as 0.00 excluding VAT, descriptions as plain text.</p>
+          <p class="adm-sec__spec">Spec 3.4</p>
+        </div>
+        <ul class="tpl-list" data-templates>
+          <li class="tpl-row"><div><p class="tpl-row__name">Products</p><p class="tpl-row__meta" data-tpl-meta="products">Full product structure: SKU, family, configuration label, categories, tags, price, descriptions, attributes, images, downloads, related.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/products.csv" download>CSV</a><a class="btn btn--sm btn--ghost" href="templates/metalfabrik-templates.xlsx" download>XLSX</a></div></li>
+          <li class="tpl-row"><div><p class="tpl-row__name">Variations</p><p class="tpl-row__meta" data-tpl-meta="variations">One row per variation: parent, variation SKU, price, attribute values, image.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/variations.csv" download>CSV</a><a class="btn btn--sm btn--ghost" href="templates/metalfabrik-templates.xlsx" download>XLSX</a></div></li>
+          <li class="tpl-row"><div><p class="tpl-row__name">Price update</p><p class="tpl-row__meta" data-tpl-meta="price-update">Two columns, SKU and price. Everything else stays as it is.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/price-update.csv" download>CSV</a><a class="btn btn--sm btn--ghost" href="templates/metalfabrik-templates.xlsx" download>XLSX</a></div></li>
+          <li class="tpl-row"><div><p class="tpl-row__name">SEO fields</p><p class="tpl-row__meta" data-tpl-meta="seo">Per product and language: URL slug, permalink, SEO title, meta description, focus keyphrase.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/seo.csv" download>CSV</a><a class="btn btn--sm btn--ghost" href="templates/metalfabrik-templates.xlsx" download>XLSX</a></div></li>
+        </ul>
+        <ul class="adm-list">
+          <li><strong>Matching:</strong> existing products by ID, then SKU; variations by parent ID or parent SKU plus variation SKU.</li>
+          <li><strong>Partial updates:</strong> an empty cell keeps the current value, so a two-column file only changes prices.</li>
+          <li><strong>New attributes and values</strong> in the file are created on import and listed in the preview first.</li>
+          <li><strong>Translations</strong> are columns of the same row, so a Latvian text is never imported as a second product.</li>
+          <li><strong>Media and downloads</strong> are given as URLs and attached to the product on import.</li>
+        </ul>
+      </section>
+
+      <!-- IMPORT PREVIEW -->
+      <section class="adm-sec" id="import" aria-labelledby="import-t">
+        <div class="adm-sec__head">
+          <h2 id="import-t">Import preview with validation</h2>
+          <p>Before anything is written, the file is checked and every row shows what it would do: update, create, or stop with a clear message. Try the example file with deliberate mistakes, check your current catalogue, or drop your own CSV.</p>
+          <p class="adm-sec__spec">Spec 3.4, 3.5, Annex 1.1 · runs in your browser, nothing is uploaded or saved</p>
+        </div>
+        <div class="adm-panel">
+          <div class="adm-panel__bar"><span>Import products · step 2 of 3: preview</span><span data-imp-file>No file</span></div>
+          <div class="adm-panel__body">
+            <div class="imp-input">
+              <div class="imp-actions">
+                <button class="btn btn--sm" type="button" data-imp-example>Load the example file</button>
+                <button class="btn btn--sm btn--ghost" type="button" data-imp-catalog>Check today's catalogue</button>
+                <label class="btn btn--sm btn--ghost imp-file">Choose a CSV…<input type="file" accept=".csv,text/csv" data-imp-input></label>
+              </div>
+              <label class="adm-field"><span class="adm-field__label">Or paste CSV here</span><textarea class="imp-paste" data-imp-paste spellcheck="false" placeholder="SKU,Regular price EUR excl. VAT&#10;11221.00.CARBON.PINE,455.00"></textarea></label>
+            </div>
+            <div data-imp-result aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYNC -->
+      <section class="adm-sec" id="sync" aria-labelledby="sync-t">
+        <div class="adm-sec__head">
+          <h2 id="sync-t">Synchronised fields</h2>
+          <p>A product exists once. Translations add texts to it; they do not copy it. So SKU, price, images, attributes, palettes, downloads and related products cannot drift between languages or between a product and its variations.</p>
+          <p class="adm-sec__spec">Spec 3.2, 4.4</p>
+        </div>
+        <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Table 1"><table class="adm-table">
+          <thead><tr><th>Field</th><th>Shared by all languages</th><th>Translated</th></tr></thead>
+          <tbody>
+            <tr><td>Product ID, SKU, variation SKUs</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
+            <tr><td>Price (excl. VAT)</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
+            <tr><td>Images, hover image, gallery, project images</td><td class="adm-yes">Yes</td><td>Alt text only</td></tr>
+            <tr><td>Attributes used for variations</td><td class="adm-yes">Yes</td><td>Names and value labels</td></tr>
+            <tr><td>Colour palette pictures</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
+            <tr><td>Download files</td><td class="adm-yes">Yes</td><td>File titles</td></tr>
+            <tr><td>Related products, family, configuration order</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
+            <tr><td>Name, configuration label, description</td><td class="adm-no">No</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>SEO title, meta description, slug</td><td>Structure shared</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>Category names and descriptions, tags</td><td class="adm-no">No</td><td class="adm-yes">Yes</td></tr>
+          </tbody></table></div>
+      </section>
+
+      <!-- TRANSLATION -->
+      <section class="adm-sec" id="translation" aria-labelledby="translation-t">
+        <div class="adm-sec__head">
+          <h2 id="translation-t">Translation</h2>
+          <p>English stays the default and Latvian is kept from your current site. New languages (Scandinavian, German, Dutch) are added as extra text fields on the same items. An AI translation step fills the new fields, the team corrects them in place, and a shared glossary keeps your product and industry terms consistent.</p>
+          <p class="adm-sec__spec">Spec 2.4, 3.1, 4.4</p>
+        </div>
+        <ul class="adm-list">
+          <li><strong>Editable:</strong> machine translations land as drafts in the normal editor.</li>
+          <li><strong>Glossary:</strong> fixed terms such as "Corten", "tropical wood", "galvanised and painted", product codes and family names.</li>
+          <li><strong>Media is not duplicated</strong> when a translation is created.</li>
+          <li><a class="link" href="../index.html?lang=lv">See the demo in Latvian</a></li>
+        </ul>
+      </section>
+
+      <!-- GENERATED -->
+      <section class="adm-sec" id="generated" aria-labelledby="generated-t">
+        <div class="adm-sec__head">
+          <h2 id="generated-t">System-generated fields</h2>
+          <p>Product ID, variation ID and the links between products are created by the system and shown read-only. The permalink and image alt texts are generated and stay editable. Variations can be generated from the attribute values or added one by one.</p>
+          <p class="adm-sec__spec">Spec 3.3, Annex 1.7, 1.12</p>
+        </div>
+        <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Table 2"><table class="adm-table">
+          <thead><tr><th>Field</th><th>Generated</th><th>Editable afterwards</th></tr></thead>
+          <tbody>
+            <tr><td>Product ID, variation ID</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
+            <tr><td>Permalink <span class="code">/category-name/product-name/</span></td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>Product relationships (family, variations)</td><td class="adm-yes">Yes</td><td>Through the family panel</td></tr>
+            <tr><td>Variation combinations from attributes</td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>Image alt text</td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
+          </tbody></table></div>
+      </section>
+
+      <!-- MEDIA -->
+      <section class="adm-sec" id="media" aria-labelledby="media-t">
+        <div class="adm-sec__head">
+          <h2 id="media-t">Media</h2>
+          <p>Uploads in PNG, JPG, JPEG or WEBP are converted to WebP, and anything over 500 KB is compressed, keeping the original as a backup. A repeated file name gets a number added. The Media Library can be filtered by the product a file belongs to.</p>
+          <p class="adm-sec__spec">Spec 0, 1.1, 3.1, 4.2</p>
+        </div>
+        <div class="adm-panel"><div class="adm-panel__bar"><span>Images in this demo</span></div><div class="adm-panel__body" data-media-stats><p class="t-muted">Counting…</p></div></div>
+      </section>
+
+      <!-- HERO -->
+      <section class="adm-sec" id="hero" aria-labelledby="hero-t">
+        <div class="adm-sec__head">
+          <h2 id="hero-t">Home: hero slides and blog block</h2>
+          <p>Each announcement is its own item: background image, H1, short text, optional button and an internal or external link, plus a Publish / Hide switch and an order. The blog block on the home page has one on/off switch. Try the switches: the preview follows. Nothing is saved.</p>
+          <p class="adm-sec__spec">Spec 1.1 (hero, blog section active/hidden), 3.1</p>
+        </div>
+        <div class="adm-panel">
+          <div class="adm-panel__bar"><span>Home page · hero slides</span><span>Order = slider order</span></div>
+          <div class="adm-panel__body">
+            <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Hero slides table"><table class="adm-table" data-hero-table><thead><tr><th>Order</th><th>Slide</th><th>Button and link</th><th>Published</th><th><span class="visually-hidden">Open on the site</span></th></tr></thead><tbody><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
+            <div class="adm-field"><span class="adm-field__label">Slider on the home page</span><div class="fam-preview" data-hero-preview tabindex="0" role="region" aria-label="Slider preview"></div></div>
+            <div class="adm-switch-row">
+              <label class="adm-switch"><input type="checkbox" data-blog-switch checked><span class="adm-switch__track" aria-hidden="true"></span><span>Blog section on the home page</span></label>
+              <span class="t-small t-muted" data-blog-state>Shown: the 3 latest posts.</span>
+            </div>
+            <p class="t-small t-muted">See it on the site: <a class="link" href="../index.html#hero">home with the published slides</a> · <a class="link" data-hero-hidden-link href="../index.html?preview=modular#hero">preview of a hidden slide</a> · <a class="link" href="../index.html?blog=off#values">home with the blog block switched off</a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="adm-sec" id="categories" aria-labelledby="categories-t">
+        <div class="adm-sec__head">
+          <h2 id="categories-t">Categories: add, edit, order, publish or hide</h2>
+          <p>Categories are managed as now, with two switches per category: shown in the Street Furniture menu (publish / hide) and highlighted on the home page. The home block takes the first six highlighted categories in this order; "Explore more" leads to all published ones. Try it below: the menu and the home block preview update. Nothing is saved.</p>
+          <p class="adm-sec__spec">Spec 1.1 (6 highlighted categories, admin can add, edit, change order, publish or hide), 4.1</p>
+        </div>
+        <div class="adm-panel">
+          <div class="adm-panel__bar"><span>Products › Categories</span><span data-cat-count></span></div>
+          <div class="adm-panel__body">
+            <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Categories table"><table class="adm-table adm-cats" data-cat-table><thead><tr><th>Order</th><th>Category (EN / LV)</th><th>In menu</th><th>On home</th><th>Products</th><th><span class="visually-hidden">Edit</span></th></tr></thead><tbody><tr><td colspan="6">Loading…</td></tr></tbody></table></div>
+            <p class="adm-warn" data-cat-warn hidden></p>
+            <form class="adm-add" data-cat-add autocomplete="off">
+              <p class="adm-field__label">Add a category</p>
+              <div class="adm-add__row">
+                <label class="adm-field"><span class="adm-field__hint">Name EN</span><input class="input" name="en" required placeholder="e.g. Playground equipment"></label>
+                <label class="adm-field"><span class="adm-field__hint">Name LV</span><input class="input" name="lv" placeholder="e.g. Rotaļu laukumi"></label>
+                <button class="btn btn--sm" type="submit">Add as draft</button>
+              </div>
+              <p class="adm-field__hint">The slug is generated from the name (editable). A new category stays hidden until it has products and is published.</p>
+            </form>
+            <div class="adm-grid2">
+              <div class="adm-field"><span class="adm-field__label">Street Furniture menu</span><ol class="adm-preview-list" data-menu-preview></ol></div>
+              <div class="adm-field"><span class="adm-field__label">Home: highlighted categories</span><ol class="adm-preview-tiles" data-home-preview></ol></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKFLOW -->
+      <section class="adm-sec" id="workflow" aria-labelledby="workflow-t">
+        <div class="adm-sec__head">
+          <h2 id="workflow-t">Draft, preview, publish</h2>
+          <p>Products, posts, pages and slides all follow the same WordPress workflow.</p>
+          <p class="adm-sec__spec">Spec 3.1, Annex 1.12</p>
+        </div>
+        <ol class="adm-steps">
+          <li><span><strong>Draft</strong> · saved, not visible to visitors. A product without a category, family or price cannot be published.</span></li>
+          <li><span><strong>Preview</strong> · the real page as visitors will see it, from the editor.</span></li>
+          <li><span><strong>Publish or schedule</strong> · goes live now or at a set time; hiding returns it to draft.</span></li>
+        </ol>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="adm-sec" id="analytics" aria-labelledby="analytics-t">
+        <div class="adm-sec__head">
+          <h2 id="analytics-t">Analytics and GDPR</h2>
+          <p>Google Analytics 4 and Google Search Console are connected at launch. Analytics runs only after the visitor accepts statistics cookies (Google Consent Mode v2: everything denied by default; the consent banner is configured with Complianz in production). Below is the banner as visitors will see it; the switch states show what Google receives. This demo loads no tracking at all.</p>
+          <p class="adm-sec__spec">Spec 2.3</p>
+        </div>
+        <div class="adm-grid2">
+          <div class="consent-mock" role="group" aria-label="Cookie banner preview">
+            <p class="consent-mock__title">Cookies on metalfabrik.eu</p>
+            <p class="t-small">We use necessary cookies to run the site. With your consent we also use statistics cookies (Google Analytics) to see which products people look for.</p>
+            <label class="adm-switch"><input type="checkbox" checked disabled><span class="adm-switch__track" aria-hidden="true"></span><span>Necessary</span></label>
+            <label class="adm-switch"><input type="checkbox" data-consent="analytics"><span class="adm-switch__track" aria-hidden="true"></span><span>Statistics</span></label>
+            <div class="consent-mock__actions">
+              <button class="btn btn--sm" type="button" data-consent-act="accept">Accept all</button>
+              <button class="btn btn--sm btn--ghost" type="button" data-consent-act="reject">Only necessary</button>
+              <button class="btn btn--sm btn--ghost" type="button" data-consent-act="save">Save choice</button>
+            </div>
+          </div>
+          <div class="adm-panel"><div class="adm-panel__bar"><span>Consent Mode state sent to Google</span></div>
+            <div class="adm-panel__body"><dl class="consent-state" data-consent-state></dl><p class="t-small t-muted" data-consent-note>Default before any choice: nothing is measured.</p></div></div>
+        </div>
+      </section>
+
+      <!-- DASHBOARD -->
+      <section class="adm-sec" id="dashboard" aria-labelledby="dashboard-t">
+        <div class="adm-sec__head">
+          <h2 id="dashboard-t">Dashboard</h2>
+          <p>After login the admin lands on the Products list, with search by SKU or name and filters by category and family.</p>
+          <p class="adm-sec__spec">Spec 4.5</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<script type="module" src="../assets/js/layout.js"></script>
+<script type="module" src="../assets/js/i18n.js"></script>
+<script type="module" src="../assets/js/breadcrumbs.js"></script>
+<script type="module" src="../assets/js/store.js"></script>
+<script type="module" src="../assets/js/search.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

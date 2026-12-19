@@ -1,0 +1,671 @@
+/* Metalfabrik demo · search.js (owner: builder-catalog-search)
+ * One index across products (SKU incl. every configuration / variation code, name, category names and
+ * descriptions, description, options, tags), categories, blog posts, footer pages and landing pages.
+ * Instant, accent-insensitive (ā = a), EN and LV at once, matches highlighted.
+ *
+ * Index: site/data/search-index.json ({v, docs:[…]}, see REQUESTS.md); if missing it is built at runtime
+ * from data/products.json (+ products.sample.json), data/categories.json, content/pages.json, content/blog.json.
+ *
+ * Header: <form data-mf-search action="search.html"><input type="search" name="q"></form> gets an ARIA
+ * combobox with grouped suggestions (↑ ↓ Enter Esc). Results page: <div data-mf-search-page> (search.html).
+ * API (exports, also window.MF.search): load(), query(q, {type}), highlight(text, q), attach(form)
+ */
+import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from './i18n.js';
+import { urls } from './breadcrumbs.js';
+
+// ---------------------------------------------------------------------------- text utils
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const strip = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const both = (f) => (f == null ? '' : typeof f === 'string' ? f : [f.en, f.lv].filter(Boolean).join('   '));
+const plain = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+export function tokens(q) {
+  const t = strip(q).replace(/[“”"'«»,;:!?()[\]{}]/g, ' ').split(/\s+/).map((x) => x.replace(/^[.\-_/]+|[.\-_/]+$/g, '')).filter(Boolean);
+  // "RAL 7016" is written "RAL7016" in the colour data
+  for (let i = 0; i < t.length - 1; i++) if (t[i] === 'ral' && /^\d{4}$/.test(t[i + 1])) { t.splice(i, 2, 'ral' + t[i + 1]); }
+  return t.slice(0, 8);
+}
+
+/** Wrap matches of the query tokens in <mark>, accent-insensitive; returns safe HTML. */
+export function highlight(text, q) {
+  text = String(text == null ? '' : text);
+  const toks = Array.isArray(q) ? q : tokens(q);
+  if (!toks.length || !text) return esc(text);
+  let n = '';
+  const map = [];
+  for (let i = 0; i < text.length; i++) {
+    const s = strip(text[i]);
+    for (let k = 0; k < s.length; k++) { n += s[k]; map.push(i); }
+  }
+  const ranges = [];
+  const isW = (ch) => /[\p{L}\p{N}]/u.test(ch || '');
+  for (const tk of toks) {
+    let from = 0;
+    let at;
+    while ((at = n.indexOf(tk, from)) !== -1) {
+      // tint whole words ("Benches", not "Bench|es"); codes stop at the dot ("11221" in 11221.00)
+      let a = map[at];
+      let b = map[at + tk.length - 1] + 1;
+      while (a > 0 && isW(text[a - 1])) a--;
+      while (b < text.length && isW(text[b])) b++;
+      ranges.push([a, b]);
+      from = at + tk.length;
+    }
+  }
+  if (!ranges.length) return esc(text);
+  ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [ranges[0]];
+  for (const r of ranges.slice(1)) {
+    const last = merged[merged.length - 1];
+    if (r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r);
+  }
+  let out = '';
+  let pos = 0;
+  for (const [a, b] of merged) { out += esc(text.slice(pos, a)) + '<mark>' + esc(text.slice(a, b)) + '</mark>'; pos = b; }
+  return out + esc(text.slice(pos));
+}
+
+function snippet(text, toks, len) {
+  text = String(text || '');
+  len = len || 150;
+  if (text.length <= len) return text;
+  const n = strip(text);
+  let at = -1;
+  for (const tk of toks) { const i = n.indexOf(tk); if (i !== -1 && (at === -1 || i < at)) at = i; }
+  if (at < 40) return text.slice(0, len).replace(/\s+\S*$/, '') + '…';
+  let start = Math.max(0, at - 50);
+  start = text.indexOf(' ', start) + 1 || start;
+  const s = text.slice(start, start + len).replace(/\s+\S*$/, '');
+  return '…' + s + (start + len < text.length ? '…' : '');
+}
+
+// ---------------------------------------------------------------------------- index
+let indexPromise = null;
+let DOCS = [];
+
+function prepare(d) {
+  d._t = strip(both(d.title));
+  d._c = (d.codes || [d.sku]).filter(Boolean).map(strip);
+  d._cat = strip(both(d.cat));
+  d._tags = strip((d.tags || []).join(' '));
+  d._o = strip(both(d.opts));
+  d._x = strip(both(d.text) + ' ' + both(d.catText || d.catdesc));
+  d._s = strip(both(d.sub));
+  return d;
+}
+
+async function buildRuntime() {
+  const [products, categories, pages, blog] = await Promise.all([
+    getProducts(), getJSON('categories'), getJSON('content/pages'), getJSON('content/blog'),
+  ]);
+  const cats = Array.isArray(categories) ? categories : [];
+  const catById = new Map(cats.map((c) => [c.id, c]));
+  const docs = [];
+  for (const c of cats) {
+    if (c.hidden === true || c.published === false) continue;
+    docs.push({ id: 'c:' + c.slug, type: 'category', url: 'category.html?c=' + encodeURIComponent(c.slug), title: c.name, text: c.description, img: c.image, slug: c.slug, tags: [] });
+  }
+  for (const p of products || []) {
+    const pc = (p.categories || []).map((id) => catById.get(id)).filter(Boolean);
+    const codes = new Set([p.sku]);
+    const opts = { en: [], lv: [] };
+    for (const a of p.attributes || []) {
+      const vals = a.values || [];
+      for (const v of vals) if (v.sku_suffix) codes.add((p.sku || '') + (String(v.sku_suffix).startsWith('.') ? '' : '.') + v.sku_suffix);
+      for (const l of ['en', 'lv']) {
+        const name = (a.name && (a.name[l] || a.name.en)) || '';
+        opts[l].push(name + ': ' + vals.map((v) => (v.label && (v.label[l] || v.label.en)) || '').filter(Boolean).join(', '));
+      }
+    }
+    (p.skus || p.variation_skus || []).forEach((s) => codes.add(s));
+    docs.push({
+      id: 'p:' + p.id, type: 'product', url: 'product.html?p=' + encodeURIComponent(p.slug || p.id),
+      title: p.name, sku: p.sku, codes: [...codes].filter(Boolean),
+      cat: { en: pc.map((c) => (c.name && c.name.en) || '').join(' · '), lv: pc.map((c) => (c.name && (c.name.lv || c.name.en)) || '').join(' · ') },
+      catText: { en: pc.map((c) => (c.description && c.description.en) || '').join(' '), lv: pc.map((c) => (c.description && (c.description.lv || c.description.en)) || '').join(' ') },
+      text: p.description ? { en: plain(p.description.en), lv: plain(p.description.lv || p.description.en) } : null,
+      opts: { en: opts.en.join(' · '), lv: opts.lv.join(' · ') },
+      tags: [...(p.tags || []), ...(p.materials || [])], img: (p.images || [])[0], price: p.price_from_eur,
+      family: p.family_id, def: !!p.is_default_config, config: p.config_label,
+    });
+  }
+  for (const pg of Array.isArray(pages) ? pages : []) {
+    docs.push({ id: 'pg:' + pg.slug, type: pg.type === 'landing' ? 'landing' : 'page', url: 'page.html?p=' + encodeURIComponent(pg.slug), title: pg.title, text: { en: pg.text_en || plain(pg.body && pg.body.en), lv: pg.text_lv || plain(pg.body && pg.body.lv) }, tags: pg.tags || [] });
+  }
+  for (const b of Array.isArray(blog) ? blog : []) {
+    docs.push({ id: 'b:' + b.slug, type: 'blog', url: 'blog.html?p=' + encodeURIComponent(b.slug), title: b.title, text: { en: b.text_en || plain(b.body && b.body.en), lv: b.text_lv || plain(b.body && b.body.lv) }, excerpt: b.excerpt, tags: [...(b.tags || []), ...((b.categories && b.categories.en) ? [].concat(b.categories.en) : [])], img: b.image, date: b.date });
+  }
+  return docs;
+}
+
+export function load() {
+  if (!indexPromise) {
+    indexPromise = (async () => {
+      const pre = await getJSON('search-index');
+      TERMS_FILE = (pre && pre.terms) || 'search-full.json'; // builder-data's full-text companion (word lists per doc)
+      let docs = pre && Array.isArray(pre.docs) && pre.docs.length ? pre.docs : null;
+      if (!docs) docs = await buildRuntime();
+      // content may be newer than the pre-built index: add pages/blog that are missing
+      if (pre && docs === pre.docs && !docs.some((d) => d.type === 'blog' || d.type === 'page')) {
+        const extra = (await buildRuntime()).filter((d) => d.type === 'blog' || d.type === 'page' || d.type === 'landing');
+        docs = docs.concat(extra);
+      }
+      // product docs without their own category text get it from the category docs (keeps the index small)
+      const catText = new Map(docs.filter((d) => d.type === 'category').map((d) => [strip((d.title && d.title.en) || ''), d.text]));
+      docs.forEach((d) => {
+        if (d.type !== 'product' || d.catText || d.catdesc || !d.cat) return;
+        const names = String(d.cat.en || '').split(' · ');
+        const en = names.map((n) => (catText.get(strip(n)) || {}).en || '').join(' ');
+        const lv = names.map((n) => { const x = catText.get(strip(n)) || {}; return x.lv || x.en || ''; }).join(' ');
+        if (en.trim()) d.catText = { en, lv };
+      });
+      DOCS = docs.map(prepare);
+      return DOCS;
+    })().catch((e) => { console.warn('search index', e); DOCS = []; return DOCS; });
+  }
+  return indexPromise;
+}
+
+// ---------------------------------------------------------------------------- scoring
+function wordStart(hay, tk) {
+  const i = hay.indexOf(tk);
+  if (i === -1) return -1;
+  if (i === 0 || /[\s.\-/(·]/.test(hay[i - 1])) return 2;
+  const j = hay.indexOf(' ' + tk);
+  return j !== -1 ? 2 : 1;
+}
+
+/** Spelling variants of one query token: galvanised ↔ galvanized, colour ↔ color, plural → singular. */
+function variants(tk) {
+  const v = new Set([tk]);
+  if (/is(e|ed|es|ing|ation|ations)$/.test(tk)) v.add(tk.replace(/is(e|ed|es|ing|ation|ations)$/, 'iz$1'));
+  if (/iz(e|ed|es|ing|ation|ations)$/.test(tk)) v.add(tk.replace(/iz(e|ed|es|ing|ation|ations)$/, 'is$1'));
+  if (tk.includes('colour')) v.add(tk.replace('colour', 'color'));
+  else if (tk.includes('color')) v.add(tk.replace('color', 'colour'));
+  if (tk.length >= 5 && !/\d/.test(tk)) {
+    if (tk.endsWith('ies')) v.add(tk.slice(0, -3) + 'y');
+    else if (tk.endsWith('es')) v.add(tk.slice(0, -2));
+    else if (tk.endsWith('s') && !tk.endsWith('ss')) v.add(tk.slice(0, -1));
+  }
+  return [...v];
+}
+
+// ---------------------------------------------------------------------------- full-text term index (lazy)
+// data/search-full.json {docs:[{id, w:{en, lv}}]} (builder-data): every word of full descriptions, options,
+// specs, page and blog bodies. Loaded after the base index; results refresh when it arrives.
+let termsPromise = null;
+let TERMS_FILE = null;
+let TERMS = null; // {keys: string[], map: Map(term → Set(docId))}
+let termsSettled = false; // true once the full-text file has loaded or failed
+export const termsReady = () => termsSettled;
+/** run fn when the browser is idle (after first paint), so the 0.5 MB full-text file never competes with LCP */
+export function whenIdle(fn) {
+  if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 1500 });
+  else setTimeout(fn, 300);
+}
+const termListeners = new Set();
+export function loadTerms() {
+  if (!termsPromise) {
+    if (!indexPromise) return Promise.resolve(null);
+    termsPromise = indexPromise.then(() => (TERMS_FILE ? getJSON(String(TERMS_FILE).replace(/\.json$/, '')) : null)).then(async (j) => {
+      if (!j || !j.docs) return null;
+      const map = new Map();
+      const put = (term, id) => { let set = map.get(term); if (!set) map.set(term, (set = new Set())); set.add(id); };
+      if (j.terms) {
+        // term index: {docs:[id…], terms:{term:[docIndex…]}}
+        for (const k of Object.keys(j.terms)) map.set(k, new Set(j.terms[k].map((i) => j.docs[i])));
+      } else {
+        // word lists: {docs:[{id, w:{en, lv}}]} (search-full.json): fold case + diacritics like the query.
+        // Built in small slices with a yield between them, so no long task blocks the page (TBT).
+        const ascii = /^[\x00-\x7f]*$/;
+        const yieldNow = () => new Promise((r) => setTimeout(r, 0));
+        let t0 = performance.now();
+        for (const d of j.docs) {
+          if (!d || !d.id || !d.w) continue;
+          for (const raw of Object.values(d.w).join(' ').split(/\s+/)) {
+            if (!raw) continue;
+            const w = ascii.test(raw) ? raw.toLowerCase() : strip(raw);
+            put(w, d.id);
+            if (/[a-z][0-9]|[0-9][a-z]/.test(w)) w.split(/(?<=[a-z])(?=[0-9])|(?<=[0-9])(?=[a-z])/).forEach((x) => x.length > 1 && put(x, d.id));
+          }
+          if (performance.now() - t0 > 12) { await yieldNow(); t0 = performance.now(); }
+        }
+      }
+      // colour palettes by material (spec 1.3): "RAL 7016", "anthracite" find every product made in that material
+      try {
+        const pal = await getJSON('palettes');
+        if (pal) {
+          for (const key of Object.keys(pal)) {
+            const g = pal[key] || {};
+            const words = new Set();
+            const add = (txt) => strip(typeof txt === 'object' && txt ? Object.values(txt).join(' ') : txt || '').split(/[^a-z0-9]+/).forEach((w) => { if (w.length > 1) words.add(w); });
+            (g.ral || []).forEach((c) => { add(c); const m = String(c).match(/\d{4}/); if (m) words.add(m[0]); });
+            (g.groups || []).forEach((gr) => (gr.colors || []).forEach((c) => { add(c.code); add(c.name); const m = String(c.code || '').match(/\d{4}/); if (m) words.add(m[0]); }));
+            if (!words.size) continue;
+            const ids = DOCS.filter((d) => d.type === 'product' && (d.tags || []).includes(key)).map((d) => d.id);
+            words.forEach((w) => ids.forEach((id) => put(w, id)));
+          }
+        }
+      } catch (e) {}
+      TERMS = { keys: [...map.keys()], map };
+      termsSettled = true;
+      termListeners.forEach((fn) => { try { fn(); } catch (e) {} });
+      return TERMS;
+    }).catch(() => null).then((r) => { if (!r) { termsSettled = true; termListeners.forEach((fn) => { try { fn(); } catch (e) {} }); } return r; });
+  }
+  return termsPromise;
+}
+export function onTerms(fn) { termListeners.add(fn); return () => termListeners.delete(fn); }
+
+/** docId → score for one query token from the term index (exact word 10, word prefix 6). */
+function termHits(tk) {
+  const hits = new Map();
+  if (!TERMS) return hits;
+  const add = (term, sc) => { const set = TERMS.map.get(term); if (set) set.forEach((id) => { if ((hits.get(id) || 0) < sc) hits.set(id, sc); }); };
+  for (const v of variants(tk)) {
+    add(v, 10);
+    if (v.length >= 3) for (const k of TERMS.keys) if (k.length > v.length && k.startsWith(v)) add(k, 6);
+  }
+  // "pick-up" typed as one token but stored as parts: every part must hit the same doc
+  if (!hits.size && /[.\-']/.test(tk)) {
+    const parts = tk.split(/[.\-']/).filter((x) => x.length >= 2 || /\d/.test(x));
+    if (parts.length > 1) {
+      const sets = parts.map((pt) => termHits(pt));
+      sets[0].forEach((sc, id) => { if (sets.every((m) => m.has(id))) hits.set(id, 6); });
+    }
+  }
+  return hits;
+}
+
+function scoreDoc(d, toks, phrase, full) {
+  let total = 0;
+  let code = null;
+  for (let ti = 0; ti < toks.length; ti++) {
+    const tk = toks[ti];
+    let best = 0;
+    for (let ci = 0; ci < d._c.length; ci++) {
+      const c = d._c[ci];
+      let s = 0;
+      if (c === tk) s = 140;
+      else if (c.startsWith(tk)) s = tk.length >= 3 ? 90 : 30;
+      else if (tk.length >= 3 && c.includes(tk)) s = 45;
+      if (s > best) { best = s; if (ci > 0 || s >= 90) code = (d.codes || [d.sku])[ci]; }
+    }
+    const short = tk.length < 2;
+    for (const v of variants(tk)) {
+      const ws = (hay, a, b) => { const m = wordStart(hay, v); return m === 2 ? a : m === 1 && !short ? b : 0; };
+      best = Math.max(best, ws(d._t, 60, 30), ws(d._s || '', 34, 16));
+      if (!short) best = Math.max(best, ws(d._cat, 26, 12), ws(d._tags, 22, 10), ws(d._o, 14, 7), ws(d._x, 7, 3));
+    }
+    if (!best && full) best = full[ti].get(d.id) || 0; // full description / options / page body
+    if (!best) return null; // every token must match somewhere
+    total += best;
+  }
+  if (phrase.length > 2 && d._t.includes(phrase)) total += 40;
+  if (d.type === 'category' && d._t === phrase) total += 80;
+  if (d.type === 'product' && d.def) total += 4;
+  if (d.type === 'product') total += 2;
+  return { score: total, code };
+}
+
+export async function query(q, opts) {
+  opts = opts || {};
+  await load();
+  if (opts.full) await loadTerms(); // otherwise callers start it on idle and re-run on onTerms()
+  const toks = tokens(q);
+  if (!toks.length) return [];
+  const phrase = toks.join(' ');
+  const full = TERMS ? toks.map(termHits) : null;
+  const out = [];
+  for (const d of DOCS) {
+    if (opts.type && opts.type !== 'all' && typeOf(d) !== opts.type) continue;
+    const r = scoreDoc(d, toks, phrase, full);
+    if (r) out.push({ doc: d, score: r.score, code: r.code });
+  }
+  out.sort((a, b) => b.score - a.score || String(a.doc.sku || tr(a.doc.title)).localeCompare(String(b.doc.sku || tr(b.doc.title)), 'en', { numeric: true }));
+  return out;
+}
+const typeOf = (d) => (d.type === 'landing' ? 'page' : d.type);
+
+// ---------------------------------------------------------------------------- shared result markup
+const ICON = {
+  arrow: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  search: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+};
+const href = (d) => siteUrl(d.url);
+const imgTag = (src, cls, w, h, eager) => (src ? `<img class="${cls}" src="${esc(siteUrl(src))}" alt="" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'} decoding="async">` : `<span class="${cls.split(' ')[0]} ${cls.split(' ')[0]}--none" aria-hidden="true">${ICON.grid}</span>`);
+function typeLabel(d) { return t('search.type.' + d.type); }
+/** product code for display: "Bench 11209" (data glitch) → "11209"; "11210.SOLAR.BENCH" stays */
+function codeOf(r) {
+  const raw = String(r.code || r.doc.sku || '');
+  const m = raw.match(/\d{4,6}(?:\.[A-Za-z0-9-]+)*/);
+  return m ? m[0] : raw;
+}
+/** a config label worth showing: not a bare number, not already part of the code */
+function goodSub(d) {
+  const sub = tr(d.sub);
+  return !!sub && !/^\d+$/.test(sub) && !String(d.sku || '').toLowerCase().includes(sub.toLowerCase());
+}
+/** "Bench 11221.01" + config label "With backrest" → "Bench · With backrest" (the code is already shown big). */
+function shortName(d, code) {
+  const title = tr(d.title);
+  const sku = code || d.sku || '';
+  let base = sku && title.includes(sku) ? title.replace(sku, '').replace(/\s{2,}/g, ' ').trim() : title;
+  if (!base) base = title;
+  const sub = tr(d.sub);
+  return goodSub(d) && !base.includes(sub) ? `${base} · ${sub}` : base;
+}
+function metaLine(r) {
+  const d = r.doc;
+  if (d.type === 'product') {
+    const bits = [];
+    if (d.cat) bits.push(esc(tr(d.cat).split(' · ')[0]));
+    if (d.price) bits.push(`${esc(t('price.from'))} ${esc(price(d.price))}`);
+    return bits.join(' · ');
+  }
+  return esc(typeLabel(d));
+}
+
+// ---------------------------------------------------------------------------- header combobox
+const SUGGEST = ['11210.SOLAR', 'Benches', 'Corten', 'Bike racks', '14202'];
+let uid = 0;
+
+export function attach(form) {
+  if (!form || form.__mfSearch) return;
+  form.__mfSearch = true;
+  const input = form.querySelector('input[name="q"], input[type="search"]');
+  if (!input) return;
+  if (!form.getAttribute('action')) form.setAttribute('action', siteUrl('search.html'));
+  form.setAttribute('role', 'search');
+  const id = 'mf-sg-' + (++uid);
+  const box = document.createElement('div');
+  box.className = 'mf-suggest';
+  box.id = id;
+  box.setAttribute('role', 'listbox');
+  box.hidden = true;
+  form.appendChild(box);
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', id);
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('spellcheck', 'false');
+  if (!input.getAttribute('aria-label') && !form.querySelector('label')) input.setAttribute('aria-label', t('search.label'));
+  if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', t('search.placeholder'));
+  const noSuggest = form.hasAttribute('data-no-suggest');
+  let active = -1;
+  let cssOk = false;
+  let seq = 0;
+  let timer = null;
+
+  const options = () => [...box.querySelectorAll('[role="option"]')];
+  function setActive(i) {
+    const opts = options();
+    if (!opts.length) { active = -1; input.removeAttribute('aria-activedescendant'); return; }
+    active = (i + opts.length) % opts.length;
+    opts.forEach((o, k) => o.setAttribute('aria-selected', k === active ? 'true' : 'false'));
+    input.setAttribute('aria-activedescendant', opts[active].id);
+    opts[active].scrollIntoView({ block: 'nearest' });
+  }
+  function show(on) {
+    if (on && !cssOk) { ensureCss().then(() => { cssOk = true; if (document.activeElement === input) show(true); }); return; }
+    box.hidden = !on;
+    input.setAttribute('aria-expanded', on ? 'true' : 'false');
+    form.classList.toggle('is-suggesting', on);
+    if (!on) { active = -1; input.removeAttribute('aria-activedescendant'); }
+  }
+  async function update() {
+    if (noSuggest) return;
+    const q = input.value.trim();
+    const my = ++seq;
+    if (!q) {
+      box.innerHTML = `<p class="mf-suggest__head">${esc(t('search.suggestions'))}</p><div class="mf-suggest__chips">` +
+        SUGGEST.map((s, i) => `<a role="option" id="${id}-o${i}" class="mf-chip" href="${esc(urls.search(s))}" data-fill="${esc(s)}">${esc(s)}</a>`).join('') + '</div>';
+      show(document.activeElement === input);
+      return;
+    }
+    const res = await query(q);
+    if (my !== seq) return;
+    const toks = tokens(q);
+    const prods = res.filter((r) => r.doc.type === 'product').slice(0, 5);
+    const cats = res.filter((r) => r.doc.type === 'category').slice(0, 3);
+    const other = res.filter((r) => r.doc.type !== 'product' && r.doc.type !== 'category').slice(0, 3);
+    let k = 0;
+    const opt = (r, body) => `<a role="option" id="${id}-o${k++}" class="mf-suggest__opt mf-suggest__opt--${r.doc.type}" href="${esc(href(r.doc))}" aria-selected="false">${body}</a>`;
+    let html = '';
+    if (prods.length) {
+      html += `<p class="mf-suggest__head">${esc(t('search.type.product'))}</p>` + prods.map((r) => opt(r,
+        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span>` +
+        `<span class="mf-suggest__meta"><span class="code">${highlight(codeOf(r), toks)}</span>${goodSub(r.doc) ? ' · ' + esc(tr(r.doc.sub)) : ''}${metaLine(r) ? ' · ' + metaLine(r) : ''}</span></span>`)).join('');
+    }
+    if (cats.length) {
+      html += `<p class="mf-suggest__head">${esc(t('search.type.category'))}</p>` + cats.map((r) => opt(r,
+        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span></span>`)).join('');
+    }
+    if (other.length) {
+      html += `<p class="mf-suggest__head">${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</p>` + other.map((r) => opt(r,
+        `<span class="mf-suggest__thumb"><span class="mf-suggest__img mf-suggest__img--none" aria-hidden="true">${ICON.doc}</span></span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span><span class="mf-suggest__meta">${esc(typeLabel(r.doc))}</span></span>`)).join('');
+    }
+    if (!res.length) {
+      html = `<p class="mf-suggest__none">${esc(t('search.none', { q }))}</p><p class="mf-suggest__hint">${esc(t('search.noneHint'))}</p>`;
+    } else {
+      html += `<a role="option" id="${id}-o${k++}" class="mf-suggest__all" href="${esc(urls.search(q))}" aria-selected="false">${esc(t('search.seeAll', { n: res.length }))} ${ICON.arrow}</a>`;
+    }
+    box.innerHTML = html;
+    if (!termsSettled) whenIdle(loadTerms);
+    active = -1;
+    show(document.activeElement === input || form.contains(document.activeElement));
+  }
+
+  input.addEventListener('focus', () => { ensureCss(); load(); update(); });
+  // imported lazily on the first focus/keystroke (layout.js): catch up with the focus that already happened
+  if (document.activeElement === input) { ensureCss(); load(); update(); }
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 90); });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (box.hidden) { update(); return; } setActive(active + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (!box.hidden) setActive(active - 1); }
+    else if (e.key === 'Escape') {
+      if (!box.hidden) { e.preventDefault(); e.stopPropagation(); show(false); }
+      else if (input.value) { e.preventDefault(); input.value = ''; }
+    } else if (e.key === 'Enter') {
+      const o = options()[active];
+      if (!box.hidden && o) { e.preventDefault(); go(o); }
+    }
+  });
+  function go(o) {
+    if (o.dataset.fill) { input.value = o.dataset.fill; input.focus(); update(); return; }
+    location.href = o.href;
+  }
+  box.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
+  box.addEventListener('click', (e) => {
+    const o = e.target.closest('[role="option"]');
+    if (o && o.dataset.fill) { e.preventDefault(); go(o); }
+  });
+  box.addEventListener('mousemove', (e) => {
+    const o = e.target.closest('[role="option"]');
+    if (o) { const i = options().indexOf(o); if (i !== active) setActive(i); }
+  });
+  input.addEventListener('blur', () => setTimeout(() => { if (!form.contains(document.activeElement)) show(false); }, 120));
+  form.addEventListener('submit', (e) => {
+    if (!input.value.trim()) { e.preventDefault(); input.focus(); return; }
+    if (form.hasAttribute('data-live')) { e.preventDefault(); show(false); }
+  });
+  onLang(() => { if (!box.hidden) update(); });
+  onTerms(() => { if (!box.hidden && input.value.trim()) update(); });
+}
+
+function ensureCss() {
+  // catalog.css is linked on catalog pages; elsewhere it is loaded on first need (dialog, dropdown) and awaited
+  if (window.__mfCatCss) return window.__mfCatCss;
+  const have = [...document.styleSheets].some((s) => s.href && s.href.includes('/catalog.css'));
+  if (have) return (window.__mfCatCss = Promise.resolve());
+  let l = document.querySelector('link[href*="catalog.css"]');
+  window.__mfCatCss = new Promise((res) => {
+    if (!l) { l = document.createElement('link'); l.rel = 'stylesheet'; l.href = siteUrl('assets/css/catalog.css'); document.head.appendChild(l); }
+    l.addEventListener('load', () => res(), { once: true });
+    l.addEventListener('error', () => res(), { once: true });
+    setTimeout(res, 1500);
+  });
+  return window.__mfCatCss;
+}
+
+// ---------------------------------------------------------------------------- results page
+const PAGE = 24;
+async function initPage(root) {
+  const form = root.querySelector('form[data-mf-search]') || document.querySelector('form[data-mf-search-main]');
+  const input = form && form.querySelector('input[name="q"]');
+  const tabs = root.querySelector('[data-sr-tabs]');
+  const list = root.querySelector('[data-sr-results]');
+  const status = root.querySelector('[data-sr-status]');
+  const heading = root.querySelector('[data-sr-heading]');
+  const params = new URLSearchParams(location.search);
+  let q = params.get('q') || '';
+  let type = params.get('type') || 'all';
+  let shown = PAGE;
+  let timer = null;
+  if (input) { input.value = q; if (!q) input.focus({ preventScroll: true }); }
+
+  let order = null; // ids in the order first shown for this query: never moved when the full text arrives
+  let orderQ = null;
+  let lastSig = '';
+  let lastSlice = '';
+  async function run(push, fromTerms) {
+    const res = q.trim() ? await query(q) : [];
+    if (q.trim()) {
+      if (orderQ === q && order) {
+        const pos = new Map(order.map((id, i) => [id, i]));
+        const known = res.filter((r) => pos.has(r.doc.id)).sort((a, b) => pos.get(a.doc.id) - pos.get(b.doc.id));
+        const added = res.filter((r) => !pos.has(r.doc.id));
+        res.length = 0; res.push(...known, ...added); // new hits only ever join at the end
+      }
+      order = res.map((r) => r.doc.id);
+      orderQ = q;
+    }
+    const sig = q + '|' + type + '|' + shown + '|' + lang() + '|' + res.map((r) => r.doc.id).join(',');
+    if (fromTerms && sig === lastSig) return; // the full text found nothing new: leave the page as it is
+    lastSig = sig;
+    const toks = tokens(q);
+    const counts = { all: res.length, product: 0, category: 0, blog: 0, page: 0 };
+    res.forEach((r) => { counts[typeOf(r.doc)]++; });
+    if (type !== 'all' && !counts[type]) type = 'all';
+    const filtered = type === 'all' ? res : res.filter((r) => typeOf(r.doc) === type);
+    // URL state
+    const u = new URL(location.href);
+    if (q) u.searchParams.set('q', q); else u.searchParams.delete('q');
+    if (type !== 'all') u.searchParams.set('type', type); else u.searchParams.delete('type');
+    history[push ? 'pushState' : 'replaceState'](null, '', u);
+    document.title = (q ? `${q} · ` : '') + t('search.title') + ' · Metalfabrik';
+    if (heading) heading.textContent = q ? t('search.resultsFor', { q }) : t('search.title');
+    // tabs
+    if (tabs) {
+      const order = ['all', 'product', 'category', 'page', 'blog'];
+      tabs.innerHTML = q ? order.filter((k) => k === 'all' || counts[k]).map((k) => `<button type="button" class="mf-tab" data-type="${k}" aria-pressed="${k === type}">${esc(k === 'all' ? t('search.all') : t('search.type.' + k))}<span class="mf-tab__n">${counts[k]}</span></button>`).join('') : '';
+    }
+    if (status) status.textContent = q ? (res.length ? tn('search.count', 'search.count1', filtered.length) : '') : '';
+    if (!q.trim()) {
+      list.innerHTML = `<div class="sr-empty"><p class="sr-empty__lead">${esc(t('search.startHint'))}</p><div class="sr-chips">${SUGGEST.map((s) => `<a class="mf-chip" href="${esc(urls.search(s))}" data-q="${esc(s)}">${esc(s)}</a>`).join('')}</div></div>`;
+      return;
+    }
+    if (!res.length && !termsSettled) {
+      // nothing in names/codes yet: the full text decides; keep the space reserved, no "nothing found" flash
+      if (status) status.textContent = t('search.loading');
+      list.innerHTML = `<section class="sr-group" aria-hidden="true"><ul class="sr-grid sr-grid--wait">${'<li class="sr-grid__item"><div class="p-card sr-card"><div class="stage p-card__media skeleton"></div><div class="p-card__body"><span class="skeleton">00000</span><span class="skeleton">Bench 00000</span></div></div></li>'.repeat(4)}</ul></section>`;
+      loadTerms();
+      return;
+    }
+    if (!res.length) {
+      list.innerHTML = `<div class="sr-empty"><p class="sr-empty__lead">${esc(t('search.none', { q }))}</p><p class="t-muted">${esc(t('search.noneHint'))}</p><div class="sr-chips">${SUGGEST.map((s) => `<a class="mf-chip" href="${esc(urls.search(s))}" data-q="${esc(s)}">${esc(s)}</a>`).join('')}</div></div>`;
+      return;
+    }
+    const slice = filtered.slice(0, shown);
+    const sliceSig = slice.map((r) => r.doc.id).join(',') + '|' + lang();
+    if (fromTerms && sliceSig === lastSlice && list.querySelector('.sr-group')) {
+      // visible cards unchanged (new hits are further down): only the counts and the "see all" button change
+      const more = list.querySelector('.sr-more');
+      if (filtered.length > shown) {
+        const html = `<button type="button" class="btn btn--ghost btn--lg" data-more>${esc(t('search.seeAll', { n: filtered.length }))}</button>`;
+        if (more) more.innerHTML = html; else list.insertAdjacentHTML('beforeend', `<div class="sr-more">${html}</div>`);
+      }
+      return;
+    }
+    lastSlice = sliceSig;
+    const prods = slice.filter((r) => r.doc.type === 'product');
+    const rest = slice.filter((r) => r.doc.type !== 'product');
+    let html = '';
+    if (prods.length) {
+      html += `<section class="sr-group" aria-labelledby="sr-h-p"><h2 class="sr-group__h t-caps" id="sr-h-p">${esc(t('search.type.product'))}</h2><ul class="sr-grid">` +
+        prods.map((r, i) => {
+          const d = r.doc;
+          const why = d.opts && toks.some((tk) => strip(tr(d.opts)).includes(tk)) && !toks.every((tk) => d._t.includes(tk) || d._c.some((c) => c.includes(tk)));
+          return `<li class="sr-grid__item" style="--i:${Math.min(i, 8)}"><a class="p-card sr-card" href="${esc(href(d))}">
+            <div class="stage p-card__media">${imgTag(d.img, 'stage__img p-card__main', 480, 360, i < 4)}</div>
+            <div class="p-card__body">
+              <span class="sr-card__type t-caps">${esc(t('search.type.productOne'))}</span>
+              <span class="code p-card__code">${highlight(codeOf(r), toks)}</span>
+              <span class="p-card__name">${highlight(shortName(d, codeOf(r)), toks)}</span>
+              <span class="p-card__meta">${d.cat ? highlight(tr(d.cat).split(' · ')[0], toks) : ''}</span>
+              ${why ? `<span class="p-card__meta sr-card__why">${highlight(snippet(tr(d.opts), toks, 90), toks)}</span>` : ''}
+              ${d.price ? `<span class="price">${esc(t('price.from'))} <b>${esc(price(d.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : ''}
+            </div>
+          </a></li>`;
+        }).join('') + '</ul></section>';
+    }
+    if (rest.length) {
+      html += `<section class="sr-group" aria-labelledby="sr-h-o"><h2 class="sr-group__h t-caps" id="sr-h-o">${esc(t('search.type.category'))} · ${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</h2><ul class="sr-list">` +
+        rest.map((r) => {
+          const d = r.doc;
+          const txt = tr(d.excerpt) || tr(d.text) || '';
+          return `<li class="sr-row"><a class="sr-row__link" href="${esc(href(d))}">
+            <span class="sr-row__thumb">${d.type === 'category' ? imgTag(d.img, 'sr-row__img', 240, 180) : `<span class="sr-row__img sr-row__img--none" aria-hidden="true">${ICON.doc}</span>`}</span>
+            <span class="sr-row__body"><span class="sr-row__type t-caps">${esc(typeLabel(d))}</span>
+            <span class="sr-row__title">${highlight(tr(d.title), toks)}</span>
+            ${txt ? `<span class="sr-row__snip">${highlight(snippet(txt, toks), toks)}</span>` : ''}</span>
+            <span class="sr-row__go" aria-hidden="true">${ICON.arrow}</span></a></li>`;
+        }).join('') + '</ul></section>';
+    }
+    if (filtered.length > shown) html += `<div class="sr-more"><button type="button" class="btn btn--ghost btn--lg" data-more>${esc(t('search.seeAll', { n: filtered.length }))}</button></div>`;
+    list.innerHTML = html;
+  }
+
+  if (form) {
+    form.setAttribute('data-live', '');
+    form.addEventListener('submit', (e) => { e.preventDefault(); q = input.value.trim(); shown = PAGE; run(true); });
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { q = input.value; shown = PAGE; run(false); }, 140); });
+  }
+  root.addEventListener('click', (e) => {
+    const tb = e.target.closest('[data-type]');
+    if (tb && tabs && tabs.contains(tb)) { type = tb.dataset.type; shown = PAGE; run(false); return; }
+    const more = e.target.closest('[data-more]');
+    if (more) { shown += 1000; run(false); return; }
+    const chip = e.target.closest('[data-q]');
+    if (chip) { e.preventDefault(); q = chip.dataset.q; if (input) input.value = q; shown = PAGE; run(true); }
+  });
+  window.addEventListener('popstate', () => { const p = new URLSearchParams(location.search); q = p.get('q') || ''; type = p.get('type') || 'all'; if (input) input.value = q; run(false); });
+  onLang(() => run(false));
+  onTerms(() => { if (q.trim()) run(false, true); });
+  if (status) status.textContent = q ? t('search.loading') : '';
+  await run(false);
+  if (!termsSettled) whenIdle(loadTerms); // after the first results are painted
+}
+
+// ---------------------------------------------------------------------------- boot
+function boot() {
+  document.querySelectorAll('form[data-mf-search]').forEach(attach);
+  const page = document.querySelector('[data-mf-search-page]');
+  if (page) initPage(page);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+new MutationObserver((muts) => {
+  for (const m of muts) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.matches('form[data-mf-search]')) attach(n);
+    n.querySelectorAll && n.querySelectorAll('form[data-mf-search]').forEach(attach);
+  }
+}).observe(document.documentElement, { childList: true, subtree: true });
+
+const api = { load, loadTerms, onTerms, termsReady, query, highlight, tokens, attach };
+window.MF = window.MF || {};
+window.MF.search = api;
+export default api;
