@@ -30,7 +30,7 @@
    "scene": "studio",
    "alt": {
     "en": "Bench with backrest from wood and metal",
-    "lv": ""
+    "lv": "Soli"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/11205-wood-metal-bench-with-backrest.png",
    "trim": {
@@ -101,7 +101,7 @@
    "scene": "studio",
    "alt": {
     "en": "Picnic Tables",
-    "lv": ""
+    "lv": "Piknika galdi"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/Outdoor-table-benches-picnic-sets.png",
    "trim": {
@@ -168,7 +168,7 @@
    "scene": "studio",
    "alt": {
     "en": "Trash Bins",
-    "lv": ""
+    "lv": "Atkritumu tvertnes"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/Recycle-Trash-Bin1.png",
    "trim": {
@@ -237,7 +237,7 @@
    "scene": "studio",
    "alt": {
     "en": "Bike Racks",
-    "lv": ""
+    "lv": "Velonovietnes"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/13301.20-bike-rack-1.png",
    "trim": {
@@ -310,7 +310,7 @@
    "scene": "studio",
    "alt": {
     "en": "Planters",
-    "lv": ""
+    "lv": "Augu kastes"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/Planter-bench-14204.SOLO_.png",
    "trim": {
@@ -376,7 +376,7 @@
    "scene": "studio",
    "alt": {
     "en": "root guard from steel",
-    "lv": ""
+    "lv": "Koku aizsargi"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/root-guard-17204.png",
    "trim": {
@@ -439,7 +439,7 @@
    "scene": "studio",
    "alt": {
     "en": "Barriers",
-    "lv": ""
+    "lv": "Barjeras"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/Barriers-kat..png",
    "trim": {
@@ -502,7 +502,7 @@
    "scene": "studio",
    "alt": {
     "en": "Shelters",
-    "lv": ""
+    "lv": "Nojumes"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/16103.1-photo.png",
    "trim": null,
@@ -534,7 +534,7 @@
   "slug": "loungers",
   "name": {
    "en": "Loungers",
-   "lv": "Zvilņi"
+   "lv": "Zviļņi"
   },
   "description": {
    "en": "Loungers are a great addition to urban landscapes calming down the city pace and allowing to enjoy the landscape. We place them in commonly used urban settings such as promenades, waterfronts, outdoor recreational areas, or unconventional city spaces such as rooftop gardens, outdoor café terraces, and parks.",
@@ -559,8 +559,8 @@
    "kind": "cutout",
    "scene": "studio",
    "alt": {
-    "en": "Lounger from wooden planks without handrest",
-    "lv": ""
+    "en": "Lounger from wooden planks without armrests",
+    "lv": "Zviļņi"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/lounger-19101-without-handrest.jpg",
    "trim": {
@@ -571,7 +571,7 @@
    },
    "alt_text": {
     "en": "Loungers",
-    "lv": "Zvilņi"
+    "lv": "Zviļņi"
    }
   },
   "order": 9,
@@ -623,7 +623,7 @@
    "scene": "studio",
    "alt": {
     "en": "bollards from steel different heights",
-    "lv": ""
+    "lv": "Stabiņi"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/bollards-24201.png",
    "trim": {
@@ -687,7 +687,7 @@
    "scene": "studio",
    "alt": {
     "en": "info stand",
-    "lv": ""
+    "lv": "Info stendi"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/info-stands.png",
    "trim": {
@@ -749,7 +749,7 @@
    "scene": "studio",
    "alt": {
     "en": "Solar Furniture",
-    "lv": ""
+    "lv": "Solārās mēbeles"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/solar-workstation-categ.png",
    "trim": {
@@ -811,7 +811,7 @@
    "scene": "studio",
    "alt": {
     "en": "modular furniture",
-    "lv": ""
+    "lv": "Modulārās mēbeles"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/modular-furniture.webp",
    "trim": {

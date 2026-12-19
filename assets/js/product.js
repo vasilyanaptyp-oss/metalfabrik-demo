@@ -24,6 +24,7 @@ const UI = {
     configsLead: (n, fam) => `${fam} comes in ${n} configurations. Each one opens as its own product page.`,
     current: 'Current',
     loggedAs: 'Logged in as',
+    login: 'Log in',
     logout: 'Log out',
     chooseOne: 'Choose one',
     chooseAny: 'Choose any',
@@ -48,13 +49,23 @@ const UI = {
     files3d: '3D files',
     files3dLead: 'Available to registered users.',
     loginToDownload: 'Log in to download',
+    loginToDownloadFile: (n) => `Log in to download ${n}`,
+    demoCadToast: (n) => `Demo preview: in production this downloads ${n} directly.`,
+    printSheet: 'Print / Save Product Sheet (PDF)',
+    printMeta: 'Specification sheet · metalfabrik.eu · Prices excl. VAT',
     unlocked: 'Unlocked for your account.',
+    snapped: (changes) => `Adjusted ${changes} to match available configuration.`,
     colours: 'Colours',
     coloursLead: {
       1: 'One palette applies to the material of this product.',
       n: 'One palette for each material of this product.',
     },
-    palette: { steel: 'Steel', pine: 'Pine wood', tropical: 'Tropical wood' },
+    palette: { steel: 'Steel', pine: 'Pine wood', tropical: 'Tropical wood', corten: 'Corten steel' },
+    palGroup: { contemporary: 'Contemporary', nature: 'Nature', accents: 'Accents' },
+    tropicalTags: ['Untreated', 'Oiled'],
+    cortenNote: 'Weathering steel forms a self-protecting patina outdoors. Colour deepens naturally over time without painting.',
+    cortenStages: ['Fresh', 'Weathering', 'Patina'],
+    touchHint: 'Pinch or double-tap to zoom',
     projects: 'Projects',
     related: 'Related products',
     zoom: 'Zoom',
@@ -79,14 +90,15 @@ const UI = {
     dragHint: 'Drag to move. Click to zoom out.',
   },
   lv: {
-    back: 'Atpakaļ:',
-    sku: 'SKU',
+    back: 'Atpakaļ uz:',
+    sku: 'Kods',
     from: 'no',
     exVat: 'bez PVN',
     configurations: 'Konfigurācijas',
-    configsLead: (n, fam) => `${fam}: ${n} konfigurācijas. Katra atveras kā atsevišķa produkta lapa.`,
+    configsLead: (n, fam) => `${fam}: ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'konfigurācija' : 'konfigurācijas'}. Katra atveras kā atsevišķa produkta lapa.`,
     current: 'Pašreizējā',
-    loggedAs: 'Pieslēdzies kā',
+    loggedAs: 'Pieslēdzāties kā',
+    login: 'Pieslēgties',
     logout: 'Izrakstīties',
     chooseOne: 'Izvēlieties vienu',
     chooseAny: 'Izvēlieties vairākas',
@@ -103,7 +115,7 @@ const UI = {
     readMore: 'Lasīt visu aprakstu',
     readLess: 'Rādīt mazāk',
     specs: 'Specifikācija',
-    installation: 'Montāža',
+    installation: 'Uzstādīšana',
     downloads: 'Lejupielādes',
     downloadsLead: 'Atveriet dokumentu jaunā cilnē vai saglabājiet to.',
     view: 'Skatīt',
@@ -111,13 +123,23 @@ const UI = {
     files3d: '3D faili',
     files3dLead: 'Pieejami reģistrētiem lietotājiem.',
     loginToDownload: 'Pieslēgties, lai lejupielādētu',
-    unlocked: 'Pieejami jūsu kontam.',
+    loginToDownloadFile: (n) => `Pieslēgties, lai lejupielādētu ${n}`,
+    demoCadToast: (n) => `Demo priekšskatījums: gatavajā vietnē tieši tiktu lejupielādēts ${n}.`,
+    printSheet: 'Drukāt / Saglabāt produkta lapu (PDF)',
+    printMeta: 'Tehniskā lapa · metalfabrik.eu · Cenas bez PVN',
+    unlocked: 'Pieejami Jūsu kontam.',
+    snapped: (changes) => `Pielāgots (${changes}) atbilstoši pieejamajai konfigurācijai.`,
     colours: 'Krāsas',
     coloursLead: {
       1: 'Šī produkta materiālam atbilst viena palete.',
       n: 'Katram šī produkta materiālam ir sava palete.',
     },
-    palette: { steel: 'Tērauds', pine: 'Priede', tropical: 'Tropu koks' },
+    palette: { steel: 'Tērauds', pine: 'Priede', tropical: 'Tropu koks', corten: 'Corten tērauds' },
+    palGroup: { contemporary: 'Mūsdienīgie', nature: 'Dabas', accents: 'Akcenti' },
+    tropicalTags: ['Neapstrādāts', 'Eļļots'],
+    cortenNote: 'Corten tērauds ārtelpā dabiski veido aizsargājošu patinu. Tonis pakāpeniski padziļinās bez krāsošanas.',
+    cortenStages: ['Jauns', 'Veidojas', 'Patina'],
+    touchHint: 'Tuviniet ar pirkstiem',
     projects: 'Projekti',
     related: 'Saistītie produkti',
     zoom: 'Tuvināt',
@@ -134,8 +156,8 @@ const UI = {
     docs: {
       dimensions: 'Izmēri',
       product_sheet: 'Produkta lapa',
-      installation: 'Montāžas instrukcija',
-      maintenance: 'Kopšanas instrukcija',
+      installation: 'Uzstādīšanas instrukcija',
+      maintenance: 'Apkopes instrukcija',
       lca: 'LCA ziņojums',
       other: 'Dokuments',
     },
@@ -158,7 +180,7 @@ function money(n) {
   return lvMoney.get(whole).format(n);
 }
 const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* source texts: close the gaps left by removed links and fix four unambiguous typos of the original copy */
+/* source texts: close the gaps left by removed links and fix unambiguous typos of the original copy */
 const tidy = (s) =>
   String(s || '')
     .replace(/\s+([.,;:!?])/g, '$1')
@@ -167,7 +189,15 @@ const tidy = (s) =>
     .replace(/\bsecuringa\b/g, 'securing a')
     .replace(/\b112 10\.SOLAR\b/g, '11210.SOLAR')
     .replace(/\bbenche([’'])s\b/g, 'bench$1s')
+    .replace(/\bof\s+of\b/gi, 'of')
+    .replace(/\bthe\s+the\b/gi, 'the')
+    .replace(/\bFor sea t:/g, 'For seat:')
+    .replace(/\besthetic\b/g, 'aesthetic')
     .trim();
+const updateSkipLink = () => {
+  const skip = document.querySelector('.skip-link');
+  if (skip) skip.textContent = skip.getAttribute(`data-${lang}`) || skip.textContent;
+};
 const afterPaint = () => new Promise((r) => { let done = false; const go = () => { if (!done) { done = true; r(); } }; requestAnimationFrame(() => setTimeout(go, 0)); setTimeout(go, 160); });
 const yieldTask = () => (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
 const codeHTML = (sku) => esc(sku || '').replace(/\./g, '.<wbr>');
@@ -277,10 +307,6 @@ async function loadFirst(key) {
     const light = (await i18n.getJSON('catalog')) || [];
     const hit = k ? light.find((p) => sameKey(p, k)) : light.find((p) => p.is_default_config !== false);
     if (hit) product = await fetchProduct(String(hit.slug).toLowerCase());
-    if (!product) {
-      const all = (await i18n.getProducts()) || [];
-      product = (k ? all.find((p) => sameKey(p, k)) : all.find((p) => p.is_default_config !== false)) || null;
-    }
   }
   return { products: product ? [product] : [], product, categories: (await cats) || [], families: [], palettes: {}, full: false };
 }
@@ -360,13 +386,52 @@ function onKind(img, kind) {
 }
 function render() {
   lang = currentLang();
+  updateSkipLink();
   const p = state.product;
   const name = L(p.name);
   state.category = crumbs.originCategory(p, DB.categories);
   if (state.category) crumbs.rememberCategory(state.category.slug);
-  document.title = `${name} | Metalfabrik`;
+  document.title = `${name} · Metalfabrik`;
+  const trimMeta = (s, n = 155) => {
+    const t = String(s || '').replace(/\s+/g, ' ').trim();
+    if (t.length <= n) return t;
+    return t.slice(0, n).replace(/\s+\S*$/, '') + '…';
+  };
+  const descMeta = trimMeta(firstParagraph(p));
   const md = document.querySelector('meta[name="description"]');
-  if (md) md.content = firstParagraph(p).slice(0, 155);
+  if (md) md.content = descMeta;
+  const ogT = document.querySelector('meta[property="og:title"]'); if (ogT) ogT.content = document.title;
+  const ogD = document.querySelector('meta[property="og:description"]'); if (ogD) ogD.content = descMeta;
+  if ((p.images || [])[0]) {
+    let ogI = document.querySelector('meta[property="og:image"]');
+    if (!ogI) { ogI = document.createElement('meta'); ogI.setAttribute('property', 'og:image'); document.head.appendChild(ogI); }
+    ogI.content = new URL(p.images[0], location.href).href;
+  }
+  try {
+    const prices = (p.variations || []).map((v) => Number(v.price_eur)).filter((n) => n > 0);
+    if (!prices.length && p.price_from_eur > 0) prices.push(Number(p.price_from_eur));
+    const low = prices.length ? Math.min(...prices) : null;
+    const high = prices.length ? Math.max(...prices) : null;
+    const ldObj = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name,
+      sku: p.sku,
+      mpn: p.sku,
+      brand: { '@type': 'Brand', name: 'Metalfabrik' },
+      description: descMeta,
+      image: (p.images || []).slice(0, 4).map((src) => new URL(src, location.href).href),
+      material: (p.materials || []).join(', ') || undefined,
+    };
+    if (low != null) {
+      ldObj.offers = low === high
+        ? { '@type': 'Offer', priceCurrency: 'EUR', price: low, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'EUR', price: low, valueAddedTaxIncluded: false }, url: location.href.split('&from=')[0].split('?from=')[0] }
+        : { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: low, highPrice: high, offerCount: prices.length, priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'EUR', valueAddedTaxIncluded: false }, url: location.href.split('&from=')[0].split('?from=')[0] };
+    }
+    let ldEl = document.getElementById('mf-product-ld');
+    if (!ldEl) { ldEl = document.createElement('script'); ldEl.type = 'application/ld+json'; ldEl.id = 'mf-product-ld'; document.head.appendChild(ldEl); }
+    ldEl.textContent = JSON.stringify(ldObj);
+  } catch {}
 
   const tpl = document.createElement('template');
   tpl.innerHTML = `
@@ -439,16 +504,27 @@ async function renderRest() {
     // deep link (#downloads, #description…): go there once the sections exist and the description has its final
     // (collapsed) height, and correct the position once more after late layout (lazy pictures, fonts)
     renderRest.hashDone = true;
-    const target = document.getElementById(location.hash.slice(1));
+    const initHash = location.hash;
+    const target = document.getElementById(initHash.slice(1));
     if (target) {
-      const go = () => target.scrollIntoView({ block: 'start' });
+      const go = () => { if (location.hash === initHash) target.scrollIntoView({ block: 'start', behavior: 'instant' }); };
       let moved = false;
       const stop = () => { moved = true; };
-      ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
+      ['wheel', 'touchstart', 'keydown', 'pointerdown', 'hashchange'].forEach((ev) => addEventListener(ev, stop, { once: true, passive: true }));
       go();
       requestAnimationFrame(() => requestAnimationFrame(go));
-      [300, 900, 1800].forEach((ms) => setTimeout(() => { if (!moved) go(); }, ms));
+      renderRest.hashTimers = [300, 900, 1800].map((ms) => setTimeout(() => { if (!moved) go(); }, ms));
     }
+  }
+  if (!renderRest.hashBound) {
+    renderRest.hashBound = true;
+    addEventListener('hashchange', () => {
+      (renderRest.hashTimers || []).forEach(clearTimeout);
+      renderRest.hashTimers = [];
+      const id = location.hash.slice(1);
+      const t = id && document.getElementById(id);
+      if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' });
+    });
   }
 }
 
@@ -459,10 +535,33 @@ function firstParagraph(p) {
 }
 
 /* back to category (static element in product.html, under the header next to the breadcrumbs) */
+function categoryHrefWithFilters(cat) {
+  if (!cat) return urls.categories();
+  const base = urls.category(cat);
+  if (crumbs.fromParam() !== cat.slug) return base;
+  let stored = '';
+  try { stored = sessionStorage.getItem(`mf_cat_qs_${cat.slug}`) || ''; } catch { /* ignore */ }
+  if (!stored || !stored.startsWith('?')) return base;
+  try {
+    const [path, existing = ''] = base.split('?');
+    const out = new URLSearchParams(existing);
+    const saved = new URLSearchParams(stored);
+    saved.delete('c');
+    saved.delete('from');
+    saved.delete('lang');
+    const seenKeys = new Set();
+    saved.forEach((_, k) => { if (!seenKeys.has(k)) { seenKeys.add(k); out.delete(k); } });
+    saved.forEach((v, k) => out.append(k, v));
+    const q = out.toString();
+    return q ? `${path}?${q}` : path;
+  } catch {
+    return base;
+  }
+}
 function renderBack() {
   if (!backEl) return;
   const cat = state.category;
-  backEl.href = cat ? urls.category(cat) : urls.categories();
+  backEl.href = categoryHrefWithFilters(cat);
   backEl.querySelector('[data-back-label]').textContent = cat ? `${t('back')} ${L(cat.name)}` : t('allCategories');
   const slot = backEl.querySelector('[data-back-icon]');
   if (slot && !slot.firstChild) slot.outerHTML = ic('arrow-left', 'icon--sm');
@@ -497,11 +596,11 @@ function galleryHTML(p) {
   <div class="pp-gallery${many ? '' : ' pp-gallery--single'}" id="gallery" data-gallery>
     ${
       many
-        ? `<div class="pp-thumbs" role="tablist" aria-label="${esc(t('gallery'))}" data-thumbs>
+        ? `<div class="pp-thumbs" role="group" aria-label="${esc(t('gallery'))}" data-thumbs>
         ${imgs
           .map(
-            (im, i) => `<button class="pp-thumb" type="button" role="tab" aria-selected="${i === 0}" aria-label="${esc(t('image'))} ${i + 1} ${esc(t('of'))} ${imgs.length}" data-thumb="${i}" data-kind="${kindOf(im)}">
-            <img src="${esc(small(tight(im)))}" alt="" width="96" height="96" loading="lazy" decoding="async">
+            (im, i) => `<button class="pp-thumb" type="button" aria-current="${i === 0 ? 'true' : 'false'}" aria-label="${esc(t('image'))} ${i + 1} ${esc(t('of'))} ${imgs.length}" data-thumb="${i}" data-kind="${kindOf(im)}">
+            <img src="${esc(small(tight(im)))}" alt="" width="96" height="96" loading="${i < 5 ? 'eager' : 'lazy'}" decoding="async">
           </button>`
           )
           .join('')}
@@ -524,6 +623,7 @@ function galleryHTML(p) {
       <div class="pp-stage__ui">
         <span class="pp-count" data-count aria-hidden="true">${many ? `${pad2(1)} / ${pad2(imgs.length)}` : ''}</span>
         <span class="pp-zoomhint">${ICON.zoom}<span>${esc(t('zoomHint'))}</span></span>
+        <button class="pp-round pp-stage__zoom" type="button" data-stage-zoom aria-label="${esc(t('zoom'))}">${ICON.zoom}</button>
         ${
           many
             ? `<span class="pp-stage__nav">
@@ -542,13 +642,13 @@ const attrsOf = (p) => (p.attributes || []).filter((a) => a && Array.isArray(a.v
 function buyHTML(p) {
   const attrs = attrsOf(p);
   const cat = state.category;
-  const cfg = configLabel(p);
+  const cfg = configLabelInfo(p);
   return `
   <div class="pp-buy" data-buy>
     <div class="pp-buy__in">
       <p class="pp-kicker">
-        ${cat ? `<a href="${esc(urls.category(cat))}">${esc(L(cat.name))}</a>` : ''}
-        ${cfg ? `<span class="pp-kicker__cfg">${esc(cfg)}</span>` : ''}
+        ${cat ? `<a href="${esc(categoryHrefWithFilters(cat))}">${esc(L(cat.name))}</a>` : ''}
+        ${cfg.text ? `<span class="pp-kicker__cfg"${cfg.fallbackEn ? ' lang="en"' : ''}>${esc(cfg.text)}</span>` : ''}
       </p>
       <h1 class="pp-title${L(p.name).length > 21 ? ' pp-title--long' : ''}" data-long="${L(p.name).length > 21 ? 1 : 0}">${titleHTML(p)}</h1>
       <div class="pp-meta">
@@ -567,6 +667,7 @@ function buyHTML(p) {
         </button>
         <button class="pp-wish" type="button" data-wish aria-pressed="false" aria-label="${esc(t('wishAdd'))}">${ICON.heart}</button>
       </div>
+      <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-pp-status></div>
       <p class="pp-summary" data-summary></p>
     </div>
   </div>`;
@@ -607,12 +708,17 @@ function bindTitle() {
 }
 
 /* short designation of a configuration; labels that only repeat the product code are not shown */
-function configLabel(p) {
-  const label = L(p.config_label).trim();
-  if (!label) return '';
+function configLabelInfo(p) {
+  const raw = p.config_label;
+  const fallbackEn = !!(lang === 'lv' && raw && typeof raw === 'object' && !String(raw.lv || '').trim() && String(raw.en || '').trim());
+  const label = L(raw).trim();
+  if (!label) return { text: '', fallbackEn: false };
   // word designations (Solo, Junior, Wave…) always show; only bare codes that repeat the SKU are dropped
-  if (!/\p{L}/u.test(label) || String(p.sku || '').toLowerCase() === label.toLowerCase()) return '';
-  return label;
+  if (!/\p{L}/u.test(label) || String(p.sku || '').toLowerCase() === label.toLowerCase()) return { text: '', fallbackEn: false };
+  return { text: label, fallbackEn };
+}
+function configLabel(p) {
+  return configLabelInfo(p).text;
 }
 function titleHTML(p) {
   const name = L(p.name);
@@ -671,7 +777,7 @@ function optionHTML(a, i) {
                     ? `<span class="pp-val__img" data-kind="render">${v.image ? `<img src="${esc(v.image_base ? `${v.image_base}-480.webp` : v.image)}" alt="" width="120" height="120" loading="lazy" decoding="async" data-kind-src>` : `<span class="pp-val__noimg">${esc(L(v.label).slice(0, 2))}</span>`}</span>`
                     : `<span class="pp-val__mark" aria-hidden="true">${ICON.check}</span>`
                 }
-                <span class="pp-val__label">${esc(L(v.label))}</span>
+                <span class="pp-val__label"${swatch ? ` title="${esc(L(v.label))}"` : ''}>${esc(L(v.label))}</span>
                 <span class="pp-val__delta" data-delta></span>
               </button>`;
             })
@@ -703,15 +809,16 @@ function configsHTML() {
         .map((c) => {
           const cur = c.id === product.id;
           const im = mainImg(c);
-          const label = configLabel(c);
+          const cfg = configLabelInfo(c);
+          const label = cfg.text;
           const inner = `
             <span class="pp-card__img" data-kind="${kindOf(im)}">${im ? picture(im, { sizes: CARD_SIZES, attrs: kattr(im), thumb: true, alt: cur ? L(c.name) : '' }) : ''}</span>
-            <span class="pp-card__code">${codeHTML(c.sku)}</span>
-            <span class="pp-card__label">${esc(label || L(c.name))}</span>
-            ${cur ? `<span class="pp-card__now">${esc(t('current'))}</span>` : ''}`;
+            <span class="pp-card__head"><span class="pp-card__code">${codeHTML(c.sku)}</span>${cur ? `<span class="pp-card__now">${esc(t('current'))}</span>` : ''}</span>
+            <span class="pp-card__label"${cfg.fallbackEn ? ' lang="en"' : ''}>${esc(label || L(c.name))}</span>
+            ${c.price_from_eur != null ? `<span class="pp-card__price">${esc(t('from'))} <b>${money(c.price_from_eur)}</b></span>` : ''}`;
           return cur
             ? `<div class="pp-card pp-card--config is-current" aria-current="page" data-current>${inner}</div>`
-            : `<a class="pp-card pp-card--config" href="${esc(urls.product(c, from))}" aria-label="${esc(label ? `${L(c.name)}: ${label}` : L(c.name))}">${inner}</a>`;
+            : `<a class="pp-card pp-card--config" href="${esc(urls.product(c, from))}">${inner}</a>`;
         })
         .join('')}
     </div>
@@ -757,11 +864,13 @@ function textHTML(txt) {
   return blocksHTML(blocks);
 }
 function specsHTML(p) {
-  const rows = p.specs?.[lang]?.length ? p.specs[lang] : p.specs?.en || [];
+  const hasLv = !!(p.specs?.lv?.length);
+  const rows = lang === 'lv' && hasLv ? p.specs.lv : p.specs?.en || [];
   if (!rows.length) return '';
+  const fb = lang === 'lv' && !hasLv ? ' lang="en"' : '';
   const cap = (s) => { const x = String(s).toLowerCase(); return x.charAt(0).toUpperCase() + x.slice(1); };
   return `<h3>${esc(t('specs'))}</h3>
-  <dl class="pp-specs">${rows
+  <dl class="pp-specs"${fb}>${rows
     .filter(([k]) => !/pallet|palet/i.test(String(k)))
     .map(([k, v]) => {
       const lines = String(v || '').split(/\n+/).map((s) => tidy(s.replace(/^[•\-–]\s*/, ''))).filter((s) => s && !/^(more about|vairāk par)/i.test(s));
@@ -770,13 +879,20 @@ function specsHTML(p) {
     .join('')}</dl>`;
 }
 function descriptionHTML(p) {
-  const blocks = p.description_blocks?.[lang]?.length ? p.description_blocks[lang] : p.description_blocks?.en;
-  let html = blocks?.length ? blocksHTML(blocks) : textHTML(L(p.description));
+  const hasLvBlocks = !!(p.description_blocks?.lv?.length);
+  const hasLvDesc = !!(p.description && typeof p.description === 'object' && String(p.description.lv || '').trim());
+  const blocks = lang === 'lv' && hasLvBlocks ? p.description_blocks.lv : p.description_blocks?.en;
+  const fbDesc = lang === 'lv' && (blocks?.length ? !hasLvBlocks : !hasLvDesc);
+  let html = `<div${fbDesc ? ' lang="en"' : ''}>${blocks?.length ? blocksHTML(blocks) : textHTML(L(p.description))}</div>`;
   html += specsHTML(p);
+  const hasLvInst = !!(p.installation_text && typeof p.installation_text === 'object' && String(p.installation_text.lv || '').trim());
   const inst = L(p.installation_text);
   if (inst) {
     const body = textHTML(inst);
-    html += /^<h3>/.test(body) ? body : `<h3>${esc(t('installation'))}</h3>${body}`;
+    const fbInst = lang === 'lv' && !hasLvInst ? ' lang="en"' : '';
+    const instTitleRe = new RegExp(`<h3>\\s*${t('installation').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*</h3>`, 'i');
+    const skipHead = /^<h3>/.test(body) || instTitleRe.test(body);
+    html += `<div${fbInst}>${skipHead ? body : `<h3>${esc(t('installation'))}</h3>${body}`}</div>`;
   }
   return html;
 }
@@ -791,9 +907,67 @@ function fileOf(x) {
   // "View" opens something a browser can show: the file itself for PDF/images, else the preview copy provided next to it
   const pv = x.preview_local || x.preview || x.preview_url || x.view || '';
   const view = (typeof pv === 'object' ? pv.local || pv.url : pv) || (/^(pdf|png|jpe?g|webp|gif|svg)$/.test(type) ? url : '');
-  return { url, view, name: L(x.name) || L(x.label) || x.file || '', file: x.file || '', type, size };
+  return { url, view, name: L(x.name) || L(x.label) || x.file || '', hasLocalizedLabel: !!(x.label && typeof x.label === 'object' && x.label[lang]), file: x.file || '', type, size };
 }
 const extOf = (f) => String(f.type || (f.file || f.url || f.name || '').split(/[?#]/)[0].split('.').pop() || '').toUpperCase().slice(0, 4);
+const EN_CAD_NOUN_RE = /^(?:Picnic\s+Table|Table\s+set|Modular\s+Bike\s+Rack|Bike\s+Rack|Tree\s+Guard|Root\s+Guard|Trunk\s+Guard|Info\s+Stand|Trash\s+Bin|Litter\s+Bin|Ash\s*Tray|Cycle\s+Shelter|Bus\s+Shelter|Flower\s+Pot|Tree\s+Grate|Solar\s+Bench|Solar\s+Table|able\s+set|Seating|Bench|Bech|Planter|Table|Bollard|Barrier|Shelter|Lounger|Armchair|Stool|Seat)[.\s_]+/i;
+function cadMeta(f) {
+  const rawName = String(f.name || f.file || '').trim();
+  const rawFile = String(f.file || f.url || '').trim();
+  const ext = extOf(f);
+  const combined = `${rawName} ${rawFile}`;
+  const dim = /\b2D\b|[-_.]2D(?=[-_.\s]|dwg|dxf|sat|ifc|$)/i.test(combined)
+    ? '2D'
+    : /\b3D\b|[-_.]3D(?=[-_.\s]|dwg|dxf|sat|ifc|$)/i.test(combined)
+      ? '3D'
+      : '';
+  const fmt = ext && ext !== 'FILE' ? ext : /dwg/i.test(rawName) ? 'DWG' : /sat/i.test(rawName) ? 'SAT' : /ifc/i.test(rawName) ? 'IFC' : '';
+  const badge = [dim, fmt].filter(Boolean).join(' ') || 'CAD';
+  // clean display prefix: strip _r suffix, turn hyphens between words/codes into spaces, strip trailing 2D/3D/ext noise
+  let base = rawName
+    .replace(/[-_.\s]+(?:(?:2D|3D)[-_.\s]*)?r(?:[-_.\s]*\d+)?(?=\.(?:dwg|sat|ifc|step|stp|dxf)|\s*$)/i, '')
+    .replace(/(\b(?:2D|3D))(?:\s*[-_.]?\s*(?:dwg|sat|ifc|step|stp|dxf))?\s*$/i, '')
+    .replace(/[-_.\s\u2013\u2014]*(?:2D|3D)\s*[-_.]?\s*(?:dwg|sat|ifc|step|stp|dxf)?\s*$/i, '')
+    .replace(/\.(?:dwg|sat|ifc|step|stp|dxf)$/i, '')
+    .replace(/[\s\u2013\u2014\-]+$/g, '')
+    .replace(/([A-Za-z])-(\d)/g, '$1 $2')
+    .replace(/-/g, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  if (!base) base = rawFile.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+  const downloadFile = f.file || `${base.replace(/[^\w.-]+/g, '_')}_${badge.replace(/\s+/g, '')}.${(fmt || 'cad').toLowerCase()}`;
+  base = base
+    .replace(/[_\s]*\.[_\s]*/g, '.')
+    .replace(/\.-/g, '.')
+    .replace(/[_-]+$/g, '')
+    .replace(/\.+$/g, '')
+    .trim();
+  if (lang === 'lv' && !f.hasLocalizedLabel) {
+    base = base.replace(EN_CAD_NOUN_RE, '').trim() || base;
+  }
+  const label = `${base} — ${badge}`;
+  return { base, dim, fmt, badge, label, downloadFile, groupKey: base.toLowerCase().replace(/\s+/g, ' ') };
+}
+function groupCadFiles(files) {
+  const map = new Map();
+  const groups = [];
+  files.forEach((f, idx) => {
+    const meta = cadMeta(f);
+    const entry = { f, idx, meta };
+    if (!map.has(meta.groupKey)) {
+      const g = { key: meta.groupKey, base: meta.base, items: [] };
+      map.set(meta.groupKey, g);
+      groups.push(g);
+    }
+    map.get(meta.groupKey).items.push(entry);
+  });
+  groups.forEach((g) => g.items.sort((a, b) => (a.meta.dim === '2D' ? -1 : b.meta.dim === '2D' ? 1 : 0)));
+  return groups;
+}
+function isEnglishOnlyPdf(f, ext) {
+  if (lang !== 'lv' || !/^(PDF|DOCX?)$/.test(ext)) return false;
+  return !/([_-])lv([_.-]|$)/i.test(String(f.file || f.url || ''));
+}
 function downloadsHTML(p) {
   const d = p.downloads || {};
   const docs = [];
@@ -806,7 +980,7 @@ function downloadsHTML(p) {
     if (f && f.url) docs.push({ label: f.name || UI[lang].docs.other, f });
   });
   const files3d = (d.files_3d || []).map(fileOf).filter(Boolean);
-  if (!docs.length && !files3d.length) return '';
+  const cadGroups = groupCadFiles(files3d);
   const authed = !!shop.auth.user();
   return `
   <aside class="pp-dl" id="downloads" aria-labelledby="pp-dl-h" data-downloads>
@@ -816,37 +990,48 @@ function downloadsHTML(p) {
         ? `<p class="pp-lead">${esc(t('downloadsLead'))}</p>
     <ul class="pp-files">
       ${docs
-        .map(
-          ({ label, f }) => `<li class="pp-file">
-          <span class="pp-file__ext">${esc(extOf(f) || 'PDF')}</span>
-          <span class="pp-file__name">${esc(label)}${f.size ? `<small>${esc(f.size)}</small>` : ''}</span>
+        .map(({ label, f }) => {
+          const ext = extOf(f) || 'PDF';
+          const enPdf = isEnglishOnlyPdf(f, ext);
+          return `<li class="pp-file">
+          <span class="pp-file__ext">${esc(ext)}</span>
+          <span class="pp-file__name">${esc(label)}${f.size || enPdf ? `<small>${f.size ? esc(f.size) : ''}${enPdf ? `<span class="pp-file__lang" lang="en">${f.size ? ' · ' : ''}EN</span>` : ''}</small>` : ''}</span>
           <span class="pp-file__acts">
             ${f.view ? `<a class="pp-file__act" href="${esc(f.view)}" target="_blank" rel="noopener" aria-label="${esc(`${t('view')}: ${label}`)}">${ICON.eye}<span>${esc(t('view'))}</span></a>` : ''}
             <a class="pp-file__act" href="${esc(f.url)}" download="${esc(f.file || '')}" aria-label="${esc(`${t('download')}: ${label}`)}">${ICON.down}<span>${esc(t('download'))}</span></a>
           </span>
-        </li>`
-        )
+        </li>`;
+        })
         .join('')}
     </ul>`
         : ''
     }
     ${
-      files3d.length
+      cadGroups.length
         ? `<div class="pp-3d${authed ? ' is-unlocked' : ''}" data-3d>
       <h3 class="pp-h3">${esc(t('files3d'))}</h3>
-      <p class="pp-lead" data-3d-lead>${esc(authed ? t('unlocked') : t('files3dLead'))}</p>
-      <button class="btn btn--ghost btn--sm pp-3d__login" type="button" data-3d-login ${authed ? 'hidden' : ''}>${ICON.lock}<span>${esc(t('loginToDownload'))}</span></button>
+      <p class="pp-lead" data-3d-lead aria-live="polite">${esc(authed ? t('unlocked') : t('files3dLead'))}</p>
+      <button class="btn btn--ghost btn--sm pp-3d__login" type="button" data-3d-login data-3d-label="${esc(t('files3d'))}" ${authed ? 'hidden' : ''}>${ICON.lock}<span>${esc(t('loginToDownload'))}</span></button>
       <p class="pp-3d__user" data-3d-user ${authed ? '' : 'hidden'}><span>${esc(t('loggedAs'))} <b data-3d-name></b></span><button class="pp-3d__out" type="button" data-3d-logout>${esc(t('logout'))}</button></p>
       <ul class="pp-files">
-        ${files3d
-          .map((f, i) => {
-            const nm = f.name || f.file;
+        ${cadGroups
+          .map((g) => {
+            const single = g.items.length === 1;
+            const extBadge = single ? g.items[0].meta.badge : 'CAD';
             return `<li class="pp-file pp-file--3d">
-          <span class="pp-file__ext">${esc(extOf(f) || '3D')}</span>
-          <span class="pp-file__name">${esc(nm)}</span>
+          <span class="pp-file__ext">${esc(extBadge)}</span>
+          <span class="pp-file__name">${esc(single ? g.items[0].meta.label : g.base)}</span>
           <span class="pp-file__acts">
-            <a class="pp-file__act" href="${esc(f.url || '#downloads')}" ${f.url ? `download="${esc(f.file || '')}"` : ''} data-3d-file="${i}" ${authed ? '' : 'hidden'} aria-label="${esc(`${t('download')}: ${nm}`)}">${ICON.down}<span>${esc(t('download'))}</span></a>
-            <span class="pp-file__lock" data-3d-lock ${authed ? 'hidden' : ''}>${ICON.lock}<span class="visually-hidden">${esc(t('files3dLead'))}</span></span>
+            ${g.items
+              .map(({ f, idx, meta }) => {
+                const isHosted = !!f.url && !f.url.startsWith('#');
+                const btnLabel = single ? t('download') : meta.badge;
+                return `${isHosted
+                  ? `<a class="pp-file__act" href="${esc(f.url)}" download="${esc(meta.downloadFile)}"`
+                  : `<button class="pp-file__act" type="button"`} data-3d-file="${idx}" data-3d-name="${esc(meta.label)}" data-3d-filename="${esc(meta.downloadFile)}" data-3d-hosted="${isHosted ? '1' : '0'}" ${authed ? '' : 'hidden'} aria-label="${esc(`${t('download')}: ${meta.label}`)}">${ICON.down}<span>${esc(btnLabel)}</span>${isHosted ? '</a>' : '</button>'}
+            <button class="pp-file__act pp-file__act--lock" type="button" data-3d-login data-3d-label="${esc(meta.label)}" ${authed ? 'hidden' : ''} aria-label="${esc(UI[lang].loginToDownloadFile(meta.label))}">${ICON.lock}<span>${esc(btnLabel)}</span></button>`;
+              })
+              .join('')}
           </span>
         </li>`;
           })
@@ -855,6 +1040,8 @@ function downloadsHTML(p) {
     </div>`
         : ''
     }
+    <button class="btn btn--ghost btn--sm pp-dl__print" type="button" data-print-sheet>${ic('file-text', 'icon--sm')}<span>${esc(t('printSheet'))}</span></button>
+    <p class="pp-print-only pp-print-foot">${esc(t('printMeta'))} · ${esc(p.sku || '')}</p>
   </aside>`;
 }
 function infoHTML(p) {
@@ -876,44 +1063,113 @@ function infoHTML(p) {
   </section>`;
 }
 
-/* palettes: fixed pictures with RAL numbers, one per material of the product */
+/* palettes: fixed pictures with real hex swatches, material notes and Corten weathering card */
+function cleanPalColorName(name) {
+  return L(name)
+    .replace(/^RAL\s*RAL\s*\d+\s*/i, '')
+    .replace(/^RAL\s*\d+\s*/i, '')
+    .replace(/Turkuoise/gi, 'Turquoise')
+    .trim();
+}
+function palGroupLabel(raw) {
+  if (raw && typeof raw === 'object') return L(raw);
+  const s = String(raw || '').trim();
+  const key = s.toLowerCase();
+  if (UI[lang].palGroup?.[key]) return UI[lang].palGroup[key];
+  return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
+}
 function palettesHTML(p) {
-  const keys = (Array.isArray(p.palettes) && p.palettes.length ? p.palettes : p.materials || []).filter((m) => DB.palettes?.[m]?.image);
+  const matSet = [...new Set([...(Array.isArray(p.palettes) ? p.palettes : []), ...(p.materials || [])])];
+  const imgKeys = (Array.isArray(p.palettes) && p.palettes.length ? p.palettes : p.materials || []).filter((m) => DB.palettes?.[m]?.image);
+  const showCorten = matSet.includes('corten') && !imgKeys.includes('corten');
+  const totalCards = imgKeys.length + (showCorten ? 1 : 0);
   state.palettes = [];
-  if (!keys.length) return '';
+  if (!totalCards) return '';
+  const cards = imgKeys.map((m) => {
+    const pal = DB.palettes[m];
+    const title = UI[lang].palette[m] || L(pal.name) || m;
+    const im = imgOf(pal.image, pal.image_meta, title);
+    const alt = L(pal.image_meta?.alt) || `${title} ${lang === 'lv' ? 'palete' : 'palette'}`;
+    const groups = (pal.groups || []).filter((g) => g.colors?.length);
+    const stains = Array.isArray(pal.stains) ? pal.stains : Array.isArray(pal.codes) ? pal.codes : [];
+    const noteText = pal.note ? L(pal.note) : '';
+    const noteFallbackEn = !!(lang === 'lv' && pal.note && typeof pal.note === 'object' && !String(pal.note.lv || '').trim() && String(pal.note.en || '').trim());
+    const idx = state.palettes.push({ ...im, alt, kind: 'render' }) - 1;
+    const swatchesHTML = groups.length
+      ? `<div class="pp-pal__groups">${groups
+          .map(
+            (g) => `<div class="pp-pal__group">
+            <p class="pp-pal__gname">${esc(palGroupLabel(g.name))}</p>
+            <div class="pp-pal__swatches">${g.colors
+              .map((c) => {
+                const code = String(c.code || '').replace(/^RAL\s*/i, 'RAL ');
+                const cname = cleanPalColorName(c.name);
+                const hex = c.hex && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '';
+                return `<span class="pp-pal__sw" title="${esc(`${code} ${cname}`)}">
+                  ${hex ? `<span class="pp-pal__chip" style="background:${hex}" aria-hidden="true"></span>` : `<span class="pp-pal__chip" aria-hidden="true"></span>`}
+                  <span class="pp-pal__swtxt"><b>${esc(code)}</b>${cname ? `<span>${esc(cname)}</span>` : ''}</span>
+                </span>`;
+              })
+              .join('')}</div>
+          </div>`
+          )
+          .join('')}</div>`
+      : '';
+    const stainHTML = stains.length
+      ? `<div class="pp-pal__tags">${stains.map((s) => `<span class="pp-pal__tag">${esc(typeof s === 'object' ? L(s.name || s.label || s.code) : s)}</span>`).join('')}</div>`
+      : '';
+    const tropHTML = m === 'tropical' ? `<div class="pp-pal__tags">${UI[lang].tropicalTags.map((tg) => `<span class="pp-pal__tag">${esc(tg)}</span>`).join('')}</div>` : '';
+    const imgSizes = m === 'steel' && totalCards > 1
+      ? '(min-width: 800px) 42vw, 92vw'
+      : totalCards <= 2
+        ? '(min-width: 800px) 48vw, 92vw'
+        : '(min-width: 1200px) 38vw, 92vw';
+    return `<figure class="pp-pal__item" data-material="${esc(m)}">
+      <div class="pp-pal__head">
+        <figcaption class="pp-pal__mat">${esc(title)}</figcaption>
+        <button class="pp-pal__zoom" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">${ICON.zoom}</button>
+      </div>
+      <div class="pp-pal__body">
+        <div class="pp-pal__media">
+          <button class="pp-pal__img" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">
+            ${picture(im, { sizes: imgSizes, alt })}
+          </button>
+          ${noteText ? `<p class="pp-pal__note"${noteFallbackEn ? ' lang="en"' : ''}>${esc(noteText)}</p>` : ''}
+          ${tropHTML}
+          ${stainHTML}
+        </div>
+        ${swatchesHTML}
+      </div>
+    </figure>`;
+  });
+  if (showCorten) {
+    const stages = UI[lang].cortenStages;
+    cards.push(`<figure class="pp-pal__item" data-material="corten">
+      <div class="pp-pal__head">
+        <figcaption class="pp-pal__mat">${esc(UI[lang].palette.corten)}</figcaption>
+      </div>
+      <div class="pp-pal__body">
+        <div class="pp-pal__media">
+          <div class="pp-pal__corten" role="img" aria-label="${esc(`${UI[lang].palette.corten}: ${stages.join(' → ')}`)}">
+            <span class="pp-pal__patina pp-pal__patina--1">${esc(stages[0])}</span>
+            <span class="pp-pal__patina pp-pal__patina--2">${esc(stages[1])}</span>
+            <span class="pp-pal__patina pp-pal__patina--3">${esc(stages[2])}</span>
+          </div>
+        </div>
+        <p class="pp-pal__note">${esc(t('cortenNote'))}</p>
+      </div>
+    </figure>`);
+  }
   return `
   <section class="pp-sec pp-pal" id="palettes" data-pp-reveal aria-labelledby="pp-pal-h">
     <header class="pp-sec__head">
       <div>
         <h2 class="pp-h2" id="pp-pal-h">${esc(t('colours'))}</h2>
-        <p class="pp-lead">${esc(UI[lang].coloursLead[keys.length === 1 ? 1 : 'n'])}</p>
+        <p class="pp-lead">${esc(UI[lang].coloursLead[totalCards === 1 ? 1 : 'n'])}</p>
       </div>
     </header>
-    <div class="pp-pal__grid" data-count="${keys.length}">
-      ${keys
-        .map((m) => {
-          const pal = DB.palettes[m];
-          const title = UI[lang].palette[m] || L(pal.name) || m;
-          const im = imgOf(pal.image, pal.image_meta, title);
-          const alt = L(pal.image_meta?.alt) || `${title} palette`;
-          const groups = (pal.groups || []).filter((g) => g.colors?.length);
-          const idx = state.palettes.push({ ...im, alt, kind: 'render' }) - 1;
-          return `<figure class="pp-pal__item" data-material="${esc(m)}">
-            <figcaption class="pp-pal__mat">${esc(title)}</figcaption>
-            <button class="pp-pal__img" type="button" data-palette="${idx}" aria-label="${esc(`${t('zoom')}: ${title}`)}">
-              <span class="pp-pal__zoom" aria-hidden="true">${ICON.zoom}</span>
-              ${picture(im, { sizes: '(min-width: 1200px) 30vw, (min-width: 800px) 46vw, 92vw', alt })}
-            </button>
-            ${
-              groups.length
-                ? `<dl class="pp-pal__codes">${groups
-                    .map((g) => `<div><dt>${esc(String(g.name).charAt(0) + String(g.name).slice(1).toLowerCase())}</dt><dd>${g.colors.map((c) => esc(String(c.code).replace(/^RAL\s*/i, 'RAL '))).join(', ')}</dd></div>`)
-                    .join('')}</dl>`
-                : ''
-            }
-          </figure>`;
-        })
-        .join('')}
+    <div class="pp-pal__grid" data-count="${totalCards}">
+      ${cards.join('')}
     </div>
   </section>`;
 }
@@ -965,7 +1221,7 @@ function relatedHTML(p) {
         .map((r) => {
           const im = mainImg(r);
           const hv = hoverImg(r);
-          return `<a class="pp-card pp-card--product" href="${esc(urls.product(r))}">
+          return `<a class="pp-card pp-card--product" href="${esc(urls.product(r, state.category?.slug))}">
             <span class="pp-card__img" data-kind="${kindOf(im)}">
               ${im ? picture(im, { sizes, attrs: kattr(im), thumb: true }) : ''}
               ${hv ? `<span class="pp-card__hover" data-kind="${kindOf(hv)}">${picture(hv, { sizes, thumb: true })}</span>` : ''}
@@ -1035,15 +1291,123 @@ function deltaFor(i, j, base) {
   const off = new Set(sel);
   const on = new Set(sel);
   if (multi) { off.delete(j); on.add(j); } else { on.clear(); on.add(j); }
+  const hasVars = (state.product.variations || []).length > 0;
+  const priceOf = (selMap) => {
+    if (hasVars && !matchVariation(selMap)) {
+      const nearest = findNearestVariation(i, j, selMap);
+      return nearest && nearest.price_eur != null ? { exact: true, price: Number(nearest.price_eur) } : { exact: false, price: 0 };
+    }
+    return computed(selMap);
+  };
   alt.set(i, on);
-  const withIt = computed(alt);
+  const withIt = priceOf(alt);
   if (!withIt.exact) return 0;
   if (!multi) return base.exact ? withIt.price - base.price : 0;
   alt.set(i, off);
-  const without = computed(alt);
+  const without = priceOf(alt);
   return without.exact ? withIt.price - without.price : 0;
 }
-function updateBuy(userAction = true) {
+const isBoolLabel = (s) => /^(yes|no|jā|nē)$/i.test(String(s || '').trim());
+const FAM_KEY = (famId) => `mf.fam.${famId}`;
+function applyVariationAttrs(product, selection, attrs) {
+  const changes = [];
+  attrsOf(product).forEach((a, i) => {
+    const sel = selection.get(i);
+    if (a.select === 'multi') {
+      a.values.forEach((v, j) => {
+        if (!v.attr || attrs[v.attr] === undefined) return;
+        const shouldOn = attrs[v.attr] === (v.on ?? 'yes');
+        if (sel.has(j) !== shouldOn) {
+          if (shouldOn) sel.add(j); else sel.delete(j);
+          changes.push(`${L(a.name)}: ${L(v.label)}`);
+        }
+      });
+    } else if (a.key && attrs[a.key] !== undefined) {
+      const idx = a.values.findIndex((v) => v.value === attrs[a.key]);
+      if (idx >= 0 && !sel.has(idx)) {
+        sel.clear(); sel.add(idx);
+        changes.push(`${L(a.name)}: ${L(a.values[idx].label)}`);
+      }
+    }
+  });
+  return changes;
+}
+function findNearestVariation(clickedAttrIdx, clickedValIdx, selMap = state.selection) {
+  const p = state.product;
+  const vars = p.variations || [];
+  if (!vars.length) return null;
+  const attrs = attrsOf(p);
+  const clickedAttr = attrs[clickedAttrIdx];
+  const clickedVal = clickedAttr?.values?.[clickedValIdx];
+  if (!clickedAttr || !clickedVal) return null;
+  const want = selectedAttrs(selMap);
+  const mustKey = clickedAttr.select === 'multi' ? clickedVal.attr : clickedAttr.key;
+  const mustVal = clickedAttr.select === 'multi'
+    ? (selMap.get(clickedAttrIdx).has(clickedValIdx) ? (clickedVal.on ?? 'yes') : (clickedVal.off ?? 'no'))
+    : clickedVal.value;
+  if (!mustKey) return null;
+  const pool = vars.filter((v) => v.attrs && v.attrs[mustKey] === mustVal);
+  if (!pool.length) return null;
+  let best = pool[0], bestScore = -1;
+  for (const v of pool) {
+    let score = 0;
+    for (const [k, val] of Object.entries(v.attrs || {})) {
+      if (k !== mustKey && want[k] !== undefined && want[k] === val) score++;
+    }
+    if (score > bestScore) { bestScore = score; best = v; }
+  }
+  return best;
+}
+function swapSlide0(overrideImg) {
+  const slide0 = root.querySelector('[data-slide="0"]');
+  const btn0 = slide0?.querySelector('.pp-slide__btn');
+  if (!slide0 || !btn0) return;
+  const thumb0Img = root.querySelector('[data-thumb="0"] img');
+  const stage = root.querySelector('[data-stage]');
+  if (!state.origSlide0) {
+    state.origSlide0 = {
+      html: btn0.innerHTML,
+      kind: slide0.dataset.kind || 'render',
+      imgObj: state.images[0],
+      thumbSrc: thumb0Img?.getAttribute('src') || '',
+    };
+  }
+  if (!overrideImg) {
+    if (state.slide0Override) {
+      btn0.innerHTML = state.origSlide0.html;
+      slide0.dataset.kind = state.origSlide0.kind;
+      state.images[0] = state.origSlide0.imgObj;
+      if (thumb0Img && state.origSlide0.thumbSrc) thumb0Img.setAttribute('src', state.origSlide0.thumbSrc);
+      if (stage && Number(stage.dataset.index || 0) === 0) stage.dataset.kind = state.origSlide0.kind;
+      state.slide0Override = null;
+      watchKinds(slide0, onKind);
+    }
+    return;
+  }
+  if (state.slide0Override === overrideImg) return;
+  const im = imgOf(overrideImg, null, L(state.product.name));
+  if (!im) return;
+  im.alt = `${L(state.product.name)}: ${t('image').toLowerCase()} 1`;
+  btn0.innerHTML = picture(tight(im), { sizes: '(min-width: 900px) 56vw, 100vw', alt: im.alt, eager: true, attrs: kattr(im) });
+  slide0.dataset.kind = kindOf(im);
+  state.images[0] = im;
+  if (thumb0Img) thumb0Img.setAttribute('src', small(tight(im)));
+  if (stage && Number(stage.dataset.index || 0) === 0) stage.dataset.kind = kindOf(im);
+  state.slide0Override = overrideImg;
+  watchKinds(slide0, onKind);
+}
+function announceStatus(msg) {
+  const el = root.querySelector('[data-pp-status]');
+  if (!el) return;
+  el.textContent = '';
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
+function saveFamilySelection() {
+  const p = state.product;
+  if (!p?.family_id) return;
+  try { sessionStorage.setItem(FAM_KEY(p.family_id), JSON.stringify(selectedAttrs())); } catch { /* ignore */ }
+}
+function updateBuy(userAction = true, extraNotice = '') {
   const p = state.product;
   const c = computed();
   const priceHTML = c.hasPrice
@@ -1093,7 +1457,13 @@ function updateBuy(userAction = true) {
   const sEl = root.querySelector('[data-summary]');
   if (sEl) {
     sEl.innerHTML = sum.length
-      ? `<span class="pp-summary__k">${esc(t('summary'))}</span><span class="pp-summary__v">${sum.map((o) => `<span>${esc(o.values.map((v) => L(v.label)).join(', '))}</span>`).join('')}</span>`
+      ? `<span class="pp-summary__k">${esc(t('summary'))}</span><span class="pp-summary__v">${sum
+          .map((o) => {
+            const labels = o.values.map((v) => L(v.label));
+            const txt = labels.map((lbl) => (isBoolLabel(lbl) ? `${L(o.attr.name)}: ${lbl}` : lbl)).join(', ');
+            return `<span>${esc(txt)}</span>`;
+          })
+          .join('')}</span>`
       : '';
   }
   const w = root.querySelector('[data-wish]');
@@ -1102,10 +1472,28 @@ function updateBuy(userAction = true) {
     w.setAttribute('aria-pressed', String(on));
     w.setAttribute('aria-label', on ? t('wishRemove') : t('wishAdd'));
   }
-  // configuration switch: show the picture of the chosen variation when the gallery has it
-  if (userAction && c.variation?.image && state.goTo) {
-    const i = state.images.findIndex((im) => im.src === c.variation.image);
-    if (i >= 0) state.goTo(i);
+  // variation image switch: show gallery match or swap slide 0 cleanly (saving/restoring original)
+  if ((userAction || state.initialSkuPreset) && state.goTo) {
+    state.initialSkuPreset = false;
+    const varImg = c.variation?.image || '';
+    const origList = state.origImages || state.images;
+    const matchIdx = varImg ? origList.findIndex((im) => im.src === varImg) : -1;
+    if (matchIdx >= 0) {
+      const targetImg = root.querySelector(`[data-slide="${matchIdx}"] img`);
+      if (targetImg) targetImg.loading = 'eager';
+      swapSlide0(null);
+      state.goTo(matchIdx, false);
+    } else if (varImg) {
+      swapSlide0(varImg);
+      state.goTo(0, false);
+    } else {
+      swapSlide0(null);
+    }
+  }
+  if (userAction) {
+    saveFamilySelection();
+    const parts = [c.sku, c.hasPrice ? money(c.price) : '', extraNotice].filter(Boolean);
+    announceStatus(parts.join(' · '));
   }
 }
 function bindBuy() {
@@ -1129,7 +1517,18 @@ function bindBuy() {
       const j = Number(b.dataset.val);
       const sel = state.selection.get(i);
       if (multi) { if (sel.has(j)) sel.delete(j); else sel.add(j); } else { sel.clear(); sel.add(j); }
-      updateBuy(true);
+      let notice = '';
+      if ((p.variations || []).length && !matchVariation()) {
+        const nearest = findNearestVariation(i, j);
+        if (nearest?.attrs) {
+          const snapped = applyVariationAttrs(p, state.selection, nearest.attrs);
+          if (snapped.length) {
+            notice = UI[lang].snapped(snapped.join(', '));
+            shop.toast(notice);
+          }
+        }
+      }
+      updateBuy(true, notice);
     });
     if (!multi) {
       sec.addEventListener('keydown', (e) => {
@@ -1161,7 +1560,11 @@ function bindBuy() {
         name: attr.name,
         value: both((l) => values.map((v) => (typeof v.label === 'object' ? v.label[l] || v.label.en : v.label)).join(', ')),
       }));
-      shop.cart.add(p, { qty: state.qty, options, sku: c.sku, price: c.hasPrice ? c.price : null, open: true });
+      const chosenImg = c.variation?.image || (p.images || [])[0] || '';
+      const item = chosenImg
+        ? { ...p, from: state.category?.slug || '', images: [chosenImg, ...(p.images || []).filter((x) => x !== chosenImg)], image: chosenImg }
+        : { ...p, from: state.category?.slug || '' };
+      shop.cart.add(item, { qty: state.qty, options, sku: c.sku, price: c.hasPrice ? c.price : null, exact: Boolean(c.exact), image: chosenImg, open: true });
       const main = root.querySelector('[data-add-main]');
       const label = main.querySelector('.pp-cta__label');
       main.classList.add('is-done');
@@ -1173,7 +1576,7 @@ function bindBuy() {
 
   const w = root.querySelector('[data-wish]');
   w.addEventListener('click', () => {
-    shop.wishlist.toggle(p);
+    shop.wishlist.toggle({ ...p, from: state.category?.slug || '' });
     updateBuy(false);
     if (!reduceMotion()) w.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.23,1,.32,1)' });
   });
@@ -1191,11 +1594,14 @@ function bindGallery() {
   const rail = g.querySelector('[data-thumbs]');
   let cur = 0;
 
+  state.origImages = state.images.slice();
+  state.origSlide0 = null;
+  state.slide0Override = null;
   const setActive = (i) => {
     if (i === cur) return;
     cur = i;
     stage.dataset.index = String(i);
-    thumbs.forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+    thumbs.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     if (count && slides.length > 1) count.textContent = `${pad2(i + 1)} / ${pad2(slides.length)}`;
     stage.dataset.kind = slides[i]?.dataset.kind || 'render';
     const th = thumbs[i];
@@ -1213,6 +1619,9 @@ function bindGallery() {
     setActive(n);
   };
   state.goTo = go;
+  g.querySelector('[data-stage-zoom]')?.addEventListener('click', (e) => {
+    openLightbox(state.images, cur, e.currentTarget);
+  });
 
   let raf = 0;
   let settle = 0;
@@ -1300,7 +1709,8 @@ function ensureLightbox() {
     img.style.transform = `translate3d(${s.x}px, ${s.y}px, 0) scale(${s.scale})`;
     const z = s.scale > 1.01;
     el.classList.toggle('is-zoomed', z);
-    el.querySelector('[data-lb-hint]').textContent = z ? t('dragHint') : '';
+    const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    el.querySelector('[data-lb-hint]').textContent = z ? t('dragHint') : fine ? '' : t('touchHint');
   };
   const clamp = () => {
     const mx = Math.max(0, (img.clientWidth * s.scale - view.clientWidth) / 2);
@@ -1503,9 +1913,38 @@ function bindCarousels() {
   });
 }
 
-/* ---------- downloads: 3D files behind the login wall ---------- */
+/* ---------- downloads: 3D files behind the login wall + print datasheet ---------- */
 let sync3d = null;
+function downloadDemoNotice(label, filename) {
+  const cleanName = String(filename || 'CAD_file.dwg').replace(/[^\w.-]+/g, '_');
+  const noteName = `DEMO-NOTICE_${cleanName}.txt`;
+  const text = [
+    'METALFABRIK — DEMO PROTOTYPE NOTICE',
+    '===================================',
+    '',
+    `Requested file: ${label}`,
+    `Original filename: ${cleanName}`,
+    '',
+    'This static front-end prototype does not host restricted CAD / 3D binary files',
+    '(.dwg, .sat, .ifc). In the production WordPress + WooCommerce site, signed-in',
+    'users download the real CAD file directly from protected storage.',
+    '',
+    `Date: ${new Date().toISOString().slice(0, 10)}`,
+    'Site: metalfabrik.eu',
+  ].join('\n');
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const href = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = noteName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 2000);
+}
 function bindDownloads() {
+  root.querySelector('[data-print-sheet]')?.addEventListener('click', () => window.print());
   sync3d = null;
   const box = root.querySelector('[data-3d]');
   if (!box) return;
@@ -1522,16 +1961,28 @@ function bindDownloads() {
     box.querySelector('[data-3d-name]').textContent = u ? u.name || u.email || '' : '';
     if (authed && asked) { asked = false; links[0]?.focus({ preventScroll: true }); }
   };
-  box.querySelectorAll('[data-3d-login]').forEach((b) => b.addEventListener('click', () => { asked = true; shop.auth.open('login'); }));
+  box.querySelectorAll('[data-3d-login]').forEach((b) =>
+    b.addEventListener('click', () => {
+      asked = true;
+      shop.auth.open('login');
+    })
+  );
   box.querySelector('[data-3d-logout]').addEventListener('click', () => shop.auth.logout());
   sync3d();
   box.querySelectorAll('[data-3d-file]').forEach((a) =>
     a.addEventListener('click', (e) => {
-      if (!shop.auth.user()) { e.preventDefault(); asked = true; shop.auth.open('login'); return; }
-      if (a.getAttribute('href').startsWith('#')) {
-        // the demo holds no copy of the client's restricted files: confirm access instead of downloading
+      const label = a.getAttribute('data-3d-name') || a.closest('.pp-file')?.querySelector('.pp-file__name')?.textContent?.trim() || 'CAD';
+      if (!shop.auth.user()) {
         e.preventDefault();
-        shop.toast(`${a.closest('.pp-file').querySelector('.pp-file__name').textContent.trim()}: ${t('unlocked')}`);
+        asked = true;
+        shop.auth.open('login');
+        return;
+      }
+      if (a.getAttribute('data-3d-hosted') !== '1' || (a.getAttribute('href') || '').startsWith('#')) {
+        // static prototype has no copy of restricted CAD binaries: serve an honest demo-notice text file
+        e.preventDefault();
+        downloadDemoNotice(label, a.getAttribute('data-3d-filename') || label);
+        shop.toast(UI[lang].demoCadToast(label));
       }
     })
   );
@@ -1591,7 +2042,10 @@ function bindBar() {
 /* ---------- not found ---------- */
 function renderNotFound() {
   lang = currentLang();
-  document.title = `${t('notFoundTitle')} | Metalfabrik`;
+  document.title = `${t('notFoundTitle')} · Metalfabrik`;
+  let rb = document.querySelector('meta[name="robots"]');
+  if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb); }
+  rb.content = 'noindex, follow';
   if (backEl) {
     backEl.href = urls.categories();
     backEl.querySelector('[data-back-label]').textContent = t('allCategories');
@@ -1610,7 +2064,7 @@ function renderNotFound() {
           ? `<div class="pp-rail pp-rail--6 is-static">${some
               .map((r) => {
                 const im = mainImg(r);
-                return `<a class="pp-card pp-card--product" href="${esc(urls.product(r))}"><span class="pp-card__img" data-kind="${kindOf(im)}">${im ? picture(im, { sizes: CARD_SIZES, attrs: kattr(im), thumb: true }) : ''}</span><span class="pp-card__code">${codeHTML(r.sku)}</span><span class="pp-card__label">${esc(L(r.name))}</span></a>`;
+                return `<a class="pp-card pp-card--product" href="${esc(urls.product(r, state.category?.slug))}"><span class="pp-card__img" data-kind="${kindOf(im)}">${im ? picture(im, { sizes: CARD_SIZES, attrs: kattr(im), thumb: true }) : ''}</span><span class="pp-card__code">${codeHTML(r.sku)}</span><span class="pp-card__label">${esc(L(r.name))}</span></a>`;
               })
               .join('')}</div>`
           : ''
@@ -1626,7 +2080,56 @@ function renderNotFound() {
 function setProduct(product) {
   const selection = new Map();
   attrsOf(product).forEach((a, i) => selection.set(i, defaultSelection(a)));
-  state = { product, family: null, configs: [], selection, qty: 1, images: [], projects: [], palettes: [], category: null, goTo: null };
+  state = { product, family: null, configs: [], selection, qty: 1, images: [], origImages: [], origSlide0: null, slide0Override: null, projects: [], palettes: [], category: null, goTo: null };
+  // 1) explicit ?sku= pre-selection (case-insensitive match against product.variations)
+  const wantSku = String(qs.get('sku') || '').trim().toLowerCase();
+  if (wantSku && Array.isArray(product.variations)) {
+    const hit = product.variations.find((v) => String(v.sku || '').toLowerCase() === wantSku)
+      || product.variations.find((v) => String(v.sku || '').toLowerCase().startsWith(wantSku));
+    if (hit?.attrs) {
+      applyVariationAttrs(product, selection, hit.attrs);
+      state.initialSkuPreset = true;
+      return;
+    }
+  }
+  // 1b) explicit ?mat= pre-selection (e.g. ?mat=corten from filtered category card)
+  const wantMat = String(qs.get('mat') || '').trim().toLowerCase();
+  if (wantMat) {
+    let matched = false;
+    attrsOf(product).forEach((a, i) => {
+      if (a.select === 'multi') return;
+      const idx = a.values.findIndex((v) => {
+        const val = String(v.value || '').toLowerCase();
+        const en = String(typeof v.label === 'object' ? v.label.en || '' : v.label || '').toLowerCase();
+        const lv = String(typeof v.label === 'object' ? v.label.lv || '' : v.label || '').toLowerCase();
+        return val.includes(wantMat) || en.includes(wantMat) || lv.includes(wantMat);
+      });
+      if (idx >= 0) {
+        selection.get(i).clear();
+        selection.get(i).add(idx);
+        matched = true;
+      }
+    });
+    if (matched) {
+      state.initialSkuPreset = true;
+      return;
+    }
+  }
+  // 2) otherwise carry compatible attrs across sibling configurations of the same family
+  if (product.family_id) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(FAM_KEY(product.family_id)) || 'null');
+      if (saved && typeof saved === 'object') {
+        const snapshot = new Map([...selection].map(([k, s]) => [k, new Set(s)]));
+        const changed = applyVariationAttrs(product, selection, saved);
+        if ((product.variations || []).length && !matchVariation()) {
+          state.selection = snapshot;
+        } else if (changed.length || matchVariation()) {
+          state.initialSkuPreset = true;
+        }
+      }
+    } catch { /* ignore */ }
+  }
 }
 function resolveFamily() {
   const product = state.product;
@@ -1665,6 +2168,7 @@ i18n.onLang(() => {
   if (notFound) return renderNotFound();
   if (!state) return;
   const y = scrollY;
+  state.initialSkuPreset = true;
   render();
   scrollTo(0, y);
 });

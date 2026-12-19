@@ -1,13 +1,17 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta name="robots" content="noindex, nofollow">
+<html lang="en" data-mf-lazy>
+<head><meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Metalfabrik</title>
 <meta name="description" content="Metalfabrik street furniture: company information, delivery, warranty and materials.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Metalfabrik">
+<meta property="og:title" content="Metalfabrik">
+<meta property="og:description" content="Metalfabrik street furniture: company information, delivery, warranty and materials.">
 <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script id="mf-preload">(function(){var p=new URLSearchParams(location.search).get('p');if(p==='solar-furniture'){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.setAttribute('imagesrcset','assets/img/site/ph-solar-6-800.avif 800w, assets/img/site/ph-solar-6-1600.avif 1600w');l.setAttribute('imagesizes','(min-width: 960px) 50vw, 100vw');l.fetchPriority='high';l.setAttribute('fetchpriority','high');document.head.appendChild(l);}})();</script>
+<link rel="preload" href="assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script id="mf-preload">(function(){var p=new URLSearchParams(location.search).get('p');if(p==='solar-furniture'){[['(max-width: 959px)','assets/img/site/ph-solar-6-800.avif'],['(min-width: 960px)','assets/img/site/ph-solar-6-1600.avif']].forEach(function(x){var l=document.createElement('link');l.rel='preload';l.as='image';l.type='image/avif';l.media=x[0];l.href=x[1];l.fetchPriority='high';l.setAttribute('fetchpriority','high');document.head.appendChild(l);});}})();</script>
 <script>/* start content requests at parse time (integration-qa) */(function(){var q=new URLSearchParams(location.search).get('p')||'about',j=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.__mf={idx:j('content/pages.json'),body:j('content/pages/'+q.replace(/[^a-z0-9-]/gi,'')+'.json')};})();</script>
 <link rel="icon" href="assets/img/site/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
@@ -15,20 +19,22 @@
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/pages.css">
+<style>.page-top{min-height:4.25rem}</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-page="page">
+<div data-site-header></div>
 <main id="main">
   <div class="container page-top"><nav data-mf-crumbs></nav></div>
-  <div class="container" data-page-body><script>/* LCP: the landing photo is in the DOM before the modules run (integration-qa) */
-(function(){if(new URLSearchParams(location.search).get('p')!=='solar-furniture')return;if(!matchMedia('(max-width: 959px)').matches)return;var f=document.createElement('figure');f.className='lp-hero__media';f.id='lp-early';
-f.innerHTML='<picture><source type="image/avif" srcset="assets/img/site/ph-solar-6-800.avif 800w, assets/img/site/ph-solar-6-1600.avif 1600w" sizes="(min-width: 960px) 50vw, 100vw"><img src="assets/img/site/ph-solar-6-1600.webp" srcset="assets/img/site/ph-solar-6-800.webp 800w, assets/img/site/ph-solar-6-1600.webp 1600w" sizes="(min-width: 960px) 50vw, 100vw" alt="Bench 11210.SOLAR in a city square" width="1600" height="1067" fetchpriority="high"></picture>';
-var s=document.currentScript;s.parentNode.insertBefore(f,s);})();</script><p class="t-muted" style="padding-block:4rem">Loading…</p></div>
+  <div class="container" data-page-body><script>/* LCP: the landing photo is in its final DOM position before the modules run (integration-qa) */
+(function(){if(new URLSearchParams(location.search).get('p')!=='solar-furniture')return;var s=document.createElement('section');s.className='lp-hero';s.id='lp-hero-early';
+s.innerHTML='<figure class="lp-hero__media" id="lp-early"><picture><source media="(max-width: 959px)" type="image/avif" srcset="assets/img/site/ph-solar-6-800.avif"><source media="(min-width: 960px)" type="image/avif" srcset="assets/img/site/ph-solar-6-1600.avif"><source media="(max-width: 959px)" type="image/webp" srcset="assets/img/site/ph-solar-6-800.webp"><img src="assets/img/site/ph-solar-6-1600.webp" alt="Bench 11210.SOLAR in a city square" width="800" height="450" fetchpriority="high"></picture></figure>';
+var cs=document.currentScript;cs.parentNode.insertBefore(s,cs);cs.parentNode.setAttribute('data-lp-early','1');})();</script><p class="t-muted" style="padding-block:4rem" data-page-loading>Loading…</p></div>
 </main>
+<div data-site-footer></div>
 <script type="module" src="assets/js/layout.js"></script>
 <script type="module" src="assets/js/i18n.js"></script>
 <script type="module" src="assets/js/breadcrumbs.js"></script>
-<script type="module" src="assets/js/store.js"></script>
-<script type="module" src="assets/js/search.js"></script>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>

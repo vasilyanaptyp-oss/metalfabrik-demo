@@ -20,14 +20,18 @@
    "scene": "studio",
    "alt": {
     "en": "RAL colours: Contemporary, Nature and Accents palettes",
-    "lv": ""
+    "lv": "RAL krāsu paletes: Mūsdienīgie, Dabas un Akcenti"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/RAL_colors-1024x584.png",
-   "trim": null
+   "trim": null,
+   "alt_text": {
+    "en": "RAL colours: Contemporary, Nature and Accents palettes",
+    "lv": "RAL krāsu paletes: Mūsdienīgie, Dabas un Akcenti"
+   }
   },
   "source": "https://metalfabrik.eu/colors/",
   "name": {
-   "en": "Steel color",
+   "en": "Steel colour",
    "lv": "Tērauda krāsa"
   },
   "group_label": {
@@ -36,131 +40,205 @@
   },
   "note": {
    "en": "Powder coating, RAL colour chart, matt finish unless specified. Other colours on request.",
-   "lv": ""
+   "lv": "Pulvera pārklājums, RAL krāsu palete, matēta apdare, ja nav norādīts citādi. Citi toņi pēc pieprasījuma."
   },
   "groups": [
    {
-    "name": "CONTEMPORARY",
+    "name": {
+     "en": "Contemporary",
+     "lv": "Mūsdienīgie"
+    },
     "colors": [
      {
       "code": "RAL1013",
-      "name": "Oyster white",
-      "hex": "#e4e0cb",
-      "note": "( € 10.00 excl. VAT)"
+      "name": {
+       "en": "Oyster White",
+       "lv": "Austerbaltā"
+      },
+      "hex": "#e4e0cb"
      },
      {
       "code": "RAL9006",
-      "name": "Metallic Silver",
+      "name": {
+       "en": "Metallic Silver",
+       "lv": "Metāliski sudrabotā"
+      },
       "hex": "#b8b6b1"
      },
      {
       "code": "RAL7045",
-      "name": "Telegrey",
+      "name": {
+       "en": "Telegrey",
+       "lv": "Telepelēkā"
+      },
       "hex": "#91969b"
      },
      {
       "code": "RAL7012",
-      "name": "Basalt Grey",
+      "name": {
+       "en": "Basalt Grey",
+       "lv": "Bazalta pelēkā"
+      },
       "hex": "#5b6162"
      },
      {
       "code": "RAL7024",
-      "name": "Anthracite Grey",
+      "name": {
+       "en": "Anthracite Grey",
+       "lv": "Antracītpelēkā"
+      },
       "hex": "#46494f"
      },
      {
       "code": "RAL7016",
-      "name": "Graphite Grey",
+      "name": {
+       "en": "Graphite Grey",
+       "lv": "Grafītpelēkā"
+      },
       "hex": "#343940"
      },
      {
       "code": "RAL9005",
-      "name": "Black",
+      "name": {
+       "en": "Black",
+       "lv": "Melnā"
+      },
       "hex": "#2a2d2f"
      }
     ]
    },
    {
-    "name": "NATURE",
+    "name": {
+     "en": "Nature",
+     "lv": "Dabas"
+    },
     "colors": [
      {
       "code": "RAL1014",
-      "name": "Ivory",
+      "name": {
+       "en": "Ivory",
+       "lv": "Ziloņkaula"
+      },
       "hex": "#ddd0a5"
      },
      {
       "code": "RAL1020",
-      "name": "Olive Yellow",
+      "name": {
+       "en": "Olive Yellow",
+       "lv": "Olīvdzeltenā"
+      },
       "hex": "#9a9165"
      },
      {
       "code": "RAL1005",
-      "name": "Honey Yellow",
+      "name": {
+       "en": "Honey Yellow",
+       "lv": "Medusdzeltenā"
+      },
       "hex": "#c38d32"
      },
      {
       "code": "RAL8004",
-      "name": "Copper Brown",
+      "name": {
+       "en": "Copper Brown",
+       "lv": "Vara brūnā"
+      },
       "hex": "#94573b"
      },
      {
       "code": "RAL8008",
-      "name": "Olive Brown",
+      "name": {
+       "en": "Olive Brown",
+       "lv": "Olīvbrūnā"
+      },
       "hex": "#6d5231"
      },
      {
       "code": "RAL6003",
-      "name": "Olive Green",
+      "name": {
+       "en": "Olive Green",
+       "lv": "Olīvzaļā"
+      },
       "hex": "#505440"
      },
      {
       "code": "RAL5009",
-      "name": "Mint Turkuoise",
+      "name": {
+       "en": "Mint Turquoise",
+       "lv": "Piparmētru tirkīza"
+      },
       "hex": "#4e8782"
      }
     ]
    },
    {
-    "name": "ACCENTS",
+    "name": {
+     "en": "Accents",
+     "lv": "Akcenti"
+    },
     "colors": [
      {
       "code": "RAL1016",
-      "name": "Sulphur Yellow",
+      "name": {
+       "en": "Sulphur Yellow",
+       "lv": "Sērdzeltenā"
+      },
       "hex": "#e0e958"
      },
      {
       "code": "RAL6018",
-      "name": "Yellow Green",
+      "name": {
+       "en": "Yellow Green",
+       "lv": "Dzeltenzaļā"
+      },
       "hex": "#529740"
      },
      {
       "code": "RAL6036",
-      "name": "Pearl Opal Green",
+      "name": {
+       "en": "Pearl Opal Green",
+       "lv": "Perlamutra opālzaļā"
+      },
       "hex": "#185349"
      },
      {
       "code": "RAL2004",
-      "name": "Pure Orange",
+      "name": {
+       "en": "Pure Orange",
+       "lv": "Tīri oranžā"
+      },
       "hex": "#d96523"
      },
      {
       "code": "RAL3003",
-      "name": "Ruby Red",
+      "name": {
+       "en": "Ruby Red",
+       "lv": "Rubīnsarkanā"
+      },
       "hex": "#83292c"
      },
      {
       "code": "RAL4010",
-      "name": "Telemagenta",
+      "name": {
+       "en": "Telemagenta",
+       "lv": "Telemadženta"
+      },
       "hex": "#bb4173"
      },
      {
       "code": "RAL5015",
-      "name": "Sky Blue",
+      "name": {
+       "en": "Sky Blue",
+       "lv": "Debeszilā"
+      },
       "hex": "#3469a8"
      },
      {
       "code": "RAL5002",
-      "name": "RALRAL5002 Ultramarine Blue",
+      "name": {
+       "en": "Ultramarine Blue",
+       "lv": "Ultramarīnzilā"
+      },
       "hex": "#2b2574"
      }
     ]
@@ -211,17 +289,69 @@
    "kind": "palette",
    "scene": "palette",
    "alt": {
-    "en": "Remmers stain colours for pine",
-    "lv": ""
+    "en": "Remmers stain colours for pine wood",
+    "lv": "Remmers beices toņi priedes koksnei"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/rammers-color-palette-e1783431807130.png",
-   "trim": null
+   "trim": null,
+   "alt_text": {
+    "en": "Remmers stain colours for pine wood",
+    "lv": "Remmers beices toņi priedes koksnei"
+   }
   },
   "source": "https://metalfabrik.eu/materials-finish/",
   "name": {
-   "en": "Pine tree",
+   "en": "Pine wood",
    "lv": "Priede"
   },
+  "note": {
+   "en": "Remmers water-based wood stains for softwood (pine and spruce).",
+   "lv": "Remmers ūdens bāzes koksnes beices skujkokiem (priedei un eglei)."
+  },
+  "stains": [
+   {
+    "code": "2264",
+    "name": {
+     "en": "Light Oak",
+     "lv": "Gaišais ozols"
+    }
+   },
+   {
+    "code": "2253",
+    "name": {
+     "en": "Chestnut",
+     "lv": "Kastaņbrūns"
+    }
+   },
+   {
+    "code": "2260",
+    "name": {
+     "en": "Nutwood",
+     "lv": "Riekstkoks"
+    }
+   },
+   {
+    "code": "2257",
+    "name": {
+     "en": "Silver Grey",
+     "lv": "Sudrabpelēks"
+    }
+   },
+   {
+    "code": "2265",
+    "name": {
+     "en": "Graphite Grey",
+     "lv": "Grafīta pelēks"
+    }
+   },
+   {
+    "code": "2252",
+    "name": {
+     "en": "Ebony",
+     "lv": "Ebeņkoks"
+    }
+   }
+  ],
   "ral": []
  },
  "tropical": {
@@ -245,15 +375,68 @@
    "scene": "palette",
    "alt": {
     "en": "Untreated vs oiled tropical wood",
-    "lv": ""
+    "lv": "Neapstrādāta un eļļota tropu koksne"
    },
    "source_url": "https://metalfabrik.eu/wp-content/uploads/oiled-tropical-wood-e1783431930812.png",
-   "trim": null
+   "trim": null,
+   "alt_text": {
+    "en": "Untreated vs oiled tropical wood",
+    "lv": "Neapstrādāta un eļļota tropu koksne"
+   }
   },
   "source": "https://metalfabrik.eu/materials-finish/",
   "name": {
    "en": "Tropical wood",
    "lv": "Tropu koks"
+  },
+  "finish_label": {
+   "en": "Untreated natural / Oiled",
+   "lv": "Neapstrādāts dabīgs / Eļļots"
+  },
+  "note": {
+   "en": "FSC Iroko tropical wood: untreated natural develops a silver-grey patina; oiled keeps the deep brown/reddish tone.",
+   "lv": "FSC Iroko tropu koksne: neapstrādāta dabīgi iegūst sudrabpelēku patinu; eļļota saglabā dziļi brūni sarkanīgo toni."
+  },
+  "ral": []
+ },
+ "corten": {
+  "image": "assets/img/products/corten-planter-14202-1-960.webp",
+  "image_meta": {
+   "src": "assets/img/products/corten-planter-14202-1-960.webp",
+   "base": "assets/img/products/corten-planter-14202-1",
+   "widths": [
+    480,
+    960,
+    1600
+   ],
+   "formats": [
+    "avif",
+    "webp"
+   ],
+   "w": 2560,
+   "h": 1440,
+   "orientation": "horizontal",
+   "kind": "cutout",
+   "scene": "studio",
+   "alt": {
+    "en": "Corten weathering steel planter finish",
+    "lv": "Corten laikapstākļiem izturīgā tērauda apdare"
+   },
+   "source_url": "https://metalfabrik.eu/wp-content/uploads/Corten-Planter-14202.1.png",
+   "trim": null,
+   "alt_text": {
+    "en": "Corten weathering steel planter finish",
+    "lv": "Corten laikapstākļiem izturīgā tērauda apdare"
+   }
+  },
+  "source": "https://metalfabrik.eu/materials-finish/",
+  "name": {
+   "en": "Corten steel",
+   "lv": "Corten tērauds"
+  },
+  "note": {
+   "en": "Weathering steel forms a protective reddish-brown rust patina over time with low maintenance. Clean gently at least once a year.",
+   "lv": "Laikapstākļiem izturīgais tērauds veido aizsargājošu sarkanbrūnu rūsas patinu ar minimālu apkopi. Ieteicams saudzīgi notīrīt vismaz reizi gadā."
   },
   "ral": []
  }

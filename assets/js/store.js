@@ -37,6 +37,8 @@ export function known(products) {
 }
 function snapshot(p) {
   if (!p) return null;
+  const qs = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const from = p.from || (qs && (/category\.html/i.test(location.pathname) ? qs.get('c') : /product\.html/i.test(location.pathname) ? qs.get('from') : '')) || '';
   return {
     id: String(p.id), slug: p.slug || String(p.id), sku: p.sku || '',
     name: p.name || p.sku || String(p.id),
@@ -44,6 +46,7 @@ function snapshot(p) {
     price: p.price_from_eur != null ? Number(p.price_from_eur) : (p.price != null ? Number(p.price) : null),
     config: p.config_label || p.config || null,
     url: p.url || '',
+    from,
   };
 }
 let lightPromise = null;
@@ -65,7 +68,10 @@ async function resolveMissing(entries) {
 let wish = read(K.wish, []);
 function toSnap(p) {
   if (p && typeof p === 'object') return snapshot(p);
-  return snapshot(registry.get(String(p))) || { id: String(p) };
+  const hit = registry.get(String(p));
+  if (hit) return snapshot(hit);
+  const from = typeof location !== 'undefined' && /category\.html/i.test(location.pathname) ? (new URLSearchParams(location.search).get('c') || '') : '';
+  return { id: String(p), from };
 }
 export const wishlist = {
   list: () => wish.slice(),
@@ -88,6 +94,21 @@ export const wishlist = {
 
 // ---------------------------------------------------------------------------- basket (quote request)
 let lines = read(K.cart, []);
+let liveRegion = null;
+function announce(text) {
+  if (!text) return;
+  if (!liveRegion) {
+    liveRegion = document.createElement('div');
+    liveRegion.className = 'visually-hidden mf-live';
+    liveRegion.setAttribute('role', 'status');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+  }
+  const host = dlg && dlg.open ? dlg : document.body;
+  if (liveRegion.parentNode !== host) host.appendChild(liveRegion);
+  liveRegion.textContent = '';
+  setTimeout(() => { if (liveRegion) liveRegion.textContent = text; }, 20);
+}
 function normOptions(o) {
   if (!o) return [];
   if (Array.isArray(o)) return o.map((x) => ({ name: x.name, value: x.value != null ? x.value : (x.values || []).map(tr).join(', ') }));
@@ -102,13 +123,22 @@ export const cart = {
     const s = toSnap(p);
     const options = normOptions(opts.options || (isItem ? p.options : null));
     const sku = opts.sku || s.sku || '';
+    const img = opts.image || (isItem && p.image) || s.img || '';
+    const exact = opts.exact != null ? !!opts.exact : (isItem && p.exact != null ? !!p.exact : false);
     const key = s.id + '|' + sku + '|' + JSON.stringify(options.map((o) => [tr(o.name), tr(o.value)]));
     const qty = Math.max(1, Math.min(999, parseInt(opts.qty != null ? opts.qty : isItem ? p.qty : 1, 10) || 1));
     const unit = opts.price != null ? Number(opts.price) : s.price;
     const ex = lines.find((l) => l.key === key);
-    if (ex) ex.qty = Math.min(999, ex.qty + qty);
-    else lines.push({ ...s, key, sku, options, qty, price: unit, from: (isItem && p.from) || opts.from || '', at: Date.now() });
+    if (ex) {
+      ex.qty = Math.min(999, ex.qty + qty);
+      if (img) ex.img = img;
+      if (exact) ex.exact = true;
+      if (unit != null) ex.price = unit;
+    } else {
+      lines.push({ ...s, img, key, sku, options, qty, price: unit, exact, from: (isItem && p.from) || opts.from || '', at: Date.now() });
+    }
     save('cart');
+    announce(t('cart.status.added', { name: tr(s.name) }));
     if (opts.open) openCart();
     return key;
   },
@@ -119,10 +149,17 @@ export const cart = {
     if (!n || n < 1) return cart.remove(key);
     l.qty = Math.min(999, n);
     save('cart');
+    announce(t('cart.status.qty', { name: tr(l.name), qty: l.qty }));
   },
-  remove(key) { lines = lines.filter((l) => l.key !== key); save('cart'); },
+  remove(key) {
+    const l = lines.find((x) => x.key === key);
+    lines = lines.filter((x) => x.key !== key);
+    save('cart');
+    if (l) announce(t('cart.status.removed', { name: tr(l.name) }));
+  },
   clear() { lines = []; save('cart'); },
   total: () => lines.reduce((s, l) => s + (l.price || 0) * (l.qty || 1), 0),
+  allExact: () => lines.length > 0 && lines.every((l) => l.price > 0 && l.exact === true),
   open: () => openCart(),
 };
 
@@ -259,6 +296,7 @@ function shell() {
 }
 
 async function open(v) {
+  clearToasts();
   await ensureCss();
   const d = shell();
   clearTimeout(closeTimer);
@@ -311,7 +349,7 @@ async function renderView() {
   if (v.type === 'cart') {
     await resolveMissing(lines);
     panel.innerHTML = v.step === 'form' ? cartForm() : v.step === 'done' ? cartDone(v) : cartList();
-    if (v.step === 'form') prefillForm(panel);
+    if (v.step === 'form') { prefillForm(panel); syncDeliveryFields(panel); }
   } else if (v.type === 'wishlist') {
     await resolveMissing(wish);
     panel.innerHTML = wishList();
@@ -334,6 +372,12 @@ function cartList() {
   const items = lines.map((l) => {
     const name = tr(l.name);
     const href = lineHref(l);
+    const prefix = l.exact === true ? '' : `${esc(t('price.from'))} `;
+    const priceHtml = l.price
+      ? (l.qty > 1
+        ? `${prefix}<span class="mf-line__unit">${esc(price(l.price))} × ${l.qty} =</span> <b>${esc(price(l.price * l.qty))}</b>`
+        : `${prefix}<b>${esc(price(l.price))}</b> <span class="mf-line__unit">${esc(t('cart.unit'))}</span>`)
+      : esc(t('price.onRequest'));
     return `<li class="line-item mf-line" data-key="${esc(l.key)}">
       ${thumb(l.img, href)}
       <div class="mf-line__main">
@@ -346,17 +390,18 @@ function cartList() {
             <input type="number" inputmode="numeric" min="1" max="999" value="${l.qty}" aria-label="${esc(t('cart.qty'))}" data-act="qty">
             <button type="button" data-act="inc" aria-label="${esc(t('cart.qtyInc'))}">${ICON.plus}</button>
           </div>
-          <span class="price mf-line__price">${l.price ? `${esc(t('price.from'))} <b>${esc(price(l.price * l.qty))}</b>` : esc(t('price.onRequest'))}</span>
+          <span class="price mf-line__price">${priceHtml}</span>
         </div>
       </div>
       <button type="button" class="icon-btn mf-line__remove" data-act="remove" aria-label="${esc(t('cart.remove'))}: ${esc(name)}">${ICON.close}</button>
     </li>`;
   }).join('');
   const total = cart.total();
+  const allExact = cart.allExact();
   return head(t('cart.title'), tn('cart.items', 'cart.item1', n)) +
     `<div class="drawer__body"><ul class="mf-lines">${items}</ul></div>
     <footer class="drawer__foot">
-      ${total ? `<p class="mf-total"><span>${esc(t('cart.total'))}</span><span class="price price--lg">${esc(t('price.from'))} <b>${esc(price(total))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span></p>` : ''}
+      ${total ? `<p class="mf-total"><span>${esc(allExact ? t('cart.totalExact') : t('cart.total'))}</span><span class="price price--lg">${allExact ? '' : `${esc(t('price.from'))} `}<b>${esc(price(total))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span></p>` : ''}
       <p class="mf-note">${esc(t('cart.note'))}</p>
       <button type="button" class="btn btn--accent btn--block" data-act="to-form">${esc(t('cart.request'))} ${ICON.arrow}</button>
       <button type="button" class="btn btn--ghost btn--block" data-act="continue">${esc(t('cart.continue'))}</button>
@@ -367,9 +412,15 @@ function field(name, label, type, opts) {
   opts = opts || {};
   const id = 'mf-f-' + name;
   const req = opts.required ? ' required aria-required="true"' : '';
-  const ctl = type === 'textarea'
-    ? `<textarea class="textarea" id="${id}" name="${name}" rows="3"${req}></textarea>`
-    : `<input class="input" id="${id}" name="${name}" type="${type}"${opts.auto ? ` autocomplete="${opts.auto}"` : ''}${opts.list ? ` list="${opts.list}"` : ''}${req}${opts.autofocus ? ' autofocus' : ''}${type === 'email' ? ' inputmode="email"' : ''}>`;
+  const ph = opts.placeholder ? ` placeholder="${esc(opts.placeholder)}"` : '';
+  let ctl;
+  if (type === 'textarea') {
+    ctl = `<textarea class="textarea" id="${id}" name="${name}" rows="3"${ph}${req}></textarea>`;
+  } else if (type === 'select') {
+    ctl = `<select class="select input" id="${id}" name="${name}"${req}>${(opts.options || []).map((o) => `<option value="${esc(o.value)}"${o.selected ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+  } else {
+    ctl = `<input class="input" id="${id}" name="${name}" type="${type}"${ph}${opts.auto ? ` autocomplete="${opts.auto}"` : ''}${opts.list ? ` list="${opts.list}"` : ''}${req}${opts.autofocus ? ' autofocus' : ''}${type === 'email' ? ' inputmode="email"' : ''}>`;
+  }
   return `<div class="field"><label class="field__label" for="${id}">${esc(label)}${opts.required ? ' <span aria-hidden="true">*</span>' : ''}</label>${ctl}<p class="field__error" id="${id}-err" hidden></p></div>`;
 }
 
@@ -379,23 +430,58 @@ function cartForm() {
   return head(t('cart.request'), tn('cart.items', 'cart.item1', n)) +
     `<form class="mf-form" novalidate data-form="quote">
       <div class="drawer__body">
+        <div class="mf-form__errors" role="alert" hidden tabindex="-1"></div>
         <ul class="mf-summary">${summary}</ul>
         <h3 class="mf-form__title t-caps">${esc(t('cart.form.title'))}</h3>
         ${field('name', t('cart.form.name'), 'text', { required: true, auto: 'name', autofocus: true })}
         ${field('company', t('cart.form.company'), 'text', { auto: 'organization' })}
+        ${field('regNo', t('cart.form.regNo'), 'text')}
         ${field('email', t('cart.form.email'), 'email', { required: true, auto: 'email' })}
+        ${field('delivery', t('cart.form.delivery'), 'select', { options: [
+          { value: 'delivery', label: t('cart.form.deliveryShip'), selected: true },
+          { value: 'pickup', label: t('cart.form.deliveryPickup') },
+        ] })}
         ${field('country', t('cart.form.country'), 'text', { required: true, auto: 'country-name', list: 'mf-countries' })}
+        ${field('cityPostal', t('cart.form.cityPostal'), 'text', { auto: 'postal-code' })}
         ${field('phone', t('cart.form.phone'), 'tel', { auto: 'tel' })}
-        ${field('message', t('cart.form.message'), 'textarea')}
+        ${field('message', t('cart.form.message'), 'textarea', { placeholder: t('cart.form.messagePlaceholder') })}
+        <p class="mf-note">${esc(t('cart.note'))}</p>
         <datalist id="mf-countries">${countryOptions()}</datalist>
       </div>
       <footer class="drawer__foot">
-        <p class="mf-note">${esc(t('cart.note'))}</p>
         <button type="submit" class="btn btn--accent btn--block">${esc(t('cart.form.send'))} ${ICON.arrow}</button>
         <button type="button" class="btn btn--ghost btn--block" data-act="to-list">${esc(t('cart.form.back'))}</button>
       </footer>
     </form>`;
 }
+function syncDeliveryFields(root) {
+  const f = root && root.querySelector('form.mf-form[data-form="quote"]');
+  if (!f || !f.elements.delivery) return;
+  const pickup = f.elements.delivery.value === 'pickup';
+  const countryEl = f.elements.country;
+  const cityEl = f.elements.cityPostal;
+  if (countryEl) {
+    const wrap = countryEl.closest('.field');
+    if (wrap) wrap.hidden = pickup;
+    if (pickup) {
+      countryEl.required = false;
+      countryEl.removeAttribute('required');
+      countryEl.removeAttribute('aria-required');
+      countryEl.removeAttribute('aria-invalid');
+      const err = f.querySelector('#mf-f-country-err');
+      if (err) { err.textContent = ''; err.hidden = true; }
+    } else {
+      countryEl.required = true;
+      countryEl.setAttribute('required', '');
+      countryEl.setAttribute('aria-required', 'true');
+    }
+  }
+  if (cityEl) {
+    const wrap = cityEl.closest('.field');
+    if (wrap) wrap.hidden = pickup;
+  }
+}
+
 function prefillForm(root) {
   const u = auth.user();
   const f = root.querySelector('form.mf-form');
@@ -413,11 +499,106 @@ function countryOptions() {
   return names.map((n) => `<option value="${esc(n)}"></option>`).join('');
 }
 
+function makeRef() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const rnd = Math.random().toString(36).slice(2, 6).toUpperCase();
+  return `MF-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${rnd}`;
+}
+
+function downloadCsv(quote) {
+  if (!quote || !quote.lines) return;
+  const csvEsc = (v) => {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const header = [
+    t('cart.done.sku'),
+    t('cart.done.product'),
+    t('cart.done.options'),
+    t('cart.done.qty'),
+    `${t('cart.done.unitPrice')} (${t('price.exVat')})`,
+    `${t('cart.done.lineTotal')} (${t('price.exVat')})`,
+    t('cart.done.vat21'),
+    t('cart.done.totalIncVat'),
+  ];
+  const rows = quote.lines.map((l) => {
+    const optsText = (l.options || []).map((o) => `${tr(o.name)}: ${tr(o.value)}`).join('; ');
+    const unit = Number(l.price) || 0;
+    const lineEx = unit * (l.qty || 1);
+    const vat = Math.round(lineEx * 0.21 * 100) / 100;
+    const inc = Math.round((lineEx + vat) * 100) / 100;
+    return [
+      l.sku || '',
+      tr(l.name),
+      optsText,
+      l.qty || 1,
+      unit ? unit.toFixed(2) : '',
+      unit ? lineEx.toFixed(2) : '',
+      unit ? vat.toFixed(2) : '',
+      unit ? inc.toFixed(2) : '',
+    ].map(csvEsc).join(',');
+  });
+  const totalEx = quote.lines.reduce((s, l) => s + (Number(l.price) || 0) * (l.qty || 1), 0);
+  const totalVat = Math.round(totalEx * 0.21 * 100) / 100;
+  const totalInc = Math.round((totalEx + totalVat) * 100) / 100;
+  if (totalEx > 0) {
+    rows.push(['', t('cart.totalExact').toUpperCase(), '', quote.lines.reduce((s, l) => s + (l.qty || 1), 0), '', totalEx.toFixed(2), totalVat.toFixed(2), totalInc.toFixed(2)].map(csvEsc).join(','));
+  }
+  const csv = '\uFEFF' + [header.map(csvEsc).join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${quote.ref || 'metalfabrik-quote'}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+}
+
 function cartDone(v) {
+  const q = v.quote;
+  const rowsHtml = q && q.lines ? q.lines.map((l) => {
+    const optsText = (l.options || []).map((o) => `${tr(o.name)}: ${tr(o.value)}`).join(' · ');
+    const unit = Number(l.price) || 0;
+    const lineEx = unit * (l.qty || 1);
+    return `<li class="mf-done-item">
+      <div class="mf-done-item__main">
+        <span class="mf-done-item__sku">${esc(l.sku || '—')}</span>
+        <span class="mf-done-item__name">${esc(tr(l.name))}</span>
+        ${optsText ? `<span class="mf-done-item__opts">${esc(optsText)}</span>` : ''}
+      </div>
+      <div class="mf-done-item__price">
+        ${unit ? `<span class="mf-done-item__calc">${esc(l.qty)} × ${esc(price(unit))}</span><span class="mf-done-item__total">${esc(price(lineEx))}</span>` : `<span class="mf-done-item__calc">${esc(l.qty)}×</span><span class="mf-done-item__total">${esc(t('cart.done.onRequest'))}</span>`}
+      </div>
+    </li>`;
+  }).join('') : '';
+  const totalEx = q ? q.total : 0;
+  const c = (q && q.contact) || {};
+  const metaBits = [
+    c.company,
+    c.regNo ? `${t('cart.done.regNoShort')}: ${c.regNo}` : '',
+    c.delivery === 'pickup' ? t('cart.form.deliveryPickup') : t('cart.form.deliveryShip'),
+    c.delivery === 'pickup' ? '' : [c.cityPostal, c.country].filter(Boolean).join(', '),
+  ].filter(Boolean);
   return head(t('cart.done.title')) +
-    `<div class="drawer__body mf-dialog__empty mf-done">
-      <span class="mf-dialog__emptyicon mf-done__icon" aria-hidden="true">${ICON.check}</span>
-      <p role="status">${esc(t('cart.done.text', { n: tn('cart.items', 'cart.item1', v.count || 0) }))}</p>
+    `<div class="drawer__body mf-done">
+      <div class="mf-done__head">
+        <span class="mf-dialog__emptyicon mf-done__icon" aria-hidden="true">${ICON.check}</span>
+        <div>
+          ${q && q.ref ? `<p class="mf-done__ref t-caps">${esc(t('cart.done.ref'))}: <b>${esc(q.ref)}</b></p>` : ''}
+          <p role="status">${esc(t('cart.done.text', { n: tn('cart.items', 'cart.item1', v.count || 0) }))}</p>
+        </div>
+      </div>
+      ${metaBits.length ? `<p class="mf-done__meta">${esc(metaBits.join(' · '))}</p>` : ''}
+      ${rowsHtml ? `<div class="mf-done-receipt">
+        <ul class="mf-done-list">${rowsHtml}</ul>
+        ${totalEx ? `<dl class="mf-done-totals"><div class="mf-done-totals__row"><dt>${esc(t('cart.done.totalExVat'))}</dt><dd>${esc(price(totalEx))}</dd></div></dl>` : ''}
+      </div>
+      <p class="mf-note">${esc(t('cart.done.vatNote'))}</p>` : ''}
+      ${q && q.lines ? `<div class="mf-done__actions">
+        <button type="button" class="btn btn--ghost btn--sm" data-act="print-quote">${esc(t('cart.done.print'))}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-act="csv-quote">${esc(t('cart.done.csv'))}</button>
+      </div>` : ''}
     </div>
     <footer class="drawer__foot">
       <a class="btn btn--accent btn--block" href="${esc(urls.categories())}">${esc(t('cart.done.close'))} ${ICON.arrow}</a>
@@ -487,16 +668,39 @@ function authView(mode) {
 function validate(form) {
   let ok = true;
   let first = null;
-  form.querySelectorAll('input, textarea').forEach((el) => {
+  const errors = [];
+  form.querySelectorAll('input, textarea, select').forEach((el) => {
     const err = form.querySelector('#' + el.id + '-err');
+    const lbl = form.querySelector(`label[for="${el.id}"]`);
+    const fieldName = lbl ? lbl.textContent.replace('*', '').trim() : el.name;
     let msg = '';
     const v = el.value.trim();
     if (el.required && !v) msg = t('cart.form.required');
     else if (el.type === 'email' && v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) msg = t('cart.form.emailInvalid');
     else if (el.type === 'password' && v && v.length < 6) msg = t('auth.pwShort');
     if (err) { err.textContent = msg; err.hidden = !msg; }
-    if (msg) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', el.id + '-err'); ok = false; first = first || el; } else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+    if (msg) {
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', el.id + '-err');
+      errors.push({ id: el.id, name: fieldName, msg });
+      ok = false;
+      first = first || el;
+    } else {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+    }
   });
+  const summaryBox = form.querySelector('.mf-form__errors');
+  if (summaryBox) {
+    if (errors.length) {
+      summaryBox.innerHTML = `<p><b>${esc(t('cart.form.errorSummary'))}</b></p><ul>` +
+        errors.map((er) => `<li><a href="#${esc(er.id)}">${esc(er.name)}</a>: ${esc(er.msg)}</li>`).join('') + '</ul>';
+      summaryBox.hidden = false;
+    } else {
+      summaryBox.innerHTML = '';
+      summaryBox.hidden = true;
+    }
+  }
   if (first) first.focus();
   return ok;
 }
@@ -510,15 +714,35 @@ function onSubmit(e) {
   const data = Object.fromEntries(new FormData(form).entries());
   if (kind === 'quote') {
     const count = cart.count();
+    const ref = makeRef();
+    const snapshotLines = lines.map((l) => ({
+      id: l.id, sku: l.sku, name: l.name, options: l.options || [],
+      qty: l.qty || 1, price: l.price ? Number(l.price) : 0, exact: !!l.exact,
+    }));
+    const snapshotTotal = snapshotLines.reduce((s, l) => s + l.price * l.qty, 0);
+    const snapshotAllExact = snapshotLines.length > 0 && snapshotLines.every((l) => l.price > 0 && l.exact);
+    const quote = {
+      ref,
+      at: new Date().toISOString(),
+      contact: {
+        name: data.name, company: data.company, regNo: data.regNo,
+        email: data.email, delivery: data.delivery || 'delivery',
+        country: data.country, cityPostal: data.cityPostal, phone: data.phone,
+      },
+      message: data.message,
+      lines: snapshotLines,
+      total: snapshotTotal,
+      allExact: snapshotAllExact,
+    };
     const quotes = read(K.quotes, []);
-    quotes.unshift({ at: new Date().toISOString(), contact: { name: data.name, company: data.company, email: data.email, country: data.country, phone: data.phone }, message: data.message, lines: lines.map((l) => ({ id: l.id, sku: l.sku, qty: l.qty, options: l.options })) });
+    quotes.unshift(quote);
     write(K.quotes, quotes.slice(0, 20));
     lines = [];
     write(K.cart, lines);
     syncCounts();
     emit('mf:store', { type: 'cart', cart: 0, wishlist: wishlist.count() });
     emit('mf:storechange', { type: 'quote' });
-    view = { type: 'cart', step: 'done', count };
+    view = { type: 'cart', step: 'done', count, quote };
     renderView().then(focusFirst);
     return;
   }
@@ -533,6 +757,13 @@ function onSubmit(e) {
 
 function onDialogClick(e) {
   if (!dlg || !dlg.contains(e.target)) return;
+  const errLink = e.target.closest('.mf-form__errors a[href^="#"]');
+  if (errLink) {
+    e.preventDefault();
+    const target = dlg.querySelector(errLink.getAttribute('href'));
+    if (target) target.focus();
+    return;
+  }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const act = b.getAttribute('data-act');
@@ -542,6 +773,8 @@ function onDialogClick(e) {
     case 'close': case 'continue': close(); break;
     case 'to-form': go({ type: 'cart', step: 'form' }); break;
     case 'to-list': case 'to-cart': go({ type: 'cart', step: 'list' }); break;
+    case 'print-quote': window.print(); break;
+    case 'csv-quote': if (view && view.quote) downloadCsv(view.quote); break;
     case 'remove': if (li) { cart.remove(li.dataset.key); refocus('.mf-line__remove'); } break;
     case 'dec': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l && l.qty > 1) cart.setQty(l.key, l.qty - 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="dec"]`); } break;
     case 'inc': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l) cart.setQty(l.key, l.qty + 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="inc"]`); } break;
@@ -549,7 +782,7 @@ function onDialogClick(e) {
     case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: [w.img], price_from_eur: w.price }); go({ type: 'cart', step: 'list' }); } } break;
     case 'to-register': go({ type: 'auth', mode: 'register' }); break;
     case 'to-login': go({ type: 'auth', mode: 'login' }); break;
-    case 'logout': auth.logout(); close(); toast(t('auth.logout') + ' ✓'); break;
+    case 'logout': auth.logout(); close(); toast(t('auth.loggedOut')); break;
   }
 }
 function refocus(sel) {
@@ -561,8 +794,11 @@ function refocus(sel) {
   }, 40);
 }
 function onDialogChange(e) {
+  if (!dlg || !dlg.contains(e.target)) return;
+  const del = e.target.closest && e.target.closest('select[name="delivery"]');
+  if (del) { syncDeliveryFields(dlg); return; }
   const inp = e.target.closest && e.target.closest('input[data-act="qty"]');
-  if (!inp || !dlg || !dlg.contains(inp)) return;
+  if (!inp) return;
   const li = inp.closest('.mf-line');
   if (li) cart.setQty(li.dataset.key, inp.value);
 }
@@ -570,16 +806,26 @@ function onDialogChange(e) {
 // ---------------------------------------------------------------------------- toast (design-system .toast)
 let toastHost = null;
 let toastTimer = null;
+function clearToasts() {
+  clearTimeout(toastTimer);
+  document.querySelectorAll('.toast-host .toast').forEach((el) => el.remove());
+}
 export function toast(text) {
   ensureCss();
   if (!toastHost) {
     toastHost = document.createElement('div');
     toastHost.className = 'toast-host mf-toast-host';
-    toastHost.innerHTML = '<div class="toast" role="status" aria-live="polite"></div>';
   }
-  const host = dlg && dlg.open ? dlg : document.body; // inside an open modal so it stays above the backdrop
+  const host = dlg && dlg.open && dlg.classList.contains('is-open') ? dlg : document.body; // inside an open modal so it stays above the backdrop
   if (toastHost.parentNode !== host) host.appendChild(toastHost);
-  const el = toastHost.firstElementChild;
+  let el = toastHost.firstElementChild;
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    toastHost.appendChild(el);
+  }
   el.textContent = text;
   requestAnimationFrame(() => el.classList.add('is-in'));
   clearTimeout(toastTimer);

@@ -1,0 +1,165 @@
+﻿Family ID,Family name EN,Family name LV,Product ID (system),Product SKU,Order in family,Default in family
+11205-benches,Bench 11205,Sols 11205,868,11205.BASIC,1,1
+11205-benches,Bench 11205,Sols 11205,2032,11205.BENCH,2,0
+11205-benches,Bench 11205,Sols 11205,3554,11205.BENCH.65,3,0
+11205-benches,Bench 11205,Sols 11205,909,11205.BENCH.65.STEEL,4,0
+11205-benches,Bench 11205,Sols 11205,928,11205.BENCH.STEEL,5,0
+11205-benches,Bench 11205,Sols 11205,2911,11205.SEAT,6,0
+11205-benches,Bench 11205,Sols 11205,951,11205.SEAT.STEEL,7,0
+11205-benches,Bench 11205,Sols 11205,2064,11205.STEEL,8,0
+11205-benches,Bench 11205,Sols 11205,2909,11205.STOOL,9,0
+11205-benches,Bench 11205,Sols 11205,19310,11205.TOP.BASIC,10,0
+11205-benches,Bench 11205,Sols 11205,19321,11205.TOP.STEEL,11,0
+barrier-22101,Barrier 22101,Barjera 22101,9399,22101.LITE,1,1
+barrier-22101,Barrier 22101,Barjera 22101,9041,22101.PROTECT,2,0
+bench-11206,Bench 11206,Sols 11206,6531,11206,1,1
+bench-11206,Bench 11206,Sols 11206,6582,11206.BENCH,2,0
+bench-11206,Bench 11206,Sols 11206,7913,11206.BENCH.65,3,0
+bench-11206,Bench 11206,Sols 11206,7983,11206.SEAT,4,0
+bench-11208,Bench 11208,Sols 11208,2953,11208,1,1
+bench-11208,Bench 11208,Sols 11208,15371,11208.BENCH,2,0
+bench-11208,Bench 11208,Sols 11208,15416,11208.BENCH.60,3,0
+bench-11208,Bench 11208,Sols 11208,15396,11208.SEAT,4,0
+bench-11209,Bench 11209,Sols 11209,22855,11209.SEAT,1,1
+bench-11209,Bench 11209,Sols 11209,22827,Bench 11209,2,0
+bench-11210,Bench 11210,Sols 11210,13476,11210.80,1,1
+bench-11210,Bench 11210,Sols 11210,13708,11210.150,2,0
+bench-11210,Bench 11210,Sols 11210,13416,11210.220,3,0
+bench-11210,Bench 11210,Sols 11210,14363,11210.BENCH.80,4,0
+bench-11210,Bench 11210,Sols 11210,14321,11210.BENCH.150,5,0
+bench-11210,Bench 11210,Sols 11210,14308,11210.BENCH.220,6,0
+bench-11210,Bench 11210,Sols 11210,14389,11210.ROUND,7,0
+bench-11210,Bench 11210,Sols 11210,15541,11210.SOLAR,8,0
+bench-11210,Bench 11210,Sols 11210,15559,11210.SOLAR.BENCH,9,0
+bench-11210,Bench 11210,Sols 11210,14435,11210.TABLE,10,0
+bench-11210,Bench 11210,Sols 11210,14520,11210.TABLE.D30,11,0
+bench-11214,Bench 11214,Sols 11214,2935,11214.ROUND.220,1,1
+bench-11214,Bench 11214,Sols 11214,4581,11214.SET.1,2,0
+bench-11214,Bench 11214,Sols 11214,4585,11214.SET.2,3,0
+bench-11214,Bench 11214,Sols 11214,2946,11214.SOLO,4,0
+bench-11214,Bench 11214,Sols 11214,7693,11214.WAVE,5,0
+bench-11220,Bench 11220,Sols 11220,2987,11220,1,1
+bench-11220,Bench 11220,Sols 11220,3434,11220.65,2,0
+bench-11220,Bench 11220,Sols 11220,3440,11220.65.W,3,0
+bench-11220,Bench 11220,Sols 11220,3422,11220.W,4,0
+bench-11221,Bench 11221,Sols 11221,3900,11221.00,1,0
+bench-11221,Bench 11221,Sols 11221,4023,11221.01,2,1
+bench-11221,Bench 11221,Sols 11221,3969,11221.02,3,0
+bench-11221,Bench 11221,Sols 11221,3950,11221.03,4,0
+bench-11221,Bench 11221,Sols 11221,4464,11221.11,5,0
+bench-11221,Bench 11221,Sols 11221,4038,11221.12,6,0
+bench-11221,Bench 11221,Sols 11221,4048,11221.13,7,0
+bench-11221,Bench 11221,Sols 11221,4062,11221.14,8,0
+bench-11221,Bench 11221,Sols 11221,22889,11221.ARENA,9,0
+bench-11222,Bench 11222,Sols 11222,9767,11222.11,1,1
+bench-11222,Bench 11222,Sols 11222,12716,11222.12-2,2,0
+bench-11222,Bench 11222,Sols 11222,9789,11222.21,3,0
+bench-11222,Bench 11222,Sols 11222,9802,11222.22,4,0
+bench-11222,Bench 11222,Sols 11222,9813,11222.23,5,0
+bench-11222,Bench 11222,Sols 11222,9876,11222.31,6,0
+bench-11222,Bench 11222,Sols 11222,19577,11222.32-1,7,0
+bench-11222,Bench 11222,Sols 11222,9899,11222.33,8,0
+bench-11222,Bench 11222,Sols 11222,9910,11222.41,9,0
+bench-11222,Bench 11222,Sols 11222,10901,11222.42,10,0
+bench-11222,Bench 11222,Sols 11222,10919,11222.43,11,0
+bike-rack-13101,Bike Rack 13101,Velonovietne 13101,4694,13101.0,1,1
+bike-rack-13101,Bike Rack 13101,Velonovietne 13101,4657,13101.2,2,0
+bike-rack-13101,Bike Rack 13101,Velonovietne 13101,4634,13101.1,3,0
+bike-rack-13215,Bike Rack 13215,Velonovietne 13215,5451,13215.40,1,1
+bike-rack-13215,Bike Rack 13215,Velonovietne 13215,5424,13215.70,2,0
+bike-rack-13215,Bike Rack 13215,Velonovietne 13215,5392,13215.70.B,3,0
+bike-rack-13217,Bike Rack 13217,Velonovietne 13217,19127,13217.1,1,1
+bike-rack-13217,Bike Rack 13217,Velonovietne 13217,19172,13217.2,2,0
+compact-bike-rack-13301,Compact Bike Rack 13301,Velonovietne 13301,8319,13301,1,1
+compact-bike-rack-13301,Compact Bike Rack 13301,Velonovietne 13301,10671,13301.12,2,0
+compact-bike-rack-13301,Compact Bike Rack 13301,Velonovietne 13301,8340,13301.W,3,0
+info-stands-23110,Info Stand 23110,Info stends 23110,9056,23110.1,1,1
+info-stands-23110,Info Stand 23110,Info stends 23110,9063,23110.2,2,0
+info-stands-23110,Info Stand 23110,Info stends 23110,9064,23110.3,3,0
+planter-14204,Planter 14204,Augu kaste 14204,19865,14204.SET,1,1
+planter-14204,Planter 14204,Augu kaste 14204,19846,14204.TRA,2,0
+planter-14204,Planter 14204,Augu kaste 14204,19827,14204.TRI,3,0
+rectangular-planters,Rectangular Planters,Taisnstūra formas augu kaste 14202,10292,14202.21.1,1,1
+rectangular-planters,Rectangular Planters,Taisnstūra formas augu kaste 14202,10315,14202.21.2,2,0
+rectangular-planters,Rectangular Planters,Taisnstūra formas augu kaste 14202,10331,14202.22.1,3,0
+rectangular-planters,Rectangular Planters,Taisnstūra formas augu kaste 14202,10342,14202.22.2,4,0
+root-guards,Root Guards,Sakņu aizsargi,6150,17101,1,1
+root-guards,Root Guards,Sakņu aizsargi,6154,17102,2,0
+root-guards,Root Guards,Sakņu aizsargi,6158,17103,3,0
+root-guards,Root Guards,Sakņu aizsargi,6162,17104,4,0
+root-guards,Root Guards,Sakņu aizsargi,6166,17105,5,0
+root-guards,Root Guards,Sakņu aizsargi,6170,17201,6,0
+root-guards,Root Guards,Sakņu aizsargi,6174,17202,7,0
+root-guards,Root Guards,Sakņu aizsargi,6181,17203,8,0
+root-guards,Root Guards,Sakņu aizsargi,6185,17204,9,0
+root-guards,Root Guards,Sakņu aizsargi,6189,17205,10,0
+root-guards,Root Guards,Sakņu aizsargi,9020,17206,11,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5812,14202.1.1,1,1
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5808,14202.1.2,2,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5804,14202.1.3,3,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5800,14202.2.1,4,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5794,14202.2.2,5,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5789,14202.2.3,6,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5779,14202.3.1,7,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5775,14202.3.2,8,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5771,14202.3.3,9,0
+round-planters,Round Planters,Apaļas formas augu kaste 14202,5763,14202.4.1,10,0
+scooter-bike-rack-13208,Scooter/Bike Rack 13208,Skūteru/velosipēdu novietne 13208,5190,13208,1,1
+scooter-bike-rack-13208,Scooter/Bike Rack 13208,Skūteru/velosipēdu novietne 13208,10889,13208.UNI,2,0
+single-13203-bike-rack,Bike Rack 13203,Velonovietne 13203,7711,13203,1,1
+single-13204-bike-rack,Bike Rack 13204,Velonovietne 13204,7855,13204,1,1
+single-13212-bike-rack,Bike Rack 13212,Velonovietne 13212,5654,13212,1,1
+single-25106-workstation,Solar workstation,Darba vieta 25106.WORKSTATION,18228,25106.WORKSTATION,1,1
+single-bench-11101,Bench 11101,Sols 11101,9584,11101,1,1
+single-bike-rack-13211,Bike Rack 13211,Velonovietne 13211,5697,13211,1,1
+single-bike-rack-13213,Bike Rack 13213,Velonovietne 13213,5632,13213,1,1
+single-bike-rack-13214,Bike Rack 13214,Velonovietne 13214,5499,13214,1,1
+single-bike-rack-13218,Bike Rack 13218,Velonovietne 13218,19245,13218,1,1
+single-bollard-24201,Bollard 24201,Stabiņš 24201,9402,24201,1,1
+single-bollard-24206,Bollard 24206,Stabiņš 24206,2158,24206,1,1
+single-bollard-24207,Bollard 24207,Stabiņš 24207,9409,24207,1,1
+single-lounger-19101,Lounger 19101,Atpūtas krēsls 19101,3071,19101,1,1
+single-lounger-19101-steel,Lounger 19101.STEEL,Atpūtas krēsls 19101.STEEL,3887,19101.STEEL,1,1
+single-modular-barrier-22102,Modular Barrier 22102,Modulārā barjera 22102,11559,22102,1,1
+single-planter-14101,Planter 14101,Augu kaste 14101,10192,14101,1,1
+single-round-table-25105,Round Table 25105,Apaļais galds 25105,2968,25105,1,1
+single-shelter-16102,Shelter 16102,Nojume 16102,9035,16102,1,1
+single-shelter-16103,Shelter 16103,Nojume 16103,9441,16103,1,1
+single-table-25106-solar,Table 25206.SOLAR,Galds 25206.SOLAR,18083,25206.SOLAR,1,1
+single-trash-bin-12102,Trash Bin 12102,Atkritumu tvertne 12102,2532,12102,1,1
+single-trash-bin-12202,Trash Bin 12202,Atkritumu tvertne 12202,2524,12202,1,1
+single-trash-bin-12209,Trash Bin 12209,Atkritumu tvertne 12209,2636,12209,1,1
+single-trash-bin-12211,Trash Bin 12211,Atkritumu tvertne 12211,2654,12211,1,1
+single-trash-bin-12212,Trash Bin 12212,Atkritumu tvertne 12212,2659,12212,1,1
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10456,14202.11.1,1,1
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10568,14202.11.2,2,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10566,14202.11.3,3,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10454,14202.12.1,4,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10561,14202.12.2,5,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10449,14202.12.3,6,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10452,14202.13.1,7,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10550,14202.13.2,8,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10447,14202.13.3,9,0
+square-planters,Square Planters,Kvadrāta formas augu kaste 14202,10424,14202.14.1,10,0
+table-25101,Table 25101,Galds 25101,4531,25101,1,1
+table-25101,Table 25101,Galds 25101,3058,25101.W,2,0
+table-25104,Table 25104,Galdi 25104,2913,25104,1,1
+table-25104,Table 25104,Galdi 25104,14559,25104.60,2,0
+table-25104,Table 25104,Galdi 25104,2908,25104.STAND,3,0
+table-25104,Table 25104,Galdi 25104,2106,25104.STAND.60,4,0
+table-25106,Table 25106,Galds 25106,14718,25106,1,1
+table-25106,Table 25106,Galds 25106,14665,25106.150,2,0
+table-25108,Table 25108,Galds 25108,19015,25108.BASIC,1,1
+table-25108,Table 25108,Galds 25108,15440,25108.SET,2,0
+table-25108,Table 25108,Galds 25108,18996,25108.JUNIOR,3,0
+table-25108,Table 25108,Galds 25108,18981,25108.W-CHAIR,4,0
+trash-bin-12206,Trash Bin 12206,Atkritumu tvertne 12206,6227,12206,1,1
+trash-bin-12206,Trash Bin 12206,Atkritumu tvertne 12206,2595,12206.L,2,0
+trash-bin-12208,Trash Bin 12208,Atkritumu tvertne 12208,6256,12208,1,1
+trash-bin-12208,Trash Bin 12208,Atkritumu tvertne 12208,2619,12208.L,2,0
+trash-bin-12213,Trash Bin 12213,Atkritumu tvertne 12213,15168,12213.PET,1,1
+trash-bin-12213,Trash Bin 12213,Atkritumu tvertne 12213,15182,12213.RECYCLE,2,0
+trash-bin-12213,Trash Bin 12213,Atkritumu tvertne 12213,6608,12213,3,0
+trash-bin-12213,Trash Bin 12213,Atkritumu tvertne 12213,6277,12213.W,4,0
+trunk-guards,Trunk guards,Stumbra aizsargi,12746,18101,1,1
+trunk-guards,Trunk guards,Stumbra aizsargi,8154,18102,2,0

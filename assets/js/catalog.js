@@ -10,8 +10,9 @@ import { known, sync as syncStore, ensureCss } from './store.js';
 
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="${siteUrl('assets/img/site/icons.svg')}#${name}"/></svg>`;
-const MAT_ORDER = ['steel', 'stainless', 'pine', 'tropical', 'corten', 'wood', 'concrete'];
+const MAT_ORDER = ['steel', 'stainless', 'aluminium', 'pine', 'tropical', 'corten', 'wood', 'concrete'];
 const matLabel = (m) => { const k = 'mat.' + m; const s = t(k); return s === k ? m.charAt(0).toUpperCase() + m.slice(1) : s; };
+const canHover = () => typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 // ---------------------------------------------------------------------------- data
 async function loadProducts() {
@@ -48,12 +49,26 @@ function img(path, meta, opts) {
 }
 
 function familyCode(fam, prod) {
-  const m = tr(fam && fam.name).match(/\d{5}/) || String((prod && prod.sku) || '').match(/\d{5}/);
-  return m ? m[0] : String((prod && prod.sku) || '').split('.')[0];
+  const sku = String((prod && prod.sku) || '').trim();
+  const famName = tr(fam && fam.name);
+  if (sku && (!fam || (fam.configs || []).length <= 1 || famName.includes(sku))) {
+    const mSku = sku.match(/\d{4,6}(?:\.[A-Za-z0-9-]+)*/);
+    if (mSku) return mSku[0];
+  }
+  const m = famName.match(/\d{4,6}(?:\.[A-Za-z0-9-]+)*/) || sku.match(/\d{4,6}(?:\.[A-Za-z0-9-]+)*/);
+  return m ? m[0] : sku.split('.')[0];
 }
 function familyTitle(fam, prod, code) {
   const full = tr(fam ? fam.name : prod.name);
-  const rest = full.replace(code, '').replace(/\s{2,}/g, ' ').replace(/^[\s.\-–]+|[\s.\-–]+$/g, '');
+  let rest = full;
+  if (code) {
+    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    rest = rest.replace(new RegExp('\\b' + escaped + '(?:\\.[A-Za-z0-9-]+)*\\b', 'gi'), '');
+  }
+  // strip any stray full code token (prevents "Table .SOLAR" or duplicate ".WORKSTATION")
+  rest = rest.replace(/\b\d{4,6}(?:\.[A-Za-z0-9-]+)+\b/g, (tok) => (code && code.toUpperCase().includes(tok.toUpperCase()) ? '' : tok));
+  rest = rest.replace(/\s{2,}/g, ' ').replace(/^[\s.\-–·]+|[\s.\-–·]+$/g, '');
+  if (!rest) rest = full.replace(/\b\d{4,6}\.?/g, '').replace(/\s{2,}/g, ' ').replace(/^[\s.\-–·]+|[\s.\-–·]+$/g, '');
   return rest || full;
 }
 
@@ -94,6 +109,30 @@ function buildCards(cat, data) {
       const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
       return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib);
     });
+    const totalConfigs = fam ? (fam.configs || []).length || prods.length : 1;
+    // On solar-furniture, expand partial families so each solar product shows its own name, "Solar" label and exact price
+    if (cat.id === 'solar-furniture' && fam && prods.length < totalConfigs) {
+      const fi = famOrder.indexOf(fid);
+      prods.forEach((p, idx) => {
+        const pCode = familyCode(null, p);
+        const cfg = tr(p.config_label);
+        const baseTitle = familyTitle(null, p, pCode);
+        const title = cfg && !/^\d+$/.test(cfg) && !baseTitle.toLowerCase().includes(cfg.toLowerCase())
+          ? `${baseTitle} · ${cfg}`
+          : baseTitle;
+        const pPrice = Number(p.price_from_eur) || null;
+        cards.push({
+          id: 'p:' + p.id, fam: null, prods: [p], def: p, code: pCode, title,
+          totalConfigs: 1, isSubset: true,
+          min: pPrice,
+          mats: new Set(p.materials || []),
+          others: new Set((p.categories || []).filter((c) => c !== cat.id)),
+          rank: (fi === -1 ? 500 + seq : fi) + idx * 0.01,
+        });
+        seq++;
+      });
+      return;
+    }
     const def = (fam && prods.find((p) => p.id === fam.default_product_id)) || prods.find((p) => p.is_default_config) || prods[0];
     const code = familyCode(fam, def);
     const prices = prods.map((p) => Number(p.price_from_eur)).filter((x) => x > 0);
@@ -101,12 +140,14 @@ function buildCards(cat, data) {
     prods.forEach((p) => (p.materials || []).forEach((m) => mats.add(m)));
     const others = new Set();
     prods.forEach((p) => (p.categories || []).forEach((c) => { if (c !== cat.id) others.add(c); }));
-    const fi = famOrder.indexOf(fid);
+    let fi = famOrder.indexOf(fid);
+    // Prefer standard litter bin 12206 over 12213.PET as lead visual for trash-bins (R01#7)
+    if (cat.id === 'trash-bins' && fid === 'trash-bin-12206') fi = -1;
     cards.push({
       id: fid, fam, prods, def, code, title: familyTitle(fam, def, code),
-      totalConfigs: fam ? (fam.configs || []).length || prods.length : 1,
+      totalConfigs, isSubset: prods.length < totalConfigs,
       min: prices.length ? Math.min(...prices) : null,
-      mats, others, rank: fi === -1 ? 500 + seq : fi,
+      mats, others, rank: fi === -1 && cat.id !== 'trash-bins' ? 500 + seq : (fi === -1 ? -1 : fi),
     });
     seq++;
   });
@@ -114,12 +155,15 @@ function buildCards(cat, data) {
 }
 
 // ---------------------------------------------------------------------------- category page
-const state = { cat: null, categories: [], data: null, cards: [], mats: new Set(), types: new Set(), sort: 'featured' };
+const state = { cat: null, categories: [], data: null, cards: [], mats: new Set(), types: new Set(), styles: new Set(), sort: 'featured' };
+const cortenImgCache = new Map();
+const cortenPriceCache = new Map();
 
 function readUrlState() {
   const p = new URLSearchParams(location.search);
   state.mats = new Set((p.get('m') || '').split(',').filter(Boolean));
   state.types = new Set((p.get('t') || '').split(',').filter(Boolean));
+  state.styles = new Set();
   state.sort = p.get('sort') || 'featured';
 }
 function writeUrlState() {
@@ -127,8 +171,12 @@ function writeUrlState() {
   const set = (k, v) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
   set('m', [...state.mats].join(','));
   set('t', [...state.types].join(','));
+  set('st', '');
   set('sort', state.sort !== 'featured' ? state.sort : '');
   history.replaceState(history.state, '', u);
+  if (state.cat && state.cat.slug) {
+    try { sessionStorage.setItem('mf_cat_qs_' + state.cat.slug, u.search); } catch (e) {}
+  }
 }
 
 function matches(p) {
@@ -162,27 +210,123 @@ function visibleCards() {
   return out.sort(by);
 }
 
+function findCortenImage(card) {
+  const p = card.lead;
+  const pools = [p, ...(card.prods || []).filter((x) => x !== p)];
+  for (const cand of pools) {
+    const imgs = cand.images || [];
+    const metas = cand.image_meta || [];
+    const idx = imgs.findIndex((src) => /corten/i.test(String(src || '')));
+    if (idx !== -1) return { src: imgs[idx], meta: metas[idx] || null };
+    const mIdx = metas.findIndex((m) => m && /corten/i.test(String(m.base || '')));
+    if (mIdx !== -1) return { src: imgs[mIdx] || '', meta: metas[mIdx] };
+  }
+  const cached = cortenImgCache.get(card.id);
+  if (cached && cached !== 'none') return { src: cached, meta: null };
+  return null;
+}
+
+async function resolveCortenCardImages(grid, list) {
+  if (!state.mats.has('corten')) return;
+  for (const c of list) {
+    const hasImg = !!findCortenImage(c);
+    const needImg = !hasImg && !cortenImgCache.has(c.id);
+    const needPrice = !cortenPriceCache.has(c.id);
+    if (!needImg && !needPrice) continue;
+    const pools = [c.lead, ...(c.prods || []).filter((x) => x !== c.lead)];
+    let foundImg = '';
+    let minCorten = 0;
+    for (const cand of pools) {
+      if (!cand || !cand.slug) continue;
+      const full = await getJSON('data/p/' + cand.slug);
+      if (!full) continue;
+      if (needImg && !foundImg) {
+        const vHit = (full.variations || []).find((v) => /corten/i.test(String(v.sku || '')) && /corten/i.test(String(v.image || '')));
+        if (vHit && vHit.image) foundImg = vHit.image;
+        else {
+          const iHit = (full.images || []).find((src) => /corten/i.test(String(src || '')));
+          if (iHit) foundImg = iHit;
+        }
+      }
+      for (const v of (full.variations || [])) {
+        if (/corten/i.test(String(v.sku || '')) && Number(v.price_eur) > 0) {
+          const vp = Number(v.price_eur);
+          if (!minCorten || vp < minCorten) minCorten = vp;
+        }
+      }
+    }
+    if (foundImg || !cortenImgCache.has(c.id)) cortenImgCache.set(c.id, foundImg || 'none');
+    cortenPriceCache.set(c.id, minCorten || 0);
+    if (state.mats.has('corten')) {
+      const li = grid.querySelector(`[data-card-id="${CSS.escape(c.id)}"]`);
+      if (!li) continue;
+      if (foundImg) {
+        const mainImg = li.querySelector('.p-card__main');
+        if (mainImg) {
+          mainImg.removeAttribute('srcset');
+          mainImg.src = siteUrl(foundImg);
+          const hov = li.querySelector('.p-card__hover');
+          if (hov) hov.remove();
+        }
+      }
+      if (minCorten > 0) {
+        const b = li.querySelector('.price b');
+        if (b) b.textContent = price(minCorten);
+        else {
+          const pr = li.querySelector('.price');
+          if (pr) pr.innerHTML = `${esc(t('price.from'))} <b>${esc(price(minCorten))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span>`;
+        }
+      }
+    }
+  }
+}
+
 function cardHtml(c, i, feature) {
   const p = c.lead;
   const metaList = p.image_meta || [];
-  const href = urls.product(p, state.cat.slug);
-  const hasHover = (p.images || []).length > 1;
-  const configs = c.totalConfigs > 1 ? tn('cat.configs', 'cat.config1', c.totalConfigs) : (tr(p.config_label) && !/^\d+$/.test(tr(p.config_label)) && tr(p.config_label) !== c.code ? tr(p.config_label) : '');
+  let href = urls.product(p, state.cat.slug);
+  let mainSrc = p.images && p.images[0];
+  let mainMeta = metaList[0];
+  let hoverSrc = p.images && p.images[1];
+  let hoverMeta = metaList[1];
+  if (state.mats.has('corten')) {
+    href += (href.includes('?') ? '&' : '?') + 'mat=corten';
+    const cortenHit = findCortenImage(c);
+    if (cortenHit) {
+      mainSrc = cortenHit.src;
+      mainMeta = cortenHit.meta;
+      hoverSrc = null;
+      hoverMeta = null;
+    }
+  }
+  const hasHover = canHover() && !!hoverSrc;
+  let configs = '';
+  if (c.isSubset && c.prods.length > 1 && c.hits < c.totalConfigs) {
+    configs = tn('cat.inCategoryCount', 'cat.inCategoryCount1', c.hits);
+  } else if (c.totalConfigs > 1 && !c.isSubset) {
+    configs = tn('cat.configs', 'cat.config1', c.totalConfigs);
+  } else if (!c.isSubset) {
+    const lbl = tr(p.config_label);
+    if (lbl && !/^\d+$/.test(lbl) && lbl !== c.code) configs = lbl;
+  }
+  const spec = p.key_spec ? tr(p.key_spec) : '';
+  const shownPrice = (state.mats.has('corten') && cortenPriceCache.get(c.id)) || c.minShown;
   const sizes = feature ? '(max-width: 760px) 100vw, 50vw' : '(max-width: 600px) 50vw, (max-width: 1100px) 33vw, 25vw';
   const eager = i < 2 ? 'eager' : false;
-  const mats = [...c.mats].sort((a, b) => MAT_ORDER.indexOf(a) - MAT_ORDER.indexOf(b)).filter((m) => m !== 'concrete' && m !== 'stainless').slice(0, 3);
-  return `<li class="cat-grid__item${feature ? ' cat-grid__item--feature' : ''}" style="--i:${Math.min(i, 8)}">
+  const mats = [...c.mats].sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99)).filter((m) => m !== 'concrete').slice(0, 3);
+  return `<li class="cat-grid__item${feature ? ' cat-grid__item--feature' : ''}" data-card-id="${esc(c.id)}" style="--i:${Math.min(i, 8)}">
     <article class="cat-card">
       <a class="p-card cat-card__link" href="${esc(href)}">
         <div class="stage p-card__media cat-card__media">
-          ${img(p.images && p.images[0], metaList[0], { cls: 'stage__img p-card__main', w: feature ? 960 : 480, sizes, eager, alt: tr(p.name) })}
-          ${hasHover ? img(p.images[1], metaList[1], { cls: 'stage__img p-card__hover', w: feature ? 960 : 480, sizes, alt: '' }) : ''}
+          ${img(mainSrc, mainMeta, { cls: 'stage__img p-card__main', w: feature ? 960 : 480, sizes, eager, alt: tr(p.name) })}
+          ${hasHover ? img(hoverSrc, hoverMeta, { cls: 'stage__img p-card__hover', w: feature ? 960 : 480, sizes, alt: '' }) : ''}
         </div>
         <div class="p-card__body cat-card__body">
-          <span class="code p-card__code cat-card__code">${esc(c.code)}</span>
+          <span class="code p-card__code cat-card__code">${esc(c.code).replace(/\./g, '.<wbr>')}</span>
           <span class="p-card__name cat-card__name">${esc(c.title)}</span>
           ${configs ? `<span class="p-card__meta cat-card__meta">${esc(configs)}${mats.length ? ` <span aria-hidden="true">·</span> ${esc(mats.map(matLabel).join(', '))}` : ''}</span>` : (mats.length ? `<span class="p-card__meta cat-card__meta">${esc(mats.map(matLabel).join(', '))}</span>` : '')}
-          ${c.minShown ? `<span class="price">${esc(t('price.from'))} <b>${esc(price(c.minShown))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : `<span class="price">${esc(t('price.onRequest'))}</span>`}
+          ${spec ? `<span class="p-card__meta cat-card__spec">${esc(spec)}</span>` : ''}
+          ${shownPrice ? `<span class="price">${esc(t('price.from'))} <b>${esc(price(shownPrice))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : `<span class="price">${esc(t('price.onRequest'))}</span>`}
         </div>
       </a>
       <button type="button" class="icon-btn p-card__action cat-card__wish" data-mf-wish="${esc(p.id)}" aria-pressed="false" aria-label="${esc(t('wish.add'))}">${icon('heart')}</button>
@@ -198,8 +342,8 @@ function renderToolbar(root) {
   const all = state.cards.flatMap((c) => c.prods);
   const matCount = {};
   all.forEach((p) => (p.materials || []).forEach((m) => { matCount[m] = (matCount[m] || 0) + 1; }));
-  // a material every product has filters nothing: leave it out (unless the visitor already selected it)
-  const mats = Object.keys(matCount).filter((m) => matCount[m] < all.length || state.mats.has(m))
+  // Keep Steel / Carbon steel visible alongside Stainless steel when both metals exist in the category (R03#6)
+  const mats = Object.keys(matCount).filter((m) => matCount[m] < all.length || state.mats.has(m) || (m === 'steel' && matCount.stainless && matCount.stainless < all.length))
     .sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99));
   const typeCount = {};
   all.forEach((p) => (p.categories || []).forEach((c) => { if (c !== state.cat.id) typeCount[c] = (typeCount[c] || 0) + 1; }));
@@ -217,6 +361,10 @@ function renderToolbar(root) {
   }
   box.innerHTML = html;
   box.hidden = !html;
+  box.querySelectorAll('.cat-filter__chips .cat-chip[aria-pressed="true"]').forEach((el) => {
+    const p = el.parentElement;
+    if (p) p.scrollLeft = Math.max(0, el.offsetLeft - 8);
+  });
   const sel = root.querySelector('[data-cat-sort]');
   sel.innerHTML = [['featured', 'cat.sort.featured'], ['price-asc', 'cat.sort.priceAsc'], ['price-desc', 'cat.sort.priceDesc'], ['code', 'cat.sort.code']]
     .map(([v, k]) => `<option value="${v}"${state.sort === v ? ' selected' : ''}>${esc(t(k))}</option>`).join('');
@@ -226,38 +374,42 @@ function renderGrid(root, animate) {
   const list = visibleCards();
   const grid = root.querySelector('[data-cat-grid]');
   const filtered = state.mats.size || state.types.size;
-  const featureOn = !filtered && state.sort === 'featured' && list.length >= 4;
+  // Disable 2x2 feature card when (count - 1) % 4 === 1 (e.g. benches: 10 families) to prevent a lone orphan card (R09#7)
+  const featureOn = !filtered && state.sort === 'featured' && list.length >= 4 && ((list.length - 1) % 4 !== 1);
   grid.innerHTML = list.map((c, i) => cardHtml(c, i, featureOn && i === 0)).join('');
   grid.classList.toggle('is-animating', !!animate);
   const total = state.cards.length;
+  const allSingle = total > 0 && state.cards.every((c) => c.totalConfigs === 1);
   const status = root.querySelector('[data-cat-status]');
-  status.textContent = filtered ? t('cat.showing', { n: list.length, total }) : tn('cat.families', 'cat.family1', total);
+  status.textContent = filtered ? t('cat.showing', { n: list.length, total }) : (allSingle ? tn('cat.items', 'cat.item1', total) : tn('cat.families', 'cat.family1', total));
   const empty = root.querySelector('[data-cat-empty]');
   empty.hidden = list.length > 0;
   root.querySelector('[data-cat-clear]').hidden = !filtered;
+  const endEl = root.querySelector('.cat-toolbar__end');
+  if (endEl) endEl.classList.toggle('is-filtered', !!filtered);
   syncStore(grid);
+  if (state.mats.has('corten')) resolveCortenCardImages(grid, list);
 }
 
 /** Hero: title, lead and image render as soon as categories.json is in (LCP); the facts fill in later. */
 function renderHero(root) {
   const c = state.cat;
-  const idx = state.categories.findIndex((x) => x.id === c.id) + 1;
-  const n = state.categories.length;
   const heroEl = root.querySelector('[data-cat-hero]');
   heroEl.removeAttribute('aria-busy');
   // already painted by the inline bootstrap in category.html: keep that DOM (same markup), only the facts update later
   if (heroEl.dataset.slug === c.slug && heroEl.dataset.heroLang === lang() && heroEl.querySelector('.cat-hero__title')) return;
   heroEl.dataset.slug = c.slug;
   heroEl.dataset.heroLang = lang();
+  const lead = lang() === 'lv' ? ((c.description && c.description.lv) || '') : tr(c.description);
+  const showMore = lead && matchMedia('(max-width:760px)').matches && lead.length > 90;
   heroEl.innerHTML = `
     <div class="cat-hero__text">
-      <p class="cat-hero__index"><span class="cat-hero__kicker t-caps">${esc(t('cat.categoryLabel'))}</span><span class="code">${String(idx).padStart(2, '0')}</span><span class="cat-hero__of">${esc(t('cat.of'))} ${String(n).padStart(2, '0')}</span></p>
       <h1 class="cat-hero__title">${esc(tr(c.name))}</h1>
-      ${tr(c.description) ? `<p class="t-lead cat-hero__lead">${esc(tr(c.description))}</p>` : ''}
+      ${lead ? `<p class="t-lead cat-hero__lead">${esc(lead)}</p><button type="button" class="link cat-hero__more" aria-expanded="false"${showMore ? '' : ' hidden'}>${esc(t('cat.readMore'))}</button>` : ''}
       <dl class="facts cat-hero__facts" data-cat-facts>${factsHtml()}</dl>
     </div>
     <div class="stage cat-hero__media">
-      ${img(c.image, c.image_meta, { cls: 'stage__img', w: 960, sizes: '(max-width: 760px) 100vw, 40vw', eager: true, alt: tr(c.image_meta && c.image_meta.alt) || tr(c.name), width: 1200, height: 900 })}
+      ${img(c.image, c.image_meta, { cls: 'stage__img', w: 960, sizes: '(max-width: 760px) 96px, 32vw', eager: true, alt: tr(c.image_meta && c.image_meta.alt) || tr(c.name), width: 1200, height: 900 })}
     </div>`;
 }
 /** Phones clamp the category text to 4 lines: add "Read more" only when the text is really cut (R3-7). */
@@ -272,12 +424,15 @@ function leadToggle(root) {
       btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'link cat-hero__more';
+      lead.after(btn);
+    }
+    if (!btn.__mfBound) {
+      btn.__mfBound = true;
       btn.addEventListener('click', () => {
         const open = lead.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', String(open));
         btn.textContent = open ? t('cat.readLess') : t('cat.readMore');
       });
-      lead.after(btn);
     }
     btn.hidden = false;
     btn.setAttribute('aria-expanded', String(lead.classList.contains('is-open')));
@@ -288,10 +443,11 @@ function leadToggle(root) {
 function factsHtml() {
   const ready = !!state.data;
   const all = ready ? state.cards.flatMap((x) => x.prods) : [];
+  const allSingle = ready && state.cards.length > 0 && state.cards.every((c) => c.totalConfigs === 1);
   const min = ready ? categoryMin(state.cat, state.cards) : null;
   const v = (x) => (ready ? x : '<span class="skeleton">00</span>');
   return `<div class="facts__item"><dt class="facts__label">${esc(t('cat.products'))}</dt><dd class="facts__value">${v(all.length)}</dd></div>
-    <div class="facts__item"><dt class="facts__label">${esc(t('cat.familiesLabel'))}</dt><dd class="facts__value">${v(state.cards.length)}</dd></div>
+    ${allSingle ? '' : `<div class="facts__item"><dt class="facts__label">${esc(t('cat.familiesLabel'))}</dt><dd class="facts__value">${v(state.cards.length)}</dd></div>`}
     ${!ready || min ? `<div class="facts__item"><dt class="facts__label">${esc(t('cat.fromLabel'))}</dt><dd class="facts__value">${ready ? esc(price(min)) : v('')}</dd></div>` : ''}`;
 }
 function renderFacts(root) {
@@ -302,8 +458,8 @@ function renderFacts(root) {
 function renderSwitch(root) {
   const nav = root.querySelector('[data-cat-switch]');
   nav.innerHTML = `<ul class="cat-switch__list no-scrollbar">` +
-    state.categories.map((c) => `<li><a class="chip chip--sm cat-switch__chip" href="${esc(urls.category(c))}"${c.id === state.cat.id ? ' aria-current="true"' : ''}>${esc(tr(c.name))}</a></li>`).join('') +
-    `<li><a class="chip chip--sm cat-switch__chip cat-switch__all" href="${esc(urls.categories())}">${esc(t('nav.allCategories'))}</a></li></ul>`;
+    state.categories.map((c) => `<li><a class="cat-switch__chip" href="${esc(urls.category(c))}"${c.id === state.cat.id ? ' aria-current="true"' : ''}>${esc(tr(c.name))}</a></li>`).join('') +
+    `<li><a class="cat-switch__chip cat-switch__all" href="${esc(urls.categories())}">${esc(t('nav.allCategories'))}</a></li></ul>`;
   const cur = nav.querySelector('[aria-current="true"]');
   const list = nav.querySelector('.cat-switch__list');
   if (list) {
@@ -320,6 +476,9 @@ function renderSwitch(root) {
 
 function renderNotFound(root) {
   document.title = t('cat.notFound') + ' · Metalfabrik';
+  let rb = document.querySelector('meta[name="robots"]');
+  if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb); }
+  rb.content = 'noindex, follow';
   root.querySelector('[data-cat-hero]').innerHTML = `<div class="cat-hero__text"><h1 class="cat-hero__title">${esc(t('cat.notFound'))}</h1>
     <p><a class="btn" href="${esc(urls.categories())}">${esc(t('nav.allCategories'))} ${icon('arrow-right', 'icon--move')}</a></p></div>`;
   root.querySelector('[data-cat-body]').hidden = true;
@@ -329,7 +488,13 @@ function renderNotFound(root) {
 function setMeta(c) {
   document.title = `${tr(c.name)} · ${t('nav.streetFurniture')} · Metalfabrik`;
   const d = document.querySelector('meta[name="description"]');
-  if (d && tr(c.description)) d.setAttribute('content', tr(c.description).slice(0, 160));
+  const raw = lang() === 'lv'
+    ? ((c.description && c.description.lv) || t('cat.metaFallback', { name: tr(c.name) }))
+    : tr(c.description);
+  if (d && raw) {
+    const clean = raw.replace(/\s+/g, ' ').trim();
+    d.setAttribute('content', clean.length <= 155 ? clean : clean.slice(0, 155).replace(/\s+\S*$/, '') + '…');
+  }
 }
 
 async function initCategory(root) {
@@ -346,6 +511,7 @@ async function initCategory(root) {
     return;
   }
   rememberCategory(state.cat.slug);
+  try { sessionStorage.setItem('mf_cat_qs_' + state.cat.slug, location.search); } catch (e) {}
   setMeta(state.cat);
   forCategory(state.cat);
   renderHero(root);
@@ -366,7 +532,7 @@ async function initCategory(root) {
   root.addEventListener('click', (e) => {
     const b = e.target.closest('[data-filter]');
     if (b) {
-      const set = b.dataset.filter === 'm' ? state.mats : state.types;
+      const set = b.dataset.filter === 'm' ? state.mats : b.dataset.filter === 'st' ? state.styles : state.types;
       const v = b.dataset.value;
       if (set.has(v)) set.delete(v); else set.add(v);
       b.setAttribute('aria-pressed', set.has(v));
@@ -375,7 +541,7 @@ async function initCategory(root) {
       return;
     }
     if (e.target.closest('[data-cat-clear], [data-cat-clear2]')) {
-      state.mats.clear(); state.types.clear();
+      state.mats.clear(); state.types.clear(); state.styles.clear();
       writeUrlState(); renderToolbar(root); renderGrid(root, true);
       const first = root.querySelector('[data-filter]');
       if (first) first.focus();
@@ -408,7 +574,7 @@ async function initCategories(root) {
   const metaHtml = (c) => {
     const st = statOf(c);
     if (!st) return '<span class="skeleton">00 products · from €000</span>';
-    return `${esc(tn('cat.items', 'cat.item1', st.n))}${st.min ? ` · ${esc(t('price.from'))} <b>${esc(price(st.min))}</b>` : ''}`;
+    return `${esc(tn('cat.items', 'cat.item1', st.n))}${st.min ? ` · ${esc(t('price.from'))} <b>${esc(price(st.min))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span>` : ''}`;
   };
   const factsHtml = () => {
     const ids = new Set(cats.map((c) => c.id));
@@ -419,15 +585,18 @@ async function initCategories(root) {
   // the biggest category gets the large tile (count from categories.json, so tiles render before the product list)
   const feature = cats.reduce((b, c) => ((c.product_count || 0) > ((b && b.product_count) || -1) ? c : b), null);
   const ordered = [feature, ...cats.filter((c) => c !== feature)].filter(Boolean);
+  const setAllMeta = () => {
+    document.title = `${t('cat.allTitle')} · Metalfabrik`;
+    const d = document.querySelector('meta[name="description"]');
+    if (d) d.setAttribute('content', t('cat.allMeta'));
+  };
   const render = () => {
     root.querySelector('[data-cats-facts]').innerHTML = factsHtml();
     root.querySelector('[data-cats-grid]').innerHTML = ordered.map((c, i) => {
-      const idx = cats.indexOf(c) + 1;
       const big = i === 0;
       return `<li class="cats-grid__item${big ? ' cats-grid__item--feature' : ''}" style="--i:${Math.min(i, 8)}">
         <a class="cat-tile cats-tile" href="${esc(urls.category(c))}">
           <div class="stage cat-tile__media">${img(c.image, c.image_meta, { cls: 'stage__img', w: big ? 960 : 480, sizes: big ? '(max-width: 1100px) 100vw, 50vw' : '(max-width: 1100px) 50vw, 25vw', eager: i === 0 ? 'high' : i < 3 ? 'eager' : false, alt: '', width: 1200, height: 900 })}</div>
-          <span class="code cats-tile__idx" aria-hidden="true">${String(idx).padStart(2, '0')}</span>
           <div class="cat-tile__body">
             <div class="cats-tile__text">
               <h2 class="cat-tile__name">${esc(tr(c.name))}</h2>
@@ -437,13 +606,13 @@ async function initCategories(root) {
           </div>
         </a></li>`;
     }).join('');
-    document.title = `${t('cat.allTitle')} · Metalfabrik`;
+    setAllMeta();
   };
   const grid = root.querySelector('[data-cats-grid]');
   if (grid.dataset.booted === lang() && grid.children.length) {
     // tiles already painted by the inline bootstrap in categories.html (same markup): keep them, fill the numbers below
     root.querySelector('[data-cats-facts]').innerHTML = factsHtml();
-    document.title = `${t('cat.allTitle')} · Metalfabrik`;
+    setAllMeta();
   } else render();
   delete grid.dataset.booted;
   root.classList.add('is-ready');

@@ -83,12 +83,19 @@ p { text-wrap: wrap; }
 
 /* Reveal on scroll: add data-reveal (optionally style="--i:2" for stagger). layout.js toggles .is-in.
    Content is visible without JS: the hidden state only applies once <html class="js"> is set. */
-.js [data-reveal]:not(.is-in) { clip-path: inset(0 0 100% 0); }                     /* wipe in, never fade: text keeps full contrast */
-.js [data-reveal].is-in { clip-path: none; animation: mf-reveal var(--d-reveal) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
-@keyframes mf-reveal { from { clip-path: inset(0 0 100% 0); transform: translateY(18px); } to { clip-path: inset(0 0 0 0); transform: none; } }
+.js [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(12px); }
+.js [data-reveal].is-in { opacity: 1; transform: none; animation: mf-reveal 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes mf-reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  .js [data-reveal]:not(.is-in) { clip-path: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  .js [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
   .js [data-reveal].is-in { animation: none; }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  .chip[aria-pressed="true"], .chip[aria-checked="true"], .chip[aria-current="true"], .chip.is-selected, .chip:has(input:checked),
+  .swatch:has(input:checked) .swatch__img, .swatch.is-selected .swatch__img, .swatch[aria-pressed="true"] .swatch__img,
+  .check input:checked, .hero__tab[aria-selected="true"] { border-color: Highlight; outline: 2px solid Highlight; outline-offset: 2px; }
 }

@@ -1,843 +1,843 @@
 [
- {
-  "id": "bench-11221",
-  "name": {
-   "en": "Bench 11221",
-   "lv": "Soli 11221"
+  {
+    "id": "bench-11221",
+    "name": {
+      "en": "Bench 11221",
+      "lv": "Sols 11221"
+    },
+    "code": "11221",
+    "default_product_id": "bench-11221-01",
+    "configs": [
+      "bench-11221-00",
+      "bench-11221-01",
+      "bench-11221-02",
+      "bench-11221-03",
+      "bench-11221-11",
+      "bench-11221-12",
+      "bench-11221-13",
+      "bench-11221-14",
+      "11221-arena"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11221/"
   },
-  "code": "11221",
-  "default_product_id": "bench-11221-01",
-  "configs": [
-   "bench-11221-00",
-   "bench-11221-01",
-   "bench-11221-02",
-   "bench-11221-03",
-   "bench-11221-11",
-   "bench-11221-12",
-   "bench-11221-13",
-   "bench-11221-14",
-   "11221-arena"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11221/"
- },
- {
-  "id": "bench-11209",
-  "name": {
-   "en": "Bench 11209",
-   "lv": "Sols 11209"
+  {
+    "id": "bench-11209",
+    "name": {
+      "en": "Bench 11209",
+      "lv": "Sols 11209"
+    },
+    "code": "11209",
+    "default_product_id": "bench-11209-seat",
+    "configs": [
+      "bench-11209-seat",
+      "bench-11209"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11209/"
   },
-  "code": "11209",
-  "default_product_id": "bench-11209-seat",
-  "configs": [
-   "bench-11209-seat",
-   "bench-11209"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11209/"
- },
- {
-  "id": "planter-14204",
-  "name": {
-   "en": "Planter 14204",
-   "lv": "Augu kaste 14204"
+  {
+    "id": "planter-14204",
+    "name": {
+      "en": "Planter 14204",
+      "lv": "Augu kaste 14204"
+    },
+    "code": "14204",
+    "default_product_id": "planter-14204-set",
+    "configs": [
+      "planter-14204-set",
+      "planter-14204-tra",
+      "planter-14204-tri"
+    ],
+    "category": "planters",
+    "source": "https://metalfabrik.eu/category/planters/planter-14204/"
   },
-  "code": "14204",
-  "default_product_id": "planter-14204-set",
-  "configs": [
-   "planter-14204-set",
-   "planter-14204-tra",
-   "planter-14204-tri"
-  ],
-  "category": "planters",
-  "source": "https://metalfabrik.eu/category/planters/planter-14204/"
- },
- {
-  "id": "bench-11222",
-  "name": {
-   "en": "Bench 11222",
-   "lv": "Soli 11222"
+  {
+    "id": "bench-11222",
+    "name": {
+      "en": "Bench 11222",
+      "lv": "Sols 11222"
+    },
+    "code": "11222",
+    "default_product_id": "bench-11222-11",
+    "configs": [
+      "bench-11222-11",
+      "table-bench-11222-12",
+      "bench-11222-21",
+      "bench-11222-22",
+      "bench-11222-23",
+      "bench-11222-31",
+      "bench-11222-32",
+      "bench-11222-33",
+      "bench-11222-41",
+      "bench-11222-42",
+      "bench-11222-43"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11222/"
   },
-  "code": "11222",
-  "default_product_id": "bench-11222-11",
-  "configs": [
-   "bench-11222-11",
-   "table-bench-11222-12",
-   "bench-11222-21",
-   "bench-11222-22",
-   "bench-11222-23",
-   "bench-11222-31",
-   "bench-11222-32",
-   "bench-11222-33",
-   "bench-11222-41",
-   "bench-11222-42",
-   "bench-11222-43"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11222/"
- },
- {
-  "id": "11205-benches",
-  "name": {
-   "en": "Bench 11205",
-   "lv": "Soli 11205"
+  {
+    "id": "11205-benches",
+    "name": {
+      "en": "Bench 11205",
+      "lv": "Sols 11205"
+    },
+    "code": "11205",
+    "default_product_id": "bench-11205-basic",
+    "configs": [
+      "bench-11205-basic",
+      "11205-bench",
+      "11205-bench-65",
+      "11205-bench-65-steel",
+      "11205-bench-steel",
+      "bench-11205-seat",
+      "11205-seat-steel",
+      "bench-11205-steel",
+      "bar-bench-11205-stool",
+      "seating-11205-top-basic",
+      "seating-11205-top-steel"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/11205-benches/"
   },
-  "code": "11205",
-  "default_product_id": "bench-11205-basic",
-  "configs": [
-   "bench-11205-basic",
-   "11205-bench",
-   "11205-bench-65",
-   "11205-bench-65-steel",
-   "11205-bench-steel",
-   "bench-11205-seat",
-   "11205-seat-steel",
-   "bench-11205-steel",
-   "bar-bench-11205-stool",
-   "seating-11205-top-basic",
-   "seating-11205-top-steel"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/11205-benches/"
- },
- {
-  "id": "single-bike-rack-13218",
-  "name": {
-   "en": "Bike Rack 13218",
-   "lv": "Velonovietne 13218"
+  {
+    "id": "single-bike-rack-13218",
+    "name": {
+      "en": "Bike Rack 13218",
+      "lv": "Velonovietne 13218"
+    },
+    "code": "13218",
+    "default_product_id": "bike-rack-13218",
+    "configs": [
+      "bike-rack-13218"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13218",
-  "default_product_id": "bike-rack-13218",
-  "configs": [
-   "bike-rack-13218"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "bike-rack-13217",
-  "name": {
-   "en": "Bike Rack 13217",
-   "lv": "Velonovietne 13217"
+  {
+    "id": "bike-rack-13217",
+    "name": {
+      "en": "Bike Rack 13217",
+      "lv": "Velonovietne 13217"
+    },
+    "code": "13217",
+    "default_product_id": "single-sided-bike-rack-13217-1",
+    "configs": [
+      "single-sided-bike-rack-13217-1",
+      "double-sided-bike-rack-13217-2"
+    ],
+    "category": "bike-racks",
+    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13217/"
   },
-  "code": "13217",
-  "default_product_id": "single-sided-bike-rack-13217-1",
-  "configs": [
-   "single-sided-bike-rack-13217-1",
-   "double-sided-bike-rack-13217-2"
-  ],
-  "category": "bike-racks",
-  "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13217/"
- },
- {
-  "id": "table-25108",
-  "name": {
-   "en": "Table 25108",
-   "lv": "Galds 25108"
+  {
+    "id": "table-25108",
+    "name": {
+      "en": "Table 25108",
+      "lv": "Galds 25108"
+    },
+    "code": "25108",
+    "default_product_id": "table-25108",
+    "configs": [
+      "table-25108",
+      "table-set-25108",
+      "picnic-set-25108-junior",
+      "table-set-25108-w-chair-access"
+    ],
+    "category": "picnic-tables",
+    "source": "https://metalfabrik.eu/category/picnic-tables/table-25108/"
   },
-  "code": "25108",
-  "default_product_id": "table-25108",
-  "configs": [
-   "table-25108",
-   "table-set-25108",
-   "picnic-set-25108-junior",
-   "table-set-25108-w-chair-access"
-  ],
-  "category": "picnic-tables",
-  "source": "https://metalfabrik.eu/category/picnic-tables/table-25108/"
- },
- {
-  "id": "single-25106-workstation",
-  "name": {
-   "en": "SOLAR WORKSTATION",
-   "lv": "Darba vieta 25106.WORKSTATION"
+  {
+    "id": "single-25106-workstation",
+    "name": {
+      "en": "Solar workstation",
+      "lv": "Darba vieta 25106.WORKSTATION"
+    },
+    "code": "25106",
+    "default_product_id": "25106-workstation",
+    "configs": [
+      "25106-workstation"
+    ],
+    "category": "solar-furniture"
   },
-  "code": "25106",
-  "default_product_id": "25106-workstation",
-  "configs": [
-   "25106-workstation"
-  ],
-  "category": "solar-furniture"
- },
- {
-  "id": "single-table-25106-solar",
-  "name": {
-   "en": "Table 25206.SOLAR",
-   "lv": "Galds 25206.SOLAR"
+  {
+    "id": "single-table-25106-solar",
+    "name": {
+      "en": "Table 25206.SOLAR",
+      "lv": "Galds 25206.SOLAR"
+    },
+    "code": "25206",
+    "default_product_id": "table-25106-solar",
+    "configs": [
+      "table-25106-solar"
+    ],
+    "category": "picnic-tables"
   },
-  "code": "25206",
-  "default_product_id": "table-25106-solar",
-  "configs": [
-   "table-25106-solar"
-  ],
-  "category": "picnic-tables"
- },
- {
-  "id": "bench-11210",
-  "name": {
-   "en": "Bench 11210",
-   "lv": "Soli 11210"
+  {
+    "id": "bench-11210",
+    "name": {
+      "en": "Bench 11210",
+      "lv": "Sols 11210"
+    },
+    "code": "11210",
+    "default_product_id": "bench-11210-80",
+    "configs": [
+      "bench-11210-80",
+      "bench-11210-150",
+      "bench-11210-220",
+      "bench-11210-bench-80",
+      "bench-11210-bench-150",
+      "bench-11210-bench-220",
+      "bench-11210-round",
+      "bench-11210-solar",
+      "bench-11210-solar-bench",
+      "side-table-11210-table",
+      "round-table-11210-table-d30"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11210/"
   },
-  "code": "11210",
-  "default_product_id": "bench-11210-80",
-  "configs": [
-   "bench-11210-80",
-   "bench-11210-150",
-   "bench-11210-220",
-   "bench-11210-bench-80",
-   "bench-11210-bench-150",
-   "bench-11210-bench-220",
-   "bench-11210-round",
-   "bench-11210-solar",
-   "bench-11210-solar-bench",
-   "side-table-11210-table",
-   "round-table-11210-table-d30"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11210/"
- },
- {
-  "id": "bench-11208",
-  "name": {
-   "en": "Bench 11208",
-   "lv": "Soli 11208"
+  {
+    "id": "bench-11208",
+    "name": {
+      "en": "Bench 11208",
+      "lv": "Sols 11208"
+    },
+    "code": "11208",
+    "default_product_id": "11208-basic",
+    "configs": [
+      "11208-basic",
+      "11208-bench",
+      "11208-bench-60",
+      "11208-seat"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11208/"
   },
-  "code": "11208",
-  "default_product_id": "11208-basic",
-  "configs": [
-   "11208-basic",
-   "11208-bench",
-   "11208-bench-60",
-   "11208-seat"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11208/"
- },
- {
-  "id": "trash-bin-12213",
-  "name": {
-   "en": "Trash Bin 12213",
-   "lv": "Atkritumu tvertne 12213"
+  {
+    "id": "trash-bin-12213",
+    "name": {
+      "en": "Trash Bin 12213",
+      "lv": "Atkritumu tvertne 12213"
+    },
+    "code": "12213",
+    "default_product_id": "dog-waste-bin-12213-pet",
+    "configs": [
+      "dog-waste-bin-12213-pet",
+      "recycling-bin-12213-recycle",
+      "trash-bin-12213",
+      "wall-mounted-trash-bin-12213-w"
+    ],
+    "category": "trash-bins",
+    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12213/"
   },
-  "code": "12213",
-  "default_product_id": "dog-waste-bin-12213-pet",
-  "configs": [
-   "dog-waste-bin-12213-pet",
-   "recycling-bin-12213-recycle",
-   "trash-bin-12213",
-   "wall-mounted-trash-bin-12213-w"
-  ],
-  "category": "trash-bins",
-  "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12213/"
- },
- {
-  "id": "table-25106",
-  "name": {
-   "en": "Table 25106",
-   "lv": "Galds 25106"
+  {
+    "id": "table-25106",
+    "name": {
+      "en": "Table 25106",
+      "lv": "Galds 25106"
+    },
+    "code": "25106",
+    "default_product_id": "table-25106-220",
+    "configs": [
+      "table-25106-220",
+      "table-25106-150"
+    ],
+    "category": "picnic-tables",
+    "source": "https://metalfabrik.eu/category/picnic-tables/table-25106/"
   },
-  "code": "25106",
-  "default_product_id": "table-25106-220",
-  "configs": [
-   "table-25106-220",
-   "table-25106-150"
-  ],
-  "category": "picnic-tables",
-  "source": "https://metalfabrik.eu/category/picnic-tables/table-25106/"
- },
- {
-  "id": "table-25104",
-  "name": {
-   "en": "Table 25104",
-   "lv": "Galdi 25104"
+  {
+    "id": "table-25104",
+    "name": {
+      "en": "Table 25104",
+      "lv": "Galdi 25104"
+    },
+    "code": "25104",
+    "default_product_id": "table-25104",
+    "configs": [
+      "table-25104",
+      "table-25104-60",
+      "table-25104-stand",
+      "table-25104-stand-60"
+    ],
+    "category": "picnic-tables",
+    "source": "https://metalfabrik.eu/category/picnic-tables/table-25104/"
   },
-  "code": "25104",
-  "default_product_id": "table-25104",
-  "configs": [
-   "table-25104",
-   "table-25104-60",
-   "table-25104-stand",
-   "table-25104-stand-60"
-  ],
-  "category": "picnic-tables",
-  "source": "https://metalfabrik.eu/category/picnic-tables/table-25104/"
- },
- {
-  "id": "trunk-guards",
-  "name": {
-   "en": "Trunk guards",
-   "lv": "Stumbra aizsargi"
+  {
+    "id": "trunk-guards",
+    "name": {
+      "en": "Trunk guards",
+      "lv": "Stumbra aizsargi"
+    },
+    "code": "18101",
+    "default_product_id": "trunk-guard-bike-rack-18101",
+    "configs": [
+      "trunk-guard-bike-rack-18101",
+      "trunk-guard-18102"
+    ],
+    "category": "tree-guards",
+    "source": "https://metalfabrik.eu/category/tree-guards/trunk-guards/"
   },
-  "code": "18101",
-  "default_product_id": "trunk-guard-bike-rack-18101",
-  "configs": [
-   "trunk-guard-bike-rack-18101",
-   "trunk-guard-18102"
-  ],
-  "category": "tree-guards",
-  "source": "https://metalfabrik.eu/category/tree-guards/trunk-guards/"
- },
- {
-  "id": "single-modular-barrier-22102",
-  "name": {
-   "en": "Modular Barrier 22102",
-   "lv": "Modulārā barjera 22102"
+  {
+    "id": "single-modular-barrier-22102",
+    "name": {
+      "en": "Modular Barrier 22102",
+      "lv": "Modulārā barjera 22102"
+    },
+    "code": "22102",
+    "default_product_id": "modular-barrier-22102",
+    "configs": [
+      "modular-barrier-22102"
+    ],
+    "category": "barriers"
   },
-  "code": "22102",
-  "default_product_id": "modular-barrier-22102",
-  "configs": [
-   "modular-barrier-22102"
-  ],
-  "category": "barriers"
- },
- {
-  "id": "scooter-bike-rack-13208",
-  "name": {
-   "en": "Scooter/Bike Rack 13208",
-   "lv": "Skūteru/velosipēdu novietne 13208"
+  {
+    "id": "scooter-bike-rack-13208",
+    "name": {
+      "en": "Scooter/Bike Rack 13208",
+      "lv": "Skūteru/velosipēdu novietne 13208"
+    },
+    "code": "13208",
+    "default_product_id": "13208-modular-bike-rack",
+    "configs": [
+      "13208-modular-bike-rack",
+      "13208-uni-scooter-bike-rack"
+    ],
+    "category": "bike-racks",
+    "source": "https://metalfabrik.eu/category/bike-racks/scooter-bike-rack-13208/"
   },
-  "code": "13208",
-  "default_product_id": "13208-modular-bike-rack",
-  "configs": [
-   "13208-modular-bike-rack",
-   "13208-uni-scooter-bike-rack"
-  ],
-  "category": "bike-racks",
-  "source": "https://metalfabrik.eu/category/bike-racks/scooter-bike-rack-13208/"
- },
- {
-  "id": "compact-bike-rack-13301",
-  "name": {
-   "en": "Compact Bike Rack 13301",
-   "lv": "Velonovietne 13301"
+  {
+    "id": "compact-bike-rack-13301",
+    "name": {
+      "en": "Compact Bike Rack 13301",
+      "lv": "Velonovietne 13301"
+    },
+    "code": "13301",
+    "default_product_id": "single-sided-bike-rack-13301",
+    "configs": [
+      "single-sided-bike-rack-13301",
+      "double-sided-bike-rack-13301",
+      "wall-mounted-bike-rack-13301-w"
+    ],
+    "category": "bike-racks",
+    "source": "https://metalfabrik.eu/category/bike-racks/compact-bike-rack-13301/"
   },
-  "code": "13301",
-  "default_product_id": "single-sided-bike-rack-13301",
-  "configs": [
-   "single-sided-bike-rack-13301",
-   "double-sided-bike-rack-13301",
-   "wall-mounted-bike-rack-13301-w"
-  ],
-  "category": "bike-racks",
-  "source": "https://metalfabrik.eu/category/bike-racks/compact-bike-rack-13301/"
- },
- {
-  "id": "square-planters",
-  "name": {
-   "en": "Square Planters",
-   "lv": "Kvadrāta formas augu kaste 14202"
+  {
+    "id": "square-planters",
+    "name": {
+      "en": "Square Planters",
+      "lv": "Kvadrāta formas augu kaste 14202"
+    },
+    "code": "14202",
+    "default_product_id": "planter-14202-11-1",
+    "configs": [
+      "planter-14202-11-1",
+      "planter-14202-11-2",
+      "planter-14202-11-3",
+      "planter-14202-12-1",
+      "planter-14202-12-2",
+      "planter-14202-12-3",
+      "planter-14202-13-1",
+      "planter-14202-13-2",
+      "planter-14202-13-3",
+      "planter-14202-14-1"
+    ],
+    "category": "planters",
+    "source": "https://metalfabrik.eu/category/planters/planters-14202/square-planters/"
   },
-  "code": "14202",
-  "default_product_id": "planter-14202-11-1",
-  "configs": [
-   "planter-14202-11-1",
-   "planter-14202-11-2",
-   "planter-14202-11-3",
-   "planter-14202-12-1",
-   "planter-14202-12-2",
-   "planter-14202-12-3",
-   "planter-14202-13-1",
-   "planter-14202-13-2",
-   "planter-14202-13-3",
-   "planter-14202-14-1"
-  ],
-  "category": "planters",
-  "source": "https://metalfabrik.eu/category/planters/planters-14202/square-planters/"
- },
- {
-  "id": "rectangular-planters",
-  "name": {
-   "en": "Rectangular Planters",
-   "lv": "Taisnstūra formas augu kastes 14202"
+  {
+    "id": "rectangular-planters",
+    "name": {
+      "en": "Rectangular Planters",
+      "lv": "Taisnstūra formas augu kaste 14202"
+    },
+    "code": "14202",
+    "default_product_id": "planter-14202-21-1",
+    "configs": [
+      "planter-14202-21-1",
+      "planter-14202-21-2",
+      "planter-14202-22-1",
+      "planter-14202-22-2"
+    ],
+    "category": "planters",
+    "source": "https://metalfabrik.eu/category/planters/planters-14202/rectangular-planters/"
   },
-  "code": "14202",
-  "default_product_id": "planter-14202-21-1",
-  "configs": [
-   "planter-14202-21-1",
-   "planter-14202-21-2",
-   "planter-14202-22-1",
-   "planter-14202-22-2"
-  ],
-  "category": "planters",
-  "source": "https://metalfabrik.eu/category/planters/planters-14202/rectangular-planters/"
- },
- {
-  "id": "single-planter-14101",
-  "name": {
-   "en": "Planter 14101",
-   "lv": "Augu kaste 14101"
+  {
+    "id": "single-planter-14101",
+    "name": {
+      "en": "Planter 14101",
+      "lv": "Augu kaste 14101"
+    },
+    "code": "14101",
+    "default_product_id": "planter-14101",
+    "configs": [
+      "planter-14101"
+    ],
+    "category": "planters"
   },
-  "code": "14101",
-  "default_product_id": "planter-14101",
-  "configs": [
-   "planter-14101"
-  ],
-  "category": "planters"
- },
- {
-  "id": "single-bench-11101",
-  "name": {
-   "en": "Bench 11101",
-   "lv": "Sols 11101"
+  {
+    "id": "single-bench-11101",
+    "name": {
+      "en": "Bench 11101",
+      "lv": "Sols 11101"
+    },
+    "code": "11101",
+    "default_product_id": "bench-11101",
+    "configs": [
+      "bench-11101"
+    ],
+    "category": "benches"
   },
-  "code": "11101",
-  "default_product_id": "bench-11101",
-  "configs": [
-   "bench-11101"
-  ],
-  "category": "benches"
- },
- {
-  "id": "single-shelter-16103",
-  "name": {
-   "en": "Shelter 16103",
-   "lv": "Nojume 16103"
+  {
+    "id": "single-shelter-16103",
+    "name": {
+      "en": "Shelter 16103",
+      "lv": "Nojume 16103"
+    },
+    "code": "16103",
+    "default_product_id": "shelter-16103",
+    "configs": [
+      "shelter-16103"
+    ],
+    "category": "shelters"
   },
-  "code": "16103",
-  "default_product_id": "shelter-16103",
-  "configs": [
-   "shelter-16103"
-  ],
-  "category": "shelters"
- },
- {
-  "id": "single-bollard-24207",
-  "name": {
-   "en": "Bollard 24207",
-   "lv": "Stabiņš 24207"
+  {
+    "id": "single-bollard-24207",
+    "name": {
+      "en": "Bollard 24207",
+      "lv": "Stabiņš 24207"
+    },
+    "code": "24207",
+    "default_product_id": "bollard-24207",
+    "configs": [
+      "bollard-24207"
+    ],
+    "category": "bollards"
   },
-  "code": "24207",
-  "default_product_id": "bollard-24207",
-  "configs": [
-   "bollard-24207"
-  ],
-  "category": "bollards"
- },
- {
-  "id": "single-bollard-24201",
-  "name": {
-   "en": "Bollard 24201",
-   "lv": "Stabiņš 24201"
+  {
+    "id": "single-bollard-24201",
+    "name": {
+      "en": "Bollard 24201",
+      "lv": "Stabiņš 24201"
+    },
+    "code": "24201",
+    "default_product_id": "bollard-24201",
+    "configs": [
+      "bollard-24201"
+    ],
+    "category": "bollards"
   },
-  "code": "24201",
-  "default_product_id": "bollard-24201",
-  "configs": [
-   "bollard-24201"
-  ],
-  "category": "bollards"
- },
- {
-  "id": "barrier-22101",
-  "name": {
-   "en": "Barrier 22101",
-   "lv": "Barjera 22101"
+  {
+    "id": "barrier-22101",
+    "name": {
+      "en": "Barrier 22101",
+      "lv": "Barjera 22101"
+    },
+    "code": "22101",
+    "default_product_id": "barrier-22101-lite",
+    "configs": [
+      "barrier-22101-lite",
+      "barrier-22101-protect"
+    ],
+    "category": "barriers",
+    "source": "https://metalfabrik.eu/category/barriers/barrier-22101/"
   },
-  "code": "22101",
-  "default_product_id": "barrier-22101-lite",
-  "configs": [
-   "barrier-22101-lite",
-   "barrier-22101-protect"
-  ],
-  "category": "barriers",
-  "source": "https://metalfabrik.eu/category/barriers/barrier-22101/"
- },
- {
-  "id": "info-stands-23110",
-  "name": {
-   "en": "Info Stand 23110",
-   "lv": "Info stends 23110"
+  {
+    "id": "info-stands-23110",
+    "name": {
+      "en": "Info Stand 23110",
+      "lv": "Info stends 23110"
+    },
+    "code": "23110",
+    "default_product_id": "info-stand-23110-1",
+    "configs": [
+      "info-stand-23110-1",
+      "info-stand-23110-2",
+      "info-stand-23110-3"
+    ],
+    "category": "info-stands",
+    "source": "https://metalfabrik.eu/category/info-stands/info-stands-23110/"
   },
-  "code": "23110",
-  "default_product_id": "info-stand-23110-1",
-  "configs": [
-   "info-stand-23110-1",
-   "info-stand-23110-2",
-   "info-stand-23110-3"
-  ],
-  "category": "info-stands",
-  "source": "https://metalfabrik.eu/category/info-stands/info-stands-23110/"
- },
- {
-  "id": "single-shelter-16102",
-  "name": {
-   "en": "Shelter 16102",
-   "lv": "Nojume 16102"
+  {
+    "id": "single-shelter-16102",
+    "name": {
+      "en": "Shelter 16102",
+      "lv": "Nojume 16102"
+    },
+    "code": "16102",
+    "default_product_id": "shelter-16102",
+    "configs": [
+      "shelter-16102"
+    ],
+    "category": "shelters"
   },
-  "code": "16102",
-  "default_product_id": "shelter-16102",
-  "configs": [
-   "shelter-16102"
-  ],
-  "category": "shelters"
- },
- {
-  "id": "root-guards",
-  "name": {
-   "en": "Root Guards",
-   "lv": "Sakņu aizsargi"
+  {
+    "id": "root-guards",
+    "name": {
+      "en": "Root Guards",
+      "lv": "Sakņu aizsargi"
+    },
+    "code": "17101",
+    "default_product_id": "root-guard-17101",
+    "configs": [
+      "root-guard-17101",
+      "root-guard-17102",
+      "root-guard-17103",
+      "root-guard-17104",
+      "root-guard-17105",
+      "root-guard-17201",
+      "root-guard-17202",
+      "root-guard-17203",
+      "root-guard-17204",
+      "root-guard-17205",
+      "root-guard-17206"
+    ],
+    "category": "tree-guards",
+    "source": "https://metalfabrik.eu/category/tree-guards/root-guards/"
   },
-  "code": "17101",
-  "default_product_id": "root-guard-17101",
-  "configs": [
-   "root-guard-17101",
-   "root-guard-17102",
-   "root-guard-17103",
-   "root-guard-17104",
-   "root-guard-17105",
-   "root-guard-17201",
-   "root-guard-17202",
-   "root-guard-17203",
-   "root-guard-17204",
-   "root-guard-17205",
-   "root-guard-17206"
-  ],
-  "category": "tree-guards",
-  "source": "https://metalfabrik.eu/category/tree-guards/root-guards/"
- },
- {
-  "id": "bench-11206",
-  "name": {
-   "en": "Bench 11206",
-   "lv": "Soli 11206"
+  {
+    "id": "bench-11206",
+    "name": {
+      "en": "Bench 11206",
+      "lv": "Sols 11206"
+    },
+    "code": "11206",
+    "default_product_id": "bench-11206",
+    "configs": [
+      "bench-11206",
+      "bench-11206-bench",
+      "bench-11206-bench-65",
+      "bench-11206-seat"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11206/"
   },
-  "code": "11206",
-  "default_product_id": "bench-11206",
-  "configs": [
-   "bench-11206",
-   "bench-11206-bench",
-   "bench-11206-bench-65",
-   "bench-11206-seat"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11206/"
- },
- {
-  "id": "single-13204-bike-rack",
-  "name": {
-   "en": "Bike Rack 13204",
-   "lv": "Velonovietne 13204"
+  {
+    "id": "single-13204-bike-rack",
+    "name": {
+      "en": "Bike Rack 13204",
+      "lv": "Velonovietne 13204"
+    },
+    "code": "13204",
+    "default_product_id": "13204-bike-rack",
+    "configs": [
+      "13204-bike-rack"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13204",
-  "default_product_id": "13204-bike-rack",
-  "configs": [
-   "13204-bike-rack"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "single-13203-bike-rack",
-  "name": {
-   "en": "Bike Rack 13203",
-   "lv": "Velonovietne 13203"
+  {
+    "id": "single-13203-bike-rack",
+    "name": {
+      "en": "Bike Rack 13203",
+      "lv": "Velonovietne 13203"
+    },
+    "code": "13203",
+    "default_product_id": "13203-bike-rack",
+    "configs": [
+      "13203-bike-rack"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13203",
-  "default_product_id": "13203-bike-rack",
-  "configs": [
-   "13203-bike-rack"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "bench-11214",
-  "name": {
-   "en": "Bench 11214",
-   "lv": "Soli 11214"
+  {
+    "id": "bench-11214",
+    "name": {
+      "en": "Bench 11214",
+      "lv": "Sols 11214"
+    },
+    "code": "11214",
+    "default_product_id": "bench-11214-round",
+    "configs": [
+      "bench-11214-round",
+      "bench-11214-set-1",
+      "bench-11214-set-2",
+      "bench-11214-solo",
+      "bench-11214-wave"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11214/"
   },
-  "code": "11214",
-  "default_product_id": "bench-11214-round",
-  "configs": [
-   "bench-11214-round",
-   "bench-11214-set-1",
-   "bench-11214-set-2",
-   "bench-11214-solo",
-   "bench-11214-wave"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11214/"
- },
- {
-  "id": "trash-bin-12208",
-  "name": {
-   "en": "Trash Bin 12208",
-   "lv": "Atkritumu tvertne 12208"
+  {
+    "id": "trash-bin-12208",
+    "name": {
+      "en": "Trash Bin 12208",
+      "lv": "Atkritumu tvertne 12208"
+    },
+    "code": "12208",
+    "default_product_id": "trash-bin-12208",
+    "configs": [
+      "trash-bin-12208",
+      "trash-bin-12208-l"
+    ],
+    "category": "trash-bins",
+    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12208/"
   },
-  "code": "12208",
-  "default_product_id": "trash-bin-12208",
-  "configs": [
-   "trash-bin-12208",
-   "trash-bin-12208-l"
-  ],
-  "category": "trash-bins",
-  "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12208/"
- },
- {
-  "id": "trash-bin-12206",
-  "name": {
-   "en": "Trash Bin 12206",
-   "lv": "Atkritumu tvertne 12206"
+  {
+    "id": "trash-bin-12206",
+    "name": {
+      "en": "Trash Bin 12206",
+      "lv": "Atkritumu tvertne 12206"
+    },
+    "code": "12206",
+    "default_product_id": "trash-bin-12206",
+    "configs": [
+      "trash-bin-12206",
+      "trash-bin-12206-lid"
+    ],
+    "category": "trash-bins",
+    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12206/"
   },
-  "code": "12206",
-  "default_product_id": "trash-bin-12206",
-  "configs": [
-   "trash-bin-12206",
-   "trash-bin-12206-lid"
-  ],
-  "category": "trash-bins",
-  "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12206/"
- },
- {
-  "id": "round-planters",
-  "name": {
-   "en": "Round Planters",
-   "lv": "Apaļas formas augu kaste 14202"
+  {
+    "id": "round-planters",
+    "name": {
+      "en": "Round Planters",
+      "lv": "Apaļas formas augu kaste 14202"
+    },
+    "code": "14202",
+    "default_product_id": "planter-14202-1-1",
+    "configs": [
+      "planter-14202-1-1",
+      "planter-14202-1-2",
+      "planter-14202-1-3",
+      "planter-14202-2-1",
+      "planter-14202-2-2",
+      "planter-14202-2-3",
+      "planter-14202-3-1",
+      "planter-14202-3-2",
+      "planter-14202-3-3",
+      "planter-14202-4-1"
+    ],
+    "category": "planters",
+    "source": "https://metalfabrik.eu/category/planters/planters-14202/round-planters/"
   },
-  "code": "14202",
-  "default_product_id": "planter-14202-1-1",
-  "configs": [
-   "planter-14202-1-1",
-   "planter-14202-1-2",
-   "planter-14202-1-3",
-   "planter-14202-2-1",
-   "planter-14202-2-2",
-   "planter-14202-2-3",
-   "planter-14202-3-1",
-   "planter-14202-3-2",
-   "planter-14202-3-3",
-   "planter-14202-4-1"
-  ],
-  "category": "planters",
-  "source": "https://metalfabrik.eu/category/planters/planters-14202/round-planters/"
- },
- {
-  "id": "single-bike-rack-13211",
-  "name": {
-   "en": "Bike Rack 13211",
-   "lv": "Velonovietne 13211"
+  {
+    "id": "single-bike-rack-13211",
+    "name": {
+      "en": "Bike Rack 13211",
+      "lv": "Velonovietne 13211"
+    },
+    "code": "13211",
+    "default_product_id": "bike-rack-13211",
+    "configs": [
+      "bike-rack-13211"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13211",
-  "default_product_id": "bike-rack-13211",
-  "configs": [
-   "bike-rack-13211"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "single-13212-bike-rack",
-  "name": {
-   "en": "Bike Rack 13212",
-   "lv": "Velonovietne 13212"
+  {
+    "id": "single-13212-bike-rack",
+    "name": {
+      "en": "Bike Rack 13212",
+      "lv": "Velonovietne 13212"
+    },
+    "code": "13212",
+    "default_product_id": "13212-bike-rack",
+    "configs": [
+      "13212-bike-rack"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13212",
-  "default_product_id": "13212-bike-rack",
-  "configs": [
-   "13212-bike-rack"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "single-bike-rack-13213",
-  "name": {
-   "en": "Bike Rack 13213",
-   "lv": "Velonovietne 13213"
+  {
+    "id": "single-bike-rack-13213",
+    "name": {
+      "en": "Bike Rack 13213",
+      "lv": "Velonovietne 13213"
+    },
+    "code": "13213",
+    "default_product_id": "bike-rack-13213",
+    "configs": [
+      "bike-rack-13213"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13213",
-  "default_product_id": "bike-rack-13213",
-  "configs": [
-   "bike-rack-13213"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "single-bike-rack-13214",
-  "name": {
-   "en": "Bike Rack 13214",
-   "lv": "Velonovietne 13214"
+  {
+    "id": "single-bike-rack-13214",
+    "name": {
+      "en": "Bike Rack 13214",
+      "lv": "Velonovietne 13214"
+    },
+    "code": "13214",
+    "default_product_id": "bike-rack-13214",
+    "configs": [
+      "bike-rack-13214"
+    ],
+    "category": "bike-racks"
   },
-  "code": "13214",
-  "default_product_id": "bike-rack-13214",
-  "configs": [
-   "bike-rack-13214"
-  ],
-  "category": "bike-racks"
- },
- {
-  "id": "bike-rack-13215",
-  "name": {
-   "en": "Bike Rack 13215",
-   "lv": "Velonovietne 13215"
+  {
+    "id": "bike-rack-13215",
+    "name": {
+      "en": "Bike Rack 13215",
+      "lv": "Velonovietne 13215"
+    },
+    "code": "13215",
+    "default_product_id": "bike-rack-13215-40",
+    "configs": [
+      "bike-rack-13215-40",
+      "bike-rack-13215-70",
+      "bike-rack-13215-70-b"
+    ],
+    "category": "bike-racks",
+    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13215/"
   },
-  "code": "13215",
-  "default_product_id": "bike-rack-13215-40",
-  "configs": [
-   "bike-rack-13215-40",
-   "bike-rack-13215-70",
-   "bike-rack-13215-70-b"
-  ],
-  "category": "bike-racks",
-  "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13215/"
- },
- {
-  "id": "bike-rack-13101",
-  "name": {
-   "en": "Bike Rack 13101",
-   "lv": "Velonovietne 13101"
+  {
+    "id": "bike-rack-13101",
+    "name": {
+      "en": "Bike Rack 13101",
+      "lv": "Velonovietne 13101"
+    },
+    "code": "13101",
+    "default_product_id": "bike-rack-13101-0",
+    "configs": [
+      "bike-rack-13101-0",
+      "double-sided-bike-rack-13101-2",
+      "single-sided-bike-rack-1310-1"
+    ],
+    "category": "bike-racks",
+    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13101/"
   },
-  "code": "13101",
-  "default_product_id": "bike-rack-13101-0",
-  "configs": [
-   "bike-rack-13101-0",
-   "double-sided-bike-rack-13101-2",
-   "single-sided-bike-rack-1310-1"
-  ],
-  "category": "bike-racks",
-  "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13101/"
- },
- {
-  "id": "table-25101",
-  "name": {
-   "en": "Table 25101",
-   "lv": "Galds 25101"
+  {
+    "id": "table-25101",
+    "name": {
+      "en": "Table 25101",
+      "lv": "Galds 25101"
+    },
+    "code": "25101",
+    "default_product_id": "table-25101",
+    "configs": [
+      "table-25101",
+      "table-25101-w"
+    ],
+    "category": "picnic-tables",
+    "source": "https://metalfabrik.eu/category/picnic-tables/table-25101/"
   },
-  "code": "25101",
-  "default_product_id": "table-25101",
-  "configs": [
-   "table-25101",
-   "table-25101-w"
-  ],
-  "category": "picnic-tables",
-  "source": "https://metalfabrik.eu/category/picnic-tables/table-25101/"
- },
- {
-  "id": "single-lounger-19101-steel",
-  "name": {
-   "en": "Lounger 19101.STEEL",
-   "lv": "Atpūtas krēsls 19101.STEEL"
+  {
+    "id": "single-lounger-19101-steel",
+    "name": {
+      "en": "Lounger 19101.STEEL",
+      "lv": "Atpūtas krēsls 19101.STEEL"
+    },
+    "code": "19101",
+    "default_product_id": "lounger-19101-steel",
+    "configs": [
+      "lounger-19101-steel"
+    ],
+    "category": "loungers"
   },
-  "code": "19101",
-  "default_product_id": "lounger-19101-steel",
-  "configs": [
-   "lounger-19101-steel"
-  ],
-  "category": "loungers"
- },
- {
-  "id": "bench-11220",
-  "name": {
-   "en": "Bench 11220",
-   "lv": "Soli 11220"
+  {
+    "id": "bench-11220",
+    "name": {
+      "en": "Bench 11220",
+      "lv": "Sols 11220"
+    },
+    "code": "11220",
+    "default_product_id": "bench-11220",
+    "configs": [
+      "bench-11220",
+      "bench-11220-65",
+      "bench-11220-65-w",
+      "bench-11220-w"
+    ],
+    "category": "benches",
+    "source": "https://metalfabrik.eu/category/benches/bench-11220/"
   },
-  "code": "11220",
-  "default_product_id": "bench-11220",
-  "configs": [
-   "bench-11220",
-   "bench-11220-65",
-   "bench-11220-65-w",
-   "bench-11220-w"
-  ],
-  "category": "benches",
-  "source": "https://metalfabrik.eu/category/benches/bench-11220/"
- },
- {
-  "id": "single-lounger-19101",
-  "name": {
-   "en": "Lounger 19101",
-   "lv": "Atpūtas krēsls 19101"
+  {
+    "id": "single-lounger-19101",
+    "name": {
+      "en": "Lounger 19101",
+      "lv": "Atpūtas krēsls 19101"
+    },
+    "code": "19101",
+    "default_product_id": "lounger-19101",
+    "configs": [
+      "lounger-19101"
+    ],
+    "category": "loungers"
   },
-  "code": "19101",
-  "default_product_id": "lounger-19101",
-  "configs": [
-   "lounger-19101"
-  ],
-  "category": "loungers"
- },
- {
-  "id": "single-round-table-25105",
-  "name": {
-   "en": "Round Table 25105",
-   "lv": "Apaļais galds 25105"
+  {
+    "id": "single-round-table-25105",
+    "name": {
+      "en": "Round Table 25105",
+      "lv": "Apaļais galds 25105"
+    },
+    "code": "25105",
+    "default_product_id": "round-table-25105",
+    "configs": [
+      "round-table-25105"
+    ],
+    "category": "picnic-tables"
   },
-  "code": "25105",
-  "default_product_id": "round-table-25105",
-  "configs": [
-   "round-table-25105"
-  ],
-  "category": "picnic-tables"
- },
- {
-  "id": "single-trash-bin-12212",
-  "name": {
-   "en": "Trash Bin 12212",
-   "lv": "Atkritumu tvertne 12212"
+  {
+    "id": "single-trash-bin-12212",
+    "name": {
+      "en": "Trash Bin 12212",
+      "lv": "Atkritumu tvertne 12212"
+    },
+    "code": "12212",
+    "default_product_id": "trash-bin-12212",
+    "configs": [
+      "trash-bin-12212"
+    ],
+    "category": "trash-bins"
   },
-  "code": "12212",
-  "default_product_id": "trash-bin-12212",
-  "configs": [
-   "trash-bin-12212"
-  ],
-  "category": "trash-bins"
- },
- {
-  "id": "single-trash-bin-12211",
-  "name": {
-   "en": "Trash Bin 12211",
-   "lv": "Atkritumu tvertne 12211"
+  {
+    "id": "single-trash-bin-12211",
+    "name": {
+      "en": "Trash Bin 12211",
+      "lv": "Atkritumu tvertne 12211"
+    },
+    "code": "12211",
+    "default_product_id": "trash-bin-12211",
+    "configs": [
+      "trash-bin-12211"
+    ],
+    "category": "trash-bins"
   },
-  "code": "12211",
-  "default_product_id": "trash-bin-12211",
-  "configs": [
-   "trash-bin-12211"
-  ],
-  "category": "trash-bins"
- },
- {
-  "id": "single-trash-bin-12209",
-  "name": {
-   "en": "Trash Bin 12209",
-   "lv": "Atkritumu tvertne 12209"
+  {
+    "id": "single-trash-bin-12209",
+    "name": {
+      "en": "Trash Bin 12209",
+      "lv": "Atkritumu tvertne 12209"
+    },
+    "code": "12209",
+    "default_product_id": "trash-bin-12209",
+    "configs": [
+      "trash-bin-12209"
+    ],
+    "category": "trash-bins"
   },
-  "code": "12209",
-  "default_product_id": "trash-bin-12209",
-  "configs": [
-   "trash-bin-12209"
-  ],
-  "category": "trash-bins"
- },
- {
-  "id": "single-trash-bin-12102",
-  "name": {
-   "en": "Trash Bin 12102",
-   "lv": "Atkritumu tvertne 12102"
+  {
+    "id": "single-trash-bin-12102",
+    "name": {
+      "en": "Trash Bin 12102",
+      "lv": "Atkritumu tvertne 12102"
+    },
+    "code": "12102",
+    "default_product_id": "trash-bin-12102",
+    "configs": [
+      "trash-bin-12102"
+    ],
+    "category": "trash-bins"
   },
-  "code": "12102",
-  "default_product_id": "trash-bin-12102",
-  "configs": [
-   "trash-bin-12102"
-  ],
-  "category": "trash-bins"
- },
- {
-  "id": "single-trash-bin-12202",
-  "name": {
-   "en": "Trash Bin 12202",
-   "lv": "Atkritumu tvertne 12202"
+  {
+    "id": "single-trash-bin-12202",
+    "name": {
+      "en": "Trash Bin 12202",
+      "lv": "Atkritumu tvertne 12202"
+    },
+    "code": "12202",
+    "default_product_id": "trash-bin-12202",
+    "configs": [
+      "trash-bin-12202"
+    ],
+    "category": "trash-bins"
   },
-  "code": "12202",
-  "default_product_id": "trash-bin-12202",
-  "configs": [
-   "trash-bin-12202"
-  ],
-  "category": "trash-bins"
- },
- {
-  "id": "single-bollard-24206",
-  "name": {
-   "en": "Bollard 24206",
-   "lv": "Stabiņš 24206"
-  },
-  "code": "24206",
-  "default_product_id": "bollard-24206",
-  "configs": [
-   "bollard-24206"
-  ],
-  "category": "bollards"
- }
+  {
+    "id": "single-bollard-24206",
+    "name": {
+      "en": "Bollard 24206",
+      "lv": "Stabiņš 24206"
+    },
+    "code": "24206",
+    "default_product_id": "bollard-24206",
+    "configs": [
+      "bollard-24206"
+    ],
+    "category": "bollards"
+  }
 ]

@@ -7,7 +7,7 @@
    "published": true,
    "headline": {
     "en": "Solar Furniture For Future Cities",
-    "lv": "Solārās ielas mēbeles nākotnes pilsētām"
+    "lv": "Solārās ielu mēbeles nākotnes pilsētām"
    },
    "text": {
     "en": "Smart urban furniture that fosters connection in every city block",
@@ -117,27 +117,26 @@
    "published": true,
    "headline": {
     "en": "Corten Steel Street Furniture",
-    "lv": "Corten steel ielas mēbeles"
+    "lv": "Corten tērauda ielu mēbeles"
    },
    "text": {
     "en": "Premium Corten steel for durable and timeless urban furniture",
-    "lv": "Augstākās kvalitātes corten steel mūsdienīgām pilsētas mēbelēm"
+    "lv": "Augstākās kvalitātes Corten tērauds mūsdienīgām pilsētas mēbelēm"
    },
    "cta": {
     "label": {
      "en": "Explore Corten Steel Products",
-     "lv": "Apskatīt corten steel produktus"
+     "lv": "Apskatīt Corten tērauda produktus"
     },
     "link": {
-     "type": "family",
-     "id": "round-planters",
-     "category": "planters"
+     "type": "url",
+     "href": "category.html?c=planters&m=corten"
     }
    },
    "cta2": null,
    "image": {
-    "src": "assets/img/products/corten-planter-14202-1-1600.webp",
-    "base": "assets/img/products/corten-planter-14202-1",
+    "src": "assets/img/products/planter-14202-4-1-corten-2-trim-1600.webp",
+    "base": "assets/img/products/planter-14202-4-1-corten-2-trim",
     "widths": [
      480,
      960,
@@ -147,12 +146,12 @@
      "avif",
      "webp"
     ],
-    "w": 2560,
-    "h": 1440,
+    "w": 1600,
+    "h": 807,
     "kind": "cutout",
     "alt": {
-     "en": "Corten steel planter 14202",
-     "lv": "Corten tērauda augu kaste 14202"
+     "en": "Corten steel round planter 14202",
+     "lv": "Corten tērauda apaļā augu kaste 14202"
     }
    },
    "brand_file": null,

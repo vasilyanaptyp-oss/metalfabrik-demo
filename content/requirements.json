@@ -491,7 +491,7 @@
 "id": "1.2.1",
 "text": "Structure: Street Furniture dropdown → Category → Product page (no family page)",
 "status": "demo",
-"how": "Category pages show one card per product; the card opens the product page directly.",
+"how": "Category pages group each product family under its default configuration card (e.g. 10 family cards for 62 bench products) and open the product page directly; the other configurations sit in the carousel on the product page. In WordPress, a pre_get_posts archive filter hides non-default configs from category pages while keeping them searchable and in XML sitemaps.",
 "links": [
 {
 "label": "Benches",
@@ -720,13 +720,17 @@
 {
 "id": "1.3.9",
 "text": "3D files behind an authentication wall",
-"status": "demo",
-"how": "3D files are locked for guests; logging in (mock) unlocks them. In production: WooCommerce account + file protection for \"_r\" files.",
+"status": "sim",
+"how": "Mock auth wall in this static prototype: 3D files are locked for guests and logging in reveals demo download buttons (no real CAD binaries are shipped; full WP source URLs are in products.csv). In WordPress: Nginx/Apache blocks direct access to protected uploads, an authenticated PHP proxy gates downloads by approved B2B capability/role (Annex 1.10), and 4 legacy CAD filenames missing \"_r\" are normalized before migration.",
 "links": [
 {
 "label": "3D files",
 "href": "product.html?p=bench-11221-01&from=benches#downloads",
 "ref": "11221.01"
+},
+{
+"label": "Admin demo: downloads & 3D security",
+"href": "admin-demo/index.html#downloads"
 }
 ],
 "checks": [
@@ -1199,13 +1203,17 @@
 {
 "id": "2.6.4",
 "text": "3D files: register or log in, then access restricted downloads on the product page",
-"status": "demo",
-"how": "See 1.3.9.",
+"status": "sim",
+"how": "See 1.3.9 (mock auth wall in static prototype; real Nginx/Apache block + authenticated PHP proxy + B2B access approval in WordPress).",
 "links": [
 {
 "label": "3D files",
 "href": "product.html?p=bench-11221-01&from=benches#downloads",
 "ref": "11221.01"
+},
+{
+"label": "Admin demo: downloads & 3D security",
+"href": "admin-demo/index.html#downloads"
 }
 ],
 "checks": [
@@ -1380,11 +1388,15 @@
 "id": "3.1.12",
 "text": "Media Library filter by product (\"Uploaded to\")",
 "status": "wp",
-"how": "Filter by attached product in the Media Library.",
+"how": "WordPress native \"Uploaded to\" (post_parent) only supports one parent per file, whereas Metalfabrik shares manuals and project photos across multiple products. Production uses a custom media-to-product multi-relation index for filtering.",
 "links": [
 {
 "label": "Admin demo: media",
 "href": "admin-demo/index.html#media"
+},
+{
+"label": "WordPress architecture",
+"href": "admin-demo/index.html#architecture"
 }
 ],
 "checks": []
@@ -1393,11 +1405,15 @@
 "id": "3.2",
 "text": "Synchronised fields across languages and variations: ID, description, SKU, price, attributes, images, related, palettes, downloads, SEO",
 "status": "sim",
-"how": "The demo data model stores each product once; only texts have EN / LV values. Everything else is shared, so it cannot drift.",
+"how": "The static demo stores each product once with EN / LV text objects. In WordPress, WPML Multilingual CMS + WooCommerce Multilingual links one post per language by translation group (trid) and synchronises locked shared meta (SKU, price, images, attributes, downloads, related products) across all linked language posts.",
 "links": [
 {
 "label": "Admin demo: synchronisation",
 "href": "admin-demo/index.html#sync"
+},
+{
+"label": "WordPress architecture",
+"href": "admin-demo/index.html#architecture"
 }
 ],
 "checks": []
@@ -1516,11 +1532,15 @@
 "id": "3.4.8",
 "text": "Import: translations are not treated as duplicate products",
 "status": "sim",
-"how": "One row per product with EN and LV columns side by side.",
+"how": "The demo products.csv puts EN and LV side by side on one row for readability. Because WPML links separate trid-grouped posts per language in WordPress, production imports use WP All Import Pro + WPML Add-On (_wpml_import_translation_group) or a custom WP-CLI sheet ETL that splits language columns into linked posts without creating duplicates.",
 "links": [
 {
 "label": "Product template",
 "href": "admin-demo/templates/products.csv"
+},
+{
+"label": "WordPress architecture",
+"href": "admin-demo/index.html#architecture"
 }
 ],
 "checks": []
@@ -1651,11 +1671,15 @@
 "id": "4.1.3",
 "text": "A configuration can belong to more than one family",
 "status": "sim",
-"how": "The data model allows it (family list per product).",
+"how": "Many-to-many schema is now present in products.json (families: [{id, order, is_default}]) and exported in its own families.csv template (independent sort order and default flag per family). Zero live products currently sit in 2+ families; the WordPress product_family CPT + ordered ACF Relationship/Repeater UI will manage multi-family links directly.",
 "links": [
 {
 "label": "Admin demo: families",
 "href": "admin-demo/index.html#families"
+},
+{
+"label": "Families CSV template",
+"href": "admin-demo/templates/families.csv"
 }
 ],
 "checks": []
@@ -1750,8 +1774,8 @@
 {
 "id": "4.2.6",
 "text": "Added hyperlinks open in a new tab by default",
-"status": "demo",
-"how": "External links in descriptions, pages and posts open in a new tab.",
+"status": "sim",
+"how": "External links in demo pages and blog posts open in a new tab (product descriptions from the live site currently contain 0 hyperlinks). In WordPress, the editor link dialog defaults added hyperlinks to open in a new tab.",
 "links": [
 {
 "label": "Solar furniture landing",
@@ -1840,11 +1864,15 @@
 "id": "4.4.1",
 "text": "Translation without duplication; EN default, LV now, more languages later",
 "status": "sim",
-"how": "EN / LV in one data model; adding a language adds a column, not a copy.",
+"how": "EN / LV live in one demo data model. In WordPress, WPML Multilingual CMS + WooCommerce Multilingual + WPML Media Translation links trid-grouped language posts with shared media (zero duplicated image files) and synchronised product meta, ready for DE / NL / Scandinavian languages.",
 "links": [
 {
 "label": "Admin demo: translation",
 "href": "admin-demo/index.html#translation"
+},
+{
+"label": "WordPress architecture",
+"href": "admin-demo/index.html#architecture"
 }
 ],
 "checks": [
@@ -2025,7 +2053,7 @@
 "id": "A1.9",
 "text": "Product tags: choose or create; a tag can show a specific menu bar",
 "status": "wp",
-"how": "Tags are in the data and searchable.",
+"how": "Tags are in the data and searchable. Migration question for Metalfabrik: 136 live products carry ui_tags (specific-type-steel-color = 94, specific-type-galavanized-color = 42) — confirm whether to retire them in favour of material-driven colour palettes or retain tag-triggered bars.",
 "links": [
 {
 "label": "Admin demo: product",

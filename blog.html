@@ -1,30 +1,37 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta name="robots" content="noindex, nofollow">
+<html lang="en" data-mf-lazy>
+<head><meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blog · Metalfabrik</title>
 <meta name="description" content="Metalfabrik blog: materials, finishes and ideas for public space.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Metalfabrik">
+<meta property="og:title" content="Blog · Metalfabrik">
+<meta property="og:description" content="Metalfabrik blog: materials, finishes and ideas for public space.">
 <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script>/* start content requests at parse time (integration-qa) */(function(){var q=new URLSearchParams(location.search).get('p')||'',j=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};window.__mf={idx:j('content/blog.json'),body:q?j('content/blog/'+q.replace(/[^a-z0-9-]/gi,'')+'.json'):null};if(!q)window.__mf.idx.then(function(l){if(!l||!l.length)return;var p=l.slice().sort(function(a,b){return a.date<b.date?1:-1})[0];if(!p.image)return;var k=document.createElement('link');k.rel='preload';k.as='image';k.setAttribute('fetchpriority','high');if(p.image_sm){k.setAttribute('imagesrcset',p.image_sm+' 800w, '+p.image+' 1600w');k.setAttribute('imagesizes','(min-width: 900px) 60vw, 100vw');}else{k.href=p.image;}document.head.appendChild(k);});})();</script>
+<link rel="preload" href="assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* start content requests and LCP preload at parse time (integration-qa) */(function(){var sp=new URLSearchParams(location.search),q=sp.get('p')||'',lv=false,j=function(u){return fetch(u).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};try{lv=(sp.get('lang')||localStorage.getItem('mf.lang')||'en')==='lv';}catch(e){}window.__mf={idx:j('content/blog.json'),body:q?j('content/blog/'+q.replace(/[^a-z0-9-]/gi,'')+'.json'):null};if(!q&&!lv){[['(max-width: 899px)','assets/img/site/ph-bike-stands-800.avif'],['(min-width: 900px)','assets/img/site/ph-bike-stands-1600.avif']].forEach(function(x){var k=document.createElement('link');k.rel='preload';k.as='image';k.type='image/avif';k.media=x[0];k.href=x[1];k.fetchPriority='high';k.setAttribute('fetchpriority','high');document.head.appendChild(k);});}})();</script>
 <link rel="icon" href="assets/img/site/apple-touch-icon.png">
 <link rel="apple-touch-icon" href="assets/img/site/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/pages.css">
+<style>.page-top{min-height:4.25rem}</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-page="blog">
+<div data-site-header></div>
 <main id="main">
   <div class="container page-top"><nav data-mf-crumbs></nav></div>
-  <div class="container" data-blog><p class="t-muted" style="padding-block:4rem">Loading…</p></div>
+  <div class="container" data-blog><script>/* LCP: lead blog header + cover in final DOM position before modules run */
+(function(){try{var sp=new URLSearchParams(location.search);if(sp.get('p'))return;if((sp.get('lang')||localStorage.getItem('mf.lang')||'en')==='lv')return;}catch(e){}var h=document.createElement('header');h.className='blog-head';h.id='blog-head-early';h.innerHTML='<h1 class="blog-head__title">Blog</h1><p class="t-lead">Materials, finishes and ideas for public space, from the people who make the furniture.</p>';var a=document.createElement('a');a.className='blog-lead';a.id='blog-lead-early';a.href='blog.html?p=corrosion-protection-for-street-furniture';a.innerHTML='<div class="blog-cover blog-cover--lead" id="blog-early" data-src="assets/img/site/ph-bike-stands-1600.webp"><picture><source media="(max-width: 899px)" type="image/avif" srcset="assets/img/site/ph-bike-stands-800.avif"><source media="(min-width: 900px)" type="image/avif" srcset="assets/img/site/ph-bike-stands-1600.avif"><source media="(max-width: 899px)" type="image/webp" srcset="assets/img/site/ph-bike-stands-800.webp"><img src="assets/img/site/ph-bike-stands-1600.webp" alt="" width="800" height="450" fetchpriority="high" decoding="async"></picture></div>';var cs=document.currentScript;cs.parentNode.insertBefore(h,cs);cs.parentNode.insertBefore(a,cs);cs.parentNode.setAttribute('data-blog-early','1');})();</script><p class="t-muted" style="padding-block:4rem" data-blog-loading>Loading…</p></div>
 </main>
+<div data-site-footer></div>
 <script type="module" src="assets/js/layout.js"></script>
 <script type="module" src="assets/js/i18n.js"></script>
 <script type="module" src="assets/js/breadcrumbs.js"></script>
-<script type="module" src="assets/js/store.js"></script>
-<script type="module" src="assets/js/search.js"></script>
 <script type="module" src="assets/js/pages.js"></script>
 </body>
 </html>

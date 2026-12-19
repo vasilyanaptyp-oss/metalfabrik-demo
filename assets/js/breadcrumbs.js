@@ -57,10 +57,27 @@ export function originCategory(product, categories) {
   return own[0];
 }
 
+function categoryUrlWithState(cat) {
+  const slug = slugOf(cat);
+  const base = urls.category(cat);
+  if (fromParam() !== slug) return base;
+  try {
+    const saved = sessionStorage.getItem('mf_cat_qs_' + slug) || '';
+    if (!saved) return base;
+    const sp = new URLSearchParams(saved);
+    sp.delete('c');
+    sp.delete('lang');
+    const extra = sp.toString();
+    return extra ? base + '&' + extra : base;
+  } catch (e) {
+    return base;
+  }
+}
+
 export function backToCategory(product, categories) {
   const cat = originCategory(product, categories);
   if (!cat) return { href: urls.categories(), label: t('nav.allCategories'), category: null };
-  return { href: urls.category(cat), label: t('nav.backToCategory', { name: tr(cat.name) }), category: cat };
+  return { href: categoryUrlWithState(cat), label: t('nav.backToCategory', { name: tr(cat.name) }), category: cat };
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +117,17 @@ function trailHtml(items) {
   }).join('') + '</ol>';
 }
 
+function canonicalItemUrl(raw) {
+  try {
+    const u = new URL(raw || location.href, location.href);
+    u.searchParams.delete('from');
+    u.searchParams.delete('sku');
+    return u.href;
+  } catch (e) {
+    return raw || location.href;
+  }
+}
+
 function writeLd(items) {
   let ld = document.getElementById('mf-crumbs-ld');
   if (!ld) {
@@ -111,7 +139,7 @@ function writeLd(items) {
   ld.textContent = JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: labelOf(it.label), item: it.href || location.href })),
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: labelOf(it.label), item: canonicalItemUrl(it.href) })),
   });
 }
 
@@ -158,7 +186,7 @@ export function forCategory(cat, opts) {
 export function forProduct(product, categories, opts) {
   const cat = originCategory(product, categories);
   const items = [HOME(), STREET()];
-  if (cat) items.push({ label: cat.name, href: urls.category(cat) });
+  if (cat) items.push({ label: cat.name, href: categoryUrlWithState(cat) });
   items.push({ label: product ? product.name : '' });
   set(items, opts);
 }
@@ -203,7 +231,15 @@ async function auto() {
   }
 }
 
-onLang(() => { render(); externalTargets.forEach((items, el) => { if (el.isConnected) el.innerHTML = trailHtml(items); }); });
+onLang(() => {
+  render();
+  externalTargets.forEach((items, el) => {
+    if (el.isConnected) {
+      el.innerHTML = trailHtml(items);
+      writeLd(items);
+    }
+  });
+});
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
 else auto();
 

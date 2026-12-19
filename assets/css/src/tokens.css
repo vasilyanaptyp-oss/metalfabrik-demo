@@ -26,7 +26,7 @@
   --c-ink-2: #3D4249;         /* secondary text */
   --c-muted: #5A5F67;         /* captions, meta (AA on bg and surface) */
   --c-line: rgba(18, 20, 23, .14);
-  --c-line-strong: rgba(18, 20, 23, .32);
+  --c-line-strong: rgba(18, 20, 23, .48);
   --c-accent: #00AEEF;        /* brand cyan: fills, lines, large type only */
   --c-accent-ink: #006E99;    /* cyan for small text and links on light (AA) */
   --c-accent-soft: #D9F3FD;   /* tinted fill */

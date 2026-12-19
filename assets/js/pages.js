@@ -41,12 +41,40 @@ const productUrl = (d, p, from) => {
   const f = from || (catOf(d, (p.categories || [])[0]) || {}).slug || (p.categories || [])[0] || '';
   return siteUrl('product.html?p=' + encodeURIComponent(p.slug) + (f ? '&from=' + encodeURIComponent(f) : ''));
 };
+const fmtSku = (s) => esc(s).replace(/\./g, '.<wbr>');
+function trimMeta(s, n = 155) {
+  const t = String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (t.length <= n) return t;
+  return t.slice(0, n).replace(/\s+\S*$/, '') + '…';
+}
+function setMetaDesc(text) {
+  const val = trimMeta(text);
+  if (!val) return;
+  let md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', val);
+  const ogD = document.querySelector('meta[property="og:description"]');
+  if (ogD) ogD.setAttribute('content', val);
+  const ogT = document.querySelector('meta[property="og:title"]');
+  if (ogT) ogT.setAttribute('content', document.title);
+}
+function setNoindex() {
+  let rb = document.querySelector('meta[name="robots"]');
+  if (!rb) { rb = document.createElement('meta'); rb.name = 'robots'; document.head.appendChild(rb); }
+  rb.content = 'noindex, follow';
+}
 function productCard(d, p, from) {
+  const imMeta = (p.image_meta || [])[0] || {};
   const main = firstImg(p), hov = hoverImg(p);
   const label = tr(p.config_label);
+  const base = imMeta.base;
+  const dims = (imMeta.trim && imMeta.trim.w && imMeta.trim.h) ? imMeta.trim : imMeta;
+  const wh = dims && dims.w && dims.h ? ` width="${dims.w}" height="${dims.h}"` : '';
+  const mainHtml = base
+    ? `<picture><source type="image/avif" srcset="${imgUrl(base + '-480.avif')} 480w, ${imgUrl(base + '-960.avif')} 960w" sizes="(max-width: 700px) 46vw, 24vw"><img class="stage__img p-card__main" src="${imgUrl(base + '-480.webp')}" srcset="${imgUrl(base + '-480.webp')} 480w, ${imgUrl(base + '-960.webp')} 960w" sizes="(max-width: 700px) 46vw, 24vw" alt="${esc(tr(p.name))}"${wh} loading="lazy" decoding="async"></picture>`
+    : (main ? `<img class="stage__img p-card__main" src="${imgUrl(main)}" alt="${esc(tr(p.name))}" width="480" height="360" loading="lazy" decoding="async">` : '');
   return `<a class="p-card" href="${productUrl(d, p, from)}">
-    <div class="stage p-card__media">${main ? `<img class="stage__img p-card__main" src="${imgUrl(main)}" alt="${esc(tr(p.name))}" loading="lazy" decoding="async">` : ''}${hov ? `<img class="stage__img p-card__hover" src="${imgUrl(hov)}" alt="" loading="lazy" decoding="async">` : ''}</div>
-    <div class="p-card__body"><span class="code p-card__code">${esc(p.sku)}</span><span class="p-card__name">${esc(tr(p.name))}</span>${label ? `<span class="p-card__meta">${esc(label)}</span>` : ''}${p.price_from_eur ? `<span class="price">${L('from', 'no')} <b>${esc(price ? price(p.price_from_eur, true) : '€' + p.price_from_eur)}</b></span>` : ''}</div></a>`;
+    <div class="stage p-card__media">${mainHtml}${hov ? `<img class="stage__img p-card__hover" src="${imgUrl(hov)}" alt="" width="480" height="360" loading="lazy" decoding="async">` : ''}</div>
+    <div class="p-card__body"><span class="code p-card__code">${fmtSku(p.sku)}</span><span class="p-card__name">${esc(tr(p.name))}</span>${label ? `<span class="p-card__meta">${esc(label)}</span>` : ''}${p.price_from_eur ? `<span class="price">${L('from', 'no')} <b>${esc(price ? price(p.price_from_eur, true) : '€' + p.price_from_eur)}</b> <span class="price__vat">${L('excl. VAT', 'bez PVN')}</span></span>` : ''}</div></a>`;
 }
 
 /* ------------------------------------------------------------------ requirements */
@@ -222,7 +250,8 @@ async function renderPage() {
   const pgIdx = pages.find((x) => x.slug === slug);
   const pg = pgIdx && bodyFile ? { ...pgIdx, body: bodyFile.body } : null;
   if (!pg) {
-    document.title = 'Page not found · Metalfabrik';
+    document.title = `${L('Page not found', 'Lapa nav atrasta')} · Metalfabrik`;
+    setNoindex();
     host.innerHTML = `<div class="empty"><h1 class="empty__title">${L('This page does not exist', 'Šāda lapa nav atrasta')}</h1><a class="btn" href="${siteUrl('index.html')}">${L('Go to the home page', 'Uz sākumlapu')}</a></div>`;
     return;
   }
@@ -231,13 +260,15 @@ async function renderPage() {
   const shownTitle = titleCase(title);
   document.title = `${shownTitle} · Metalfabrik`;
   const useLv = lang() === 'lv' && pg.body.lv;
+  const isFallbackEn = lang() === 'lv' && !pg.body.lv;
   const body = useLv ? pg.body.lv : pg.body.en;
-  const fallbackNote = lang() === 'lv' && !pg.body.lv
+  setMetaDesc(isFallbackEn ? `${shownTitle} — lapa pašlaik pieejama angļu valodā.` : body);
+  const fallbackNote = isFallbackEn
     ? `<p class="pg-note">${icon('globe-simple')}<span>Šī lapa pašlaik ir pieejama tikai angļu valodā.</span></p>` : '';
   const c = crumbs();
   if (c) c.forPage({ en: titleCase(pg.title.en), lv: titleCase(pg.title.lv || pg.title.en) }, null);
 
-  if (pg.type === 'landing') return renderLanding(host, pg, shownTitle, body, fallbackNote);
+  if (pg.type === 'landing') return renderLanding(host, pg, shownTitle, body, fallbackNote, isFallbackEn);
 
   const nav = pages.filter((x) => x.type === 'footer').map((x) => {
     const t = titleCase(tr(x.title) || x.title.en);
@@ -249,64 +280,82 @@ async function renderPage() {
       <article class="pg-article">
         <h1 class="pg-title">${esc(shownTitle)}</h1>
         ${fallbackNote}
-        <div class="prose pg-prose">${body}</div>
-        <p class="pg-source t-small t-muted">${L('Content from', 'Saturs no')} <a class="link" href="${esc(useLv ? pg.source.lv : pg.source.en)}" target="_blank" rel="noopener">${esc((useLv ? pg.source.lv : pg.source.en).replace(/^https?:\/\//, ''))}</a></p>
+        <div class="prose pg-prose"${isFallbackEn ? ' lang="en"' : ''}>${body}</div>
       </article>
     </div>`;
   fixLinks(host);
 }
 
 const LP_FIGURE = () => `<figure class="lp-hero__media">
-        <picture><source type="image/avif" srcset="${siteUrl('assets/img/site/ph-solar-6-800.avif')} 800w, ${siteUrl('assets/img/site/ph-solar-6-1600.avif')} 1600w" sizes="(min-width: 900px) 50vw, 100vw">
-        <img src="${siteUrl('assets/img/site/ph-solar-6-1600.webp')}" srcset="${siteUrl('assets/img/site/ph-solar-6-800.webp')} 800w, ${siteUrl('assets/img/site/ph-solar-6-1600.webp')} 1600w" sizes="(min-width: 900px) 50vw, 100vw" alt="Bench 11210.SOLAR with a wireless charging pad" width="1600" height="1067" fetchpriority="high"></picture>
+        <picture><source media="(max-width: 959px)" type="image/avif" srcset="${siteUrl('assets/img/site/ph-solar-6-800.avif')}"><source media="(min-width: 960px)" type="image/avif" srcset="${siteUrl('assets/img/site/ph-solar-6-1600.avif')}"><source media="(max-width: 959px)" type="image/webp" srcset="${siteUrl('assets/img/site/ph-solar-6-800.webp')}">
+        <img src="${siteUrl('assets/img/site/ph-solar-6-1600.webp')}" alt="${esc(L('Bench 11210.SOLAR with a wireless charging pad', 'Sols 11210.SOLAR ar bezvadu uzlādes virsmu'))}" width="800" height="450" fetchpriority="high"></picture>
       </figure>`;
-async function renderLanding(host, pg, title, body, note) {
-  const early = document.getElementById('lp-early');   // inserted during HTML parse by page.html (LCP)
+async function renderLanding(host, pg, title, body, note, isFallbackEn = false) {
+  const earlySec = document.getElementById('lp-hero-early');
+  const early = document.getElementById('lp-early');   // inserted in final position by page.html (LCP)
   // split prose at the first h2: intro lead + rest
   const i = body.indexOf('<h2');
   const lead = i > 0 ? body.slice(0, i) : '';
   const rest = i > 0 ? body.slice(i) : body;
-  host.innerHTML = `
-    <section class="lp-hero">
-      <div class="lp-hero__text">
-        <p class="t-caps t-muted">${L('Off-grid street furniture', 'Autonomas ielu mēbeles')}</p>
+  const heroTextHtml = `<div class="lp-hero__text">
         <h1 class="lp-hero__title">${esc(title)}</h1>
         ${note}
-        <div class="lp-hero__lead">${lead}</div>
+        <div class="lp-hero__lead"${isFallbackEn ? ' lang="en"' : ''}>${lead}</div>
         <div class="row"><a class="btn btn--accent" href="${siteUrl('category.html?c=solar-furniture')}">${L('See the solar range', 'Skatīt solāro klāstu')}${icon('arrow-right', 'icon icon--move')}</a>
-        <a class="btn btn--ghost" href="${siteUrl('product.html?p=bench-11210-solar&from=solar-furniture')}">Bench <span class="code">11210.SOLAR</span></a></div>
-      </div>
-      <span data-lp-media></span>
+        <a class="btn btn--ghost" href="${siteUrl('product.html?p=bench-11210-solar&from=solar-furniture')}">${L('Bench', 'Sols')} <span class="code">11210.<wbr>SOLAR</span></a></div>
+      </div>`;
+  const afterHeroHtml = `<section class="lp-body">
+      <div class="prose pg-prose"${isFallbackEn ? ' lang="en"' : ''}>${rest}</div>
     </section>
-    <section class="lp-body">
-      <div class="prose pg-prose">${rest}</div>
-    </section>
-    <section class="lp-products" aria-labelledby="lp-p" data-lp-products hidden></section>
-    <p class="pg-source t-small t-muted">${L('Content from', 'Saturs no')} <a class="link" href="${esc(pg.source.en)}" target="_blank" rel="noopener">${esc(pg.source.en.replace(/^https?:\/\//, ''))}</a></p>`;
-  const slot = $('[data-lp-media]', host);
-  if (slot && early) slot.replaceWith(early);
-  else if (slot) slot.outerHTML = LP_FIGURE();
-  fixLinks(host);
-  const d = await loadCatalog();
-  const solar = d.products.filter((p) => (p.categories || []).includes('solar-furniture'));
-  const fams = new Set();
-  const cards = solar.filter((p) => { const k = p.family_id || p.id; if (fams.has(k) && !p.is_default_config) return false; fams.add(k); return true; }).slice(0, 8);
-  const cat = catOf(d, 'solar-furniture');
+    <section class="lp-products" aria-labelledby="lp-p" data-lp-products hidden></section>`;
+  if (earlySec && early && host.contains(earlySec) && !earlySec.querySelector('.lp-hero__text')) {
+    const ld = host.querySelector('[data-page-loading]'); if (ld) ld.remove();
+    const ei = early.querySelector('img');
+    if (ei) ei.alt = L('Bench 11210.SOLAR with a wireless charging pad', 'Sols 11210.SOLAR ar bezvadu uzlādes virsmu');
+    early.insertAdjacentHTML('beforebegin', heroTextHtml);
+    earlySec.insertAdjacentHTML('afterend', afterHeroHtml);
+  } else if (earlySec && early && host.contains(earlySec)) {
+    const oldText = earlySec.querySelector('.lp-hero__text'); if (oldText) oldText.outerHTML = heroTextHtml;
+    const oldBody = host.querySelector('.lp-body'); if (oldBody) oldBody.remove();
+    const oldProds = host.querySelector('[data-lp-products]'); if (oldProds) oldProds.remove();
+    const ei = early.querySelector('img');
+    if (ei) ei.alt = L('Bench 11210.SOLAR with a wireless charging pad', 'Sols 11210.SOLAR ar bezvadu uzlādes virsmu');
+    earlySec.insertAdjacentHTML('afterend', afterHeroHtml);
+  } else {
+    host.innerHTML = `<section class="lp-hero">${heroTextHtml}${LP_FIGURE()}</section>${afterHeroHtml}`;
+  }
+  fixLinks(host, pg.slug === 'solar-furniture' ? 'solar-furniture' : '');
   const sec = $('[data-lp-products]', host);
-  if (sec && cards.length) {
-    sec.innerHTML = `<div class="section-head"><div class="section-head__text"><h2 id="lp-p">${L('Solar furniture range', 'Solāro mēbeļu klāsts')}</h2></div>
-      <div class="section-head__tools"><a class="link-arrow" href="${siteUrl('category.html?c=solar-furniture')}">${esc(cat ? tr(cat.name) : 'Solar furniture')}${icon('arrow-right')}</a></div></div>
-      <div class="p-grid lp-grid">${cards.map((p) => productCard(d, p, 'solar-furniture')).join('')}</div>`;
-    sec.hidden = false;
+  if (!sec) return;
+  const fillProducts = async () => {
+    const d = await loadCatalog();
+    const cards = d.products.filter((p) => (p.categories || []).includes('solar-furniture'));
+    const cat = catOf(d, 'solar-furniture');
+    if (cards.length) {
+      sec.innerHTML = `<div class="section-head"><div class="section-head__text"><h2 id="lp-p">${L('Solar furniture range', 'Solāro mēbeļu klāsts')}</h2></div>
+        <div class="section-head__tools"><a class="link-arrow" href="${siteUrl('category.html?c=solar-furniture')}">${esc(cat ? tr(cat.name) : L('Solar furniture', 'Solārās mēbeles'))}${icon('arrow-right')}</a></div></div>
+        <div class="p-grid lp-grid">${cards.map((p) => productCard(d, p, 'solar-furniture')).join('')}</div>`;
+      sec.hidden = false;
+    }
+  };
+  if (earlySec && 'IntersectionObserver' in window) {
+    const bodySec = host.querySelector('.lp-body');
+    let done = false;
+    const start = () => { if (!done) { done = true; fillProducts(); } };
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+    if (bodySec) io.observe(bodySec);
+    setTimeout(start, 2000);
+  } else {
+    fillProducts();
   }
 }
 
 /* internal links from their WordPress content → demo URLs; external → new tab (spec 4.2.6) */
-function fixLinks(root) {
+function fixLinks(root, from = '') {
   $$('a[href]', root).forEach((a) => {
     const h = a.getAttribute('href');
     let m;
-    if ((m = h.match(/^https?:\/\/metalfabrik\.eu\/(?:lv\/)?(?:product-)?category\/([^/]+)\/?$/))) { a.href = siteUrl('category.html?c=' + m[1]); return; }
+    if ((m = h.match(/^https?:\/\/metalfabrik\.eu\/(?:lv\/)?(?:product-)?category\/([^/]+)\/?$/))) { a.href = siteUrl('category.html?c=' + m[1]); a.removeAttribute('target'); return; }
     if ((m = h.match(/^https?:\/\/metalfabrik\.eu\/(?:lv\/)?(?:blog\/)?([a-z0-9-]+)\/?$/))) {
       const slug = m[1];
       if (['about', 'contacts', 'materials-finish', 'warranty', 'maintenance', 'delivery', 'payment', 'returns', 'faq', 'affiliate-partnerships', 'privacy-policy', 'terms-conditions', 'solar-furniture'].includes(slug)) { a.href = siteUrl('page.html?p=' + slug); a.removeAttribute('target'); return; }
@@ -330,7 +379,7 @@ function fixLinks(root) {
     $$('a[data-wp-href]', root).forEach((a) => {
       const sku = (a.textContent.match(/\d{5}(?:\.[A-Z0-9.]+)?/) || [])[0];
       const p = sku && pickers(d).bySku(sku);
-      if (p) a.href = productUrl(d, p);
+      if (p) a.href = productUrl(d, p, from);
       else a.href = a.getAttribute('data-wp-href'), a.target = '_blank', a.rel = 'noopener';
     });
   });
@@ -345,61 +394,111 @@ async function renderBlog() {
   const slug = params.get('p');
   const c = crumbs();
   const title = (p) => { const t = tr(p.title) || p.title.en; return t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t; };
-  const cover = (p, sizes, eager) => p.image
-    ? `<img src="${imgUrl(p.image)}"${p.image_sm ? ` srcset="${imgUrl(p.image_sm)} 800w, ${imgUrl(p.image)} 1600w"` : ''} alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" sizes="${sizes}">`
-    : `<span class="blog-cover__mark code" aria-hidden="true">${esc((p.title.en.match(/\b\d{5}\b/) || [''])[0] || p.title.en.split(/\s+/)[0].slice(0, 9))}</span>`;
+  const cover = (p, sizes, eager) => {
+    if (!p.image) return `<span class="blog-cover__mark code" aria-hidden="true">${esc((p.title.en.match(/\b\d{5}\b/) || [''])[0] || p.title.en.split(/\s+/)[0].slice(0, 9))}</span>`;
+    const attr = `${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`;
+    const hasAvif = /^assets\/img\/site\//.test(p.image) && p.image.endsWith('.webp');
+    if (hasAvif && p.image_sm && p.image_sm.endsWith('.webp')) {
+      const avSm = p.image_sm.replace(/\.webp$/, '.avif');
+      const avLg = p.image.replace(/\.webp$/, '.avif');
+      return `<picture><source media="(max-width: 899px)" type="image/avif" srcset="${imgUrl(avSm)}"><source media="(min-width: 900px)" type="image/avif" srcset="${imgUrl(avLg)}"><source media="(max-width: 899px)" type="image/webp" srcset="${imgUrl(p.image_sm)}"><img src="${imgUrl(p.image)}" alt="" width="800" height="533" ${attr}></picture>`;
+    }
+    return `<img src="${imgUrl(p.image)}"${p.image_sm ? ` srcset="${imgUrl(p.image_sm)} 800w, ${imgUrl(p.image)} 1600w"` : ''} alt="" width="1600" height="900" ${attr} sizes="${sizes}">`;
+  };
   const cat = (p) => (tr(p.categories) || [])[0] || (p.categories.en || [])[0] || '';
+  const catIsEnFallback = (p) => lang() === 'lv' && !((p.categories && p.categories.lv) || []).length && !!((p.categories && p.categories.en) || []).length;
 
   if (!slug) {
-    document.title = 'Blog · Metalfabrik';
+    const earlyLead = document.getElementById('blog-lead-early');
+    const early = document.getElementById('blog-early');
+    document.title = `${L('Blog', 'Blogs')} · Metalfabrik`;
+    setMetaDesc(L('Materials, finishes and ideas for public space, from the people who make the furniture.', 'Materiāli, apdare un idejas publiskajai telpai no tiem, kas mēbeles ražo.'));
     if (c) c.forPage({ en: 'Blog', lv: 'Blogs' }, null);
     if (!posts.length) {
-      host.innerHTML = `<div class="empty"><h1 class="empty__title">Blog</h1><p class="t-lead">${L('No posts yet.', 'Pagaidām nav ierakstu.')}</p></div>`;
+      host.innerHTML = `<div class="empty"><h1 class="empty__title">${L('Blog', 'Blogs')}</h1><p class="t-lead">${L('No posts yet.', 'Pagaidām nav ierakstu.')}</p></div>`;
       return;
     }
-    const [lead, ...rest] = posts;
+    const ordered = lang() === 'lv'
+      ? posts.slice().sort((a, b) => Number(!!b.has_lv) - Number(!!a.has_lv) || b.date.localeCompare(a.date))
+      : posts;
+    const [lead, ...rest] = ordered;
+    const leadFallback = lang() === 'lv' && !lead.has_lv;
+    const leadTextHtml = `<div class="blog-lead__text"><p class="blog-meta"><span${catIsEnFallback(lead) ? ' lang="en"' : ''}>${esc(cat(lead))}</span><time datetime="${lead.date}">${esc(fmtDate(lead.date))}</time></p>
+          <h2 class="blog-lead__title"${leadFallback ? ' lang="en"' : ''}>${esc(title(lead))}</h2><p class="t-muted"${leadFallback ? ' lang="en"' : ''}>${esc(tr(lead.excerpt) || lead.excerpt.en)}</p>
+          ${leadFallback ? '<p class="t-small t-muted">Raksts angļu valodā</p>' : ''}
+          <span class="link-arrow">${L('Read the article', 'Lasīt rakstu')}${icon('arrow-right')}</span></div>`;
+    const gridHtml = `<ul class="blog-grid" role="list">${rest.map((p) => {
+        const fb = lang() === 'lv' && !p.has_lv;
+        return `<li><a class="blog-card" href="${siteUrl('blog.html?p=' + p.slug)}">
+        <div class="blog-cover">${cover(p, '(min-width: 900px) 33vw, 100vw')}</div>
+        <p class="blog-meta"><span${catIsEnFallback(p) ? ' lang="en"' : ''}>${esc(cat(p))}</span><time datetime="${p.date}">${esc(fmtDate(p.date))}</time></p>
+        <h2 class="blog-card__title"${fb ? ' lang="en"' : ''}>${esc(title(p))}</h2>${fb ? '<p class="t-small t-muted">Raksts angļu valodā</p>' : ''}</a></li>`;
+      }).join('')}</ul>`;
+    if (earlyLead && early && host.contains(earlyLead) && lang() !== 'lv' && lead.image && early.dataset.src === lead.image && !earlyLead.querySelector('.blog-lead__text')) {
+      const ld = host.querySelector('[data-blog-loading]'); if (ld) ld.remove();
+      earlyLead.href = siteUrl('blog.html?p=' + lead.slug);
+      early.insertAdjacentHTML('afterend', leadTextHtml);
+      earlyLead.insertAdjacentHTML('afterend', gridHtml);
+      return;
+    }
     host.innerHTML = `
       <header class="blog-head"><h1 class="blog-head__title">${L('Blog', 'Blogs')}</h1>
         <p class="t-lead">${L('Materials, finishes and ideas for public space, from the people who make the furniture.', 'Materiāli, apdare un idejas publiskajai telpai no tiem, kas mēbeles ražo.')}</p></header>
       <a class="blog-lead" href="${siteUrl('blog.html?p=' + lead.slug)}">
-        <div class="blog-cover blog-cover--lead">${cover(lead, '(min-width: 900px) 60vw, 100vw', true)}</div>
-        <div class="blog-lead__text"><p class="blog-meta"><span>${esc(cat(lead))}</span><time datetime="${lead.date}">${esc(fmtDate(lead.date))}</time></p>
-          <h2 class="blog-lead__title">${esc(title(lead))}</h2><p class="t-muted">${esc(tr(lead.excerpt) || lead.excerpt.en)}</p>
-          <span class="link-arrow">${L('Read the article', 'Lasīt rakstu')}${icon('arrow-right')}</span></div></a>
-      <ul class="blog-grid" role="list">${rest.map((p) => `<li><a class="blog-card" href="${siteUrl('blog.html?p=' + p.slug)}">
-        <div class="blog-cover">${cover(p, '(min-width: 900px) 33vw, 100vw')}</div>
-        <p class="blog-meta"><span>${esc(cat(p))}</span><time datetime="${p.date}">${esc(fmtDate(p.date))}</time></p>
-        <h2 class="blog-card__title">${esc(title(p))}</h2>${lang() === 'lv' && !p.has_lv ? '<p class="t-small t-muted">Raksts angļu valodā</p>' : ''}</a></li>`).join('')}</ul>`;
+        <div class="blog-cover blog-cover--lead">${cover(lead, '(min-width: 900px) 50vw, 100vw', true)}</div>
+        ${leadTextHtml}</a>
+      ${gridHtml}`;
     return;
   }
   const pIdx = posts.find((x) => x.slug === slug);
   const bodyFile = pIdx ? await (early.body || getJSON('content/blog/' + slug.replace(/[^a-z0-9-]/gi, '') + '.json')) : null;
   const p = pIdx && bodyFile ? { ...pIdx, body: bodyFile.body } : null;
   if (!p) {
+    document.title = `${L('Article not found', 'Raksts nav atrasts')} · Metalfabrik`;
+    setNoindex();
     host.innerHTML = `<div class="empty"><h1 class="empty__title">${L('Article not found', 'Raksts nav atrasts')}</h1><a class="btn" href="${siteUrl('blog.html')}">${L('All articles', 'Visi raksti')}</a></div>`;
     return;
   }
   const t = title(p);
   document.title = `${t} · Metalfabrik`;
+  setMetaDesc(lang() === 'lv' && !p.has_lv ? `${t} — raksts pašlaik pieejams angļu valodā.` : (tr(p.excerpt) || p.excerpt.en || (p.body && (p.body.lv || p.body.en))));
+  try {
+    let ldEl = document.getElementById('mf-article-ld');
+    if (!ldEl) { ldEl = document.createElement('script'); ldEl.type = 'application/ld+json'; ldEl.id = 'mf-article-ld'; document.head.appendChild(ldEl); }
+    ldEl.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: t,
+      datePublished: p.date,
+      image: p.image ? [imgUrl(p.image)] : undefined,
+      description: trimMeta(tr(p.excerpt) || p.excerpt.en),
+      publisher: { '@type': 'Organization', name: 'Metalfabrik', url: 'https://metalfabrik.eu/' },
+    });
+  } catch {}
   if (c) c.forPage({ en: title({ title: { en: p.title.en } }), lv: title({ title: { en: p.title.lv || p.title.en } }) }, { label: { en: 'Blog', lv: 'Blogs' }, href: siteUrl('blog.html') });
   const useLv = lang() === 'lv' && p.body.lv;
-  const more = posts.filter((x) => x.slug !== slug).slice(0, 3);
+  const isPostFallback = lang() === 'lv' && !p.body.lv;
+  const more = (lang() === 'lv'
+    ? posts.slice().sort((a, b) => Number(!!b.has_lv) - Number(!!a.has_lv) || b.date.localeCompare(a.date))
+    : posts).filter((x) => x.slug !== slug).slice(0, 3);
   host.innerHTML = `
     <article class="post">
       <header class="post-head">
-        <p class="blog-meta"><span>${esc(cat(p))}</span><time datetime="${p.date}">${esc(fmtDate(p.date))}</time></p>
-        <h1 class="post-title">${esc(t)}</h1>
-        ${lang() === 'lv' && !p.body.lv ? `<p class="pg-note">${icon('globe-simple')}<span>Šis raksts pašlaik ir pieejams tikai angļu valodā.</span></p>` : ''}
+        <p class="blog-meta"><span${catIsEnFallback(p) ? ' lang="en"' : ''}>${esc(cat(p))}</span><time datetime="${p.date}">${esc(fmtDate(p.date))}</time></p>
+        <h1 class="post-title"${isPostFallback ? ' lang="en"' : ''}>${esc(t)}</h1>
+        ${isPostFallback ? `<p class="pg-note">${icon('globe-simple')}<span>Šis raksts pašlaik ir pieejams tikai angļu valodā.</span></p>` : ''}
       </header>
-      ${p.image ? `<figure class="post-cover"><img src="${imgUrl(p.image)}"${p.image_sm ? ` srcset="${imgUrl(p.image_sm)} 800w, ${imgUrl(p.image)} 1600w" sizes="(min-width: 1200px) 72rem, 100vw"` : ''} alt="" fetchpriority="high" decoding="async"></figure>` : ''}
-      <div class="prose post-prose">${useLv ? p.body.lv : p.body.en}</div>
-      ${p.tags && p.tags.length ? `<p class="post-tags">${p.tags.map((x) => `<a class="chip chip--sm" href="${siteUrl('search.html?q=' + encodeURIComponent(x))}">#${esc(x)}</a>`).join('')}</p>` : ''}
-      <p class="pg-source t-small t-muted">${L('Originally published on', 'Publicēts')} <a class="link" href="${esc(useLv ? p.source.lv : p.source.en)}" target="_blank" rel="noopener">metalfabrik.eu</a></p>
+      ${p.image ? `<figure class="post-cover"><img src="${imgUrl(p.image)}"${p.image_sm ? ` srcset="${imgUrl(p.image_sm)} 800w, ${imgUrl(p.image)} 1600w" sizes="(min-width: 1200px) 72rem, 100vw"` : ''} alt="" width="1600" height="900" fetchpriority="high" decoding="async"></figure>` : ''}
+      <div class="prose post-prose"${isPostFallback ? ' lang="en"' : ''}>${useLv ? p.body.lv : p.body.en}</div>
+      ${(() => { const tagsList = Array.isArray(p.tags) ? p.tags : (tr(p.tags) || []); return tagsList.length ? `<p class="post-tags">${tagsList.map((x) => { const isObj = x && typeof x === 'object'; const label = isObj ? tr(x) : x; const q = isObj ? (x.slug || x.en || label) : x; return `<a class="chip chip--sm" href="${siteUrl('search.html?q=' + encodeURIComponent(q))}">#${esc(label)}</a>`; }).join('')}</p>` : ''; })()}
     </article>
     ${more.length ? `<section class="post-more" aria-labelledby="more-t"><div class="section-head"><div class="section-head__text"><h2 id="more-t">${L('More from the blog', 'Vēl blogā')}</h2></div>
       <div class="section-head__tools"><a class="link-arrow" href="${siteUrl('blog.html')}">${L('All articles', 'Visi raksti')}${icon('arrow-right')}</a></div></div>
-      <ul class="blog-grid" role="list">${more.map((x) => `<li><a class="blog-card" href="${siteUrl('blog.html?p=' + x.slug)}"><div class="blog-cover">${cover(x, '(min-width: 900px) 33vw, 100vw')}</div>
-        <p class="blog-meta"><span>${esc(cat(x))}</span><time datetime="${x.date}">${esc(fmtDate(x.date))}</time></p><h3 class="blog-card__title">${esc(title(x))}</h3></a></li>`).join('')}</ul></section>` : ''}`;
+      <ul class="blog-grid" role="list">${more.map((x) => {
+        const fb = lang() === 'lv' && !x.has_lv;
+        return `<li><a class="blog-card" href="${siteUrl('blog.html?p=' + x.slug)}"><div class="blog-cover">${cover(x, '(min-width: 900px) 33vw, 100vw')}</div>
+        <p class="blog-meta"><span${catIsEnFallback(x) ? ' lang="en"' : ''}>${esc(cat(x))}</span><time datetime="${x.date}">${esc(fmtDate(x.date))}</time></p><h3 class="blog-card__title"${fb ? ' lang="en"' : ''}>${esc(title(x))}</h3>${fb ? '<p class="t-small t-muted">Raksts angļu valodā</p>' : ''}</a></li>`;
+      }).join('')}</ul></section>` : ''}`;
   fixLinks(host);
 }
 

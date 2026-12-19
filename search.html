@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mf-lazy>
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search · Metalfabrik</title>
 <meta name="description" content="Search Metalfabrik products by code, name, material or category, and find blog posts and information pages.">
+<meta name="robots" content="noindex, follow">
 <meta name="theme-color" content="#F4F3EF">
 <link rel="icon" href="assets/img/site/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin fetchpriority="low">
@@ -14,10 +14,13 @@
 <link rel="modulepreload" href="assets/js/i18n.js">
 <link rel="modulepreload" href="assets/js/breadcrumbs.js">
 <link rel="modulepreload" href="assets/js/search.js">
+<link rel="modulepreload" href="assets/js/layout.js">
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/base.css">
 <link rel="stylesheet" href="assets/css/components.css">
 <link rel="stylesheet" href="assets/css/catalog.css">
+<style>.sr-grid__item:nth-child(n+5){content-visibility:auto;contain-intrinsic-size:auto 340px}.sr-grid > li{animation:none}</style>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-page="search">
 <div data-site-header></div>
@@ -29,14 +32,14 @@
       <svg class="icon icon--lg" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg>
       <label class="visually-hidden" for="sr-q" data-i18n="search.label">Search products, codes and pages</label>
       <input class="search-field__input sr-form__input" id="sr-q" type="search" name="q" autocomplete="off" data-i18n-attr="placeholder:search.placeholder" placeholder="Search by name, code or material">
-      <button class="btn btn--accent sr-form__btn" type="submit" data-i18n="search.submit">Search</button>
+      <button class="btn btn--accent sr-form__btn" type="submit"><svg class="icon sr-form__btn-icon" aria-hidden="true"><use href="assets/img/site/icons.svg#magnifying-glass"/></svg><span class="sr-form__btn-label" data-i18n="search.submit">Search</span></button>
     </form>
     <script>
     /* paint the heading and the query at once (search.js fills the results when the index is in) */
     (function () { try {
       var q = new URLSearchParams(location.search), v = (q.get('q') || '').trim(), L = q.get('lang') || localStorage.getItem('mf.lang') || 'en';
       if (!v) return;
-      document.querySelector('[data-sr-heading]').textContent = L === 'lv' ? 'Rezultāti: “' + v + '”' : 'Results for “' + v + '”';
+      document.querySelector('[data-sr-heading]').textContent = L === 'lv' ? 'Rezultāti: „' + v + '”' : 'Results for “' + v + '”';
       document.getElementById('sr-q').value = v;
     } catch (x) {} })();
     </script>

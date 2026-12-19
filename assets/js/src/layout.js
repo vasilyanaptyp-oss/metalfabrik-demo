@@ -13,9 +13,12 @@ const MF = (window.MF = window.MF || {});
 const doc = document;
 doc.documentElement.classList.add('js');
 
-/* second stylesheet (drawer, lightbox, mega, mobile nav, footer): not render-blocking */
+/* second stylesheet (drawer, lightbox, mega, mobile nav, footer): not render-blocking; deferred past first layout task */
 if (!doc.querySelector('link[href*="components-late.css"]')) {
-  const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = url('assets/css/components-late.css'); doc.head.append(l);
+  requestAnimationFrame(() => setTimeout(() => {
+    if (doc.querySelector('link[href*="components-late.css"]')) return;
+    const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = url('assets/css/components-late.css'); doc.head.append(l);
+  }, 0));
 }
 
 /* ------------------------------------------------------------------ language */
@@ -33,13 +36,14 @@ const tr = (f) => (f == null ? '' : typeof f === 'string' ? f : f[lang()] || f.e
 doc.documentElement.lang = LANG;
 
 const S = {
-  street: { en: 'Street furniture', lv: 'Ielas mēbeles' },
+  street: { en: 'Street furniture', lv: 'Ielu mēbeles' },
   catalogue: { en: 'Catalogue', lv: 'Katalogs' },
-  contacts: { en: 'Contacts', lv: 'Kontakti' },
+  contacts: { en: 'Contact', lv: 'Kontakti' },
   search: { en: 'Search', lv: 'Meklēt' },
-  searchPh: { en: 'Search products or SKU', lv: 'Meklēt preces vai SKU' },
+  searchPh: { en: 'Search products or SKU', lv: 'Meklēt produktus vai kodu' },
   siteSearch: { en: 'Site search', lv: 'Meklēšana vietnē' },
-  login: { en: 'Log in', lv: 'Ienākt' },
+  login: { en: 'Log in', lv: 'Pieslēgties' },
+  logout: { en: 'Log out', lv: 'Izrakstīties' },
   wishlist: { en: 'Wishlist', lv: 'Vēlmju saraksts' },
   cart: { en: 'Basket', lv: 'Grozs' },
   menu: { en: 'Menu', lv: 'Izvēlne' },
@@ -47,24 +51,27 @@ const S = {
   allCats: { en: 'All categories', lv: 'Visas kategorijas' },
   skip: { en: 'Skip to content', lv: 'Pāriet uz saturu' },
   langLabel: { en: 'Language', lv: 'Valoda' },
-  claim: { en: 'Street furniture of our own design, made in Latvia.', lv: 'Pašu radītas ielas mēbeles, ražotas Latvijā.' },
-  hours: { en: 'Mon-Fri 8:00-17:00', lv: 'P.-Pk. 8:00-17:00' },
+  claim: { en: 'Street furniture of our own design, made in Latvia.', lv: 'Pašu radītas ielu mēbeles, ražotas Latvijā.' },
+  hours: { en: 'Mon–Fri 8:00–17:00', lv: 'P–Pk 8:00–17:00' },
   company: { en: 'Company', lv: 'Uzņēmums' },
-  product: { en: 'Product', lv: 'Prece' },
+  product: { en: 'Product', lv: 'Produkts' },
   ordering: { en: 'Ordering', lv: 'Pasūtīšana' },
   rights: { en: 'All rights reserved', lv: 'Visas tiesības aizsargātas' },
-  reqs: { en: 'Requirements checklist', lv: 'Prasību pārskats' },
+  reqs: { en: 'Requirements checklist', lv: 'Prasību saraksts' },
   prev: { en: 'Previous', lv: 'Iepriekšējais' },
   next: { en: 'Next', lv: 'Nākamais' },
   zoom: { en: 'Zoom', lv: 'Tuvināt' },
   home: { en: 'Metalfabrik home', lv: 'Metalfabrik sākums' },
+  mainNav: { en: 'Main', lv: 'Galvenā navigācija' },
+  imgViewer: { en: 'Image viewer', lv: 'Attēlu skatītājs' },
+  newTab: { en: '(opens in new tab)', lv: '(atveras jaunā cilnē)' },
 };
 
 const FOOTER = [
   { title: S.company, links: [
     ['about', { en: 'About', lv: 'Par mums' }], ['privacy-policy', { en: 'Privacy Policy', lv: 'Privātuma politika' }],
     ['terms-conditions', { en: 'Terms & Conditions', lv: 'Lietošanas noteikumi' }], ['affiliate-partnerships', { en: 'Affiliate Partnerships', lv: 'Partnerība' }],
-    ['contacts', { en: 'Contacts', lv: 'Kontakti' }], ['@blog.html', { en: 'Blog', lv: 'Blogi' }] ] },
+    ['contacts', { en: 'Contact', lv: 'Kontakti' }], ['@blog.html', { en: 'Blog', lv: 'Blogs' }] ] },
   { title: S.product, links: [
     ['materials-finish', { en: 'Materials and finish', lv: 'Materiāli un apstrāde' }], ['warranty', { en: 'Warranty', lv: 'Garantija' }],
     ['maintenance', { en: 'Maintenance', lv: 'Apkope' }], ['delivery', { en: 'Delivery', lv: 'Piegāde' }] ] },
@@ -79,7 +86,7 @@ const FALLBACK_CATS = [
   ['bike-racks', 'Bike racks', 'Velonovietnes'], ['planters', 'Planters', 'Augu kastes'], ['tree-guards', 'Tree guards', 'Koku aizsargi'],
   ['barriers', 'Barriers', 'Barjeras'], ['shelters', 'Shelters', 'Nojumes'], ['loungers', 'Loungers', 'Zviļņi'],
   ['bollards', 'Bollards', 'Stabiņi'], ['info-stands', 'Info stands', 'Info stendi'], ['solar-furniture', 'Solar furniture', 'Solārās mēbeles'],
-  ['modular-furniture', 'Modular furniture', 'Modulāras mēbeles'],
+  ['modular-furniture', 'Modular furniture', 'Modulārās mēbeles'],
 ].map(([slug, en, lv], i) => ({ id: slug, slug, name: { en, lv }, order: i + 1 }));
 const OWN_CAT_IMG = { benches: 1, 'trash-bins': 1, 'solar-furniture': 1, planters: 1, 'bike-racks': 1, 'modular-furniture': 1, 'picnic-tables': 1 };
 const catImg = (c) => (c.image ? url(c.image) : OWN_CAT_IMG[c.slug] ? url(`${SITE_IMG}cat-${c.slug}-480.webp`) : '');
@@ -120,9 +127,12 @@ function headerHTML() {
     <div class="container site-header__bar">
       <a class="site-header__logo" href="${url('index.html')}" aria-label="${esc(tr(S.home))}">
         <img src="${url(SITE_IMG + 'logo.svg')}" width="124" height="38" alt="Metalfabrik"></a>
-      <nav class="site-nav" aria-label="Main">
-        <button class="site-nav__link" type="button" data-mega-toggle aria-expanded="false" aria-controls="mf-mega">${esc(tr(S.street))} ${icon('caret-down', 'icon--sm')}</button>
-        <a class="site-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span></a>
+      <nav class="site-nav" aria-label="${esc(tr(S.mainNav))}">
+        <div class="nav-mega-wrap">
+          <button class="site-nav__link" type="button" data-mega-toggle aria-expanded="false" aria-controls="mf-mega">${esc(tr(S.street))} ${icon('caret-down', 'icon--sm')}</button>
+          <div class="mega" id="mf-mega" data-mega></div>
+        </div>
+        <a class="site-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a>
         <a class="site-nav__link" href="${url('page.html?p=contacts')}"${here === 'page.html' && /p=contacts/.test(location.search) ? ' aria-current="page"' : ''}>${esc(tr(S.contacts))}</a>
       </nav>
       <div class="site-header__tools">
@@ -139,22 +149,20 @@ function headerHTML() {
       </div>
     </div>
   </header>
-  <div class="search-sheet" id="mf-search-sheet" data-search-sheet></div>
-  <div class="mega" id="mf-mega" data-mega></div>
+  <div class="search-scrim" data-search-scrim aria-hidden="true"></div>
+  <div class="search-sheet" id="mf-search-sheet" data-search-sheet role="dialog" aria-modal="true" aria-label="${esc(tr(S.siteSearch))}" aria-hidden="true"></div>
   <div class="drawer" id="mf-mnav" data-drawer="menu" aria-hidden="true"></div>`;
 }
 /* Mega dropdown and mobile drawer bodies are built on first use (hover, focus or click), not on page load. */
 /* The client's own thin line icons from the current metalfabrik.eu Street furniture menu. */
-const CAT_ICONS = new Set(['benches', 'picnic-tables', 'trash-bins', 'bike-racks', 'planters', 'tree-guards', 'barriers', 'shelters', 'loungers', 'bollards', 'info-stands', 'solar-furniture', 'modular-furniture']);
-const catIcon = (c) => (CAT_ICONS.has(c.slug) ? `<img class="mega__ico" src="${url(SITE_IMG + 'cat-icons/' + c.slug + '.svg')}" width="36" height="28" alt="" loading="lazy" decoding="async">` : '<span class="mega__ico mega__ico--blank"></span>');
 function megaHTML() {
   return `<div class="container mega__inner">
       <ul class="mega__list">
-        ${CATS.map((c) => `<li><a class="mega__link" href="${url('category.html?c=' + encodeURIComponent(c.slug))}" data-cat="${esc(c.slug)}"><span class="mega__name">${catIcon(c)}${esc(tr(c.name))}</span> ${icon('arrow-right', 'icon--sm')}</a></li>`).join('')}
+        ${CATS.map((c) => `<li><a class="mega__link" href="${url('category.html?c=' + encodeURIComponent(c.slug))}" data-cat="${esc(c.slug)}"><span class="mega__name">${esc(tr(c.name))}</span> ${icon('arrow-right', 'icon--sm')}</a></li>`).join('')}
         <li><a class="mega__link mega__link--all" href="${url('categories.html')}">${esc(tr(S.allCats))} ${icon('arrow-right', 'icon--sm')}</a></li>
       </ul>
       <div class="stage mega__preview" aria-hidden="true">
-        ${CATS.filter(catImg).map((c, i) => `<img class="stage__img${i === 0 ? ' is-active' : ''}" data-cat="${esc(c.slug)}" src="${catImg(c)}" width="480" height="300" alt="" loading="lazy" decoding="async">`).join('')}
+        ${CATS.filter(catImg).map((c, i) => `<img class="stage__img${i === 0 ? ' is-active' : ''}" data-cat="${esc(c.slug)}" src="${catImg(c)}" width="480" height="300" alt=""${i === 0 ? '' : ' loading="lazy"'} decoding="async">`).join('')}
       </div>
     </div>`;
 }
@@ -163,7 +171,7 @@ function drawerHTML() {
       <button type="button" data-lang="en" aria-pressed="${lang() === 'en'}" lang="en">EN</button><span aria-hidden="true">/</span>
       <button type="button" data-lang="lv" aria-pressed="${lang() === 'lv'}" lang="lv">LV</button></div>`;
   return `<div class="drawer__scrim" data-drawer-close></div>
-    <aside class="drawer__panel" role="dialog" aria-modal="true" aria-label="${esc(tr(S.menu))}">
+    <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="${esc(tr(S.menu))}">
       <header class="drawer__head">${langBtns}
         <button class="icon-btn" type="button" data-drawer-close aria-label="${esc(tr(S.close))}">${icon('x')}</button></header>
       <div class="drawer__body">
@@ -176,7 +184,7 @@ function drawerHTML() {
             <a class="m-nav__link" href="${url('categories.html')}">${esc(tr(S.street))} ${icon('arrow-right')}</a>
             <div class="m-nav__sub">${CATS.map((c) => `<a href="${url('category.html?c=' + encodeURIComponent(c.slug))}">${esc(tr(c.name))}</a>`).join('')}</div>
           </div>
-          <div class="m-nav__group"><a class="m-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span></a></div>
+          <div class="m-nav__group"><a class="m-nav__link" href="https://metalfabrik.eu/catalogue/" target="_blank" rel="noopener" data-mf="catalogue">${esc(tr(S.catalogue))} <span class="site-nav__tag">PDF</span><span class="visually-hidden"> ${esc(tr(S.newTab))}</span></a></div>
           <div class="m-nav__group"><a class="m-nav__link" href="${url('page.html?p=contacts')}">${esc(tr(S.contacts))} ${icon('arrow-right')}</a></div>
         </nav>
       </div>
@@ -184,11 +192,18 @@ function drawerHTML() {
         <button class="btn btn--ghost" type="button" data-mf="login">${icon('user')} <span data-mf-user-label>${esc(tr(S.login))}</span></button>
         <button class="btn btn--ghost" type="button" data-mf="wishlist">${icon('heart')} ${esc(tr(S.wishlist))}</button>
       </footer>
-    </aside>`;
+    </div>`;
 }
 /* Mobile / tablet search: a full-width sheet over the header with the same suggestions (search.js attaches to form[data-mf-search]). */
+function syncInert() {
+  const modalOpen = !!doc.querySelector('.drawer.is-open, .lightbox.is-open, .search-sheet.is-open');
+  ['main', '[data-site-footer]', '[data-mf-header]'].forEach((sel) => {
+    const el = doc.querySelector(sel);
+    if (el) el.toggleAttribute('inert', modalOpen);
+  });
+}
 function setSearchSheet(open) {
-  const sh = doc.querySelector('[data-search-sheet]'), btn = doc.querySelector('[data-search-toggle]'); if (!sh) return;
+  const sh = doc.querySelector('[data-search-sheet]'), scrim = doc.querySelector('[data-search-scrim]'), btn = doc.querySelector('[data-search-toggle]'); if (!sh) return;
   if (open && !sh.firstElementChild) {
     sh.innerHTML = `<form class="search-field search-field--lg" role="search" aria-label="${esc(tr(S.siteSearch))}" action="${url('search.html')}" data-mf-search>
         ${icon('magnifying-glass')}
@@ -196,9 +211,13 @@ function setSearchSheet(open) {
       </form>
       <button class="icon-btn" type="button" data-search-close aria-label="${esc(tr(S.close))}">${icon('x')}</button>`;
   }
-  sh.classList.toggle('is-open', open); if (btn) btn.setAttribute('aria-expanded', String(open));
-  if (open) { loadExtras(); const inp = sh.querySelector('input'); setTimeout(() => inp.focus({ preventScroll: true }), 60); }
-  else if (btn && sh.contains(doc.activeElement)) btn.focus({ preventScroll: true });
+  sh.classList.toggle('is-open', open); sh.setAttribute('aria-hidden', String(!open));
+  if (scrim) scrim.classList.toggle('is-open', open);
+  if (btn) btn.setAttribute('aria-expanded', String(open));
+  if (open) { sh.addEventListener('keydown', trap); doc.body.classList.add('is-locked'); loadExtras(); const inp = sh.querySelector('input'); setTimeout(() => inp.focus({ preventScroll: true }), 60); }
+  else { sh.removeEventListener('keydown', trap); if (!doc.querySelector('.drawer.is-open, .lightbox.is-open')) doc.body.classList.remove('is-locked'); }
+  syncInert();
+  if (!open && btn && !doc.querySelector('.drawer.is-open, .lightbox.is-open')) btn.focus({ preventScroll: true });
 }
 function ensureMega() { const m = doc.querySelector('[data-mega]'); if (m && !m.firstElementChild) m.innerHTML = megaHTML(); return m; }
 function ensureDrawer() { const d = doc.getElementById('mf-mnav'); if (d && !d.firstElementChild) { d.innerHTML = drawerHTML(); if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(d); } catch (e) {} } if (MF.store && MF.store.sync) { try { MF.store.sync(d); } catch (e) {} } } return d; }
@@ -243,8 +262,11 @@ function renderShell() {
   if (fh !== lastF) { footerMount.innerHTML = fh; lastF = fh; }
   if (megaOpen) setMega(true, true);
   if (drawerOpen) { const d = ensureDrawer(); d.classList.add('is-open'); d.setAttribute('aria-hidden', 'false'); d.addEventListener('keydown', trap); const x = d.querySelector('[data-lang][aria-pressed="true"]'); if (x) x.focus({ preventScroll: true }); }
+  const mainEl = doc.getElementById('main');
+  if (mainEl && !mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
   watchScroll();
   syncCounts();
+  syncInert();
   if (MF.store && MF.store.sync) { try { MF.store.sync(headerMount); } catch (e) {} }
   if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(headerMount); MF.i18n.apply(footerMount); } catch (e) {} }
 }
@@ -295,10 +317,10 @@ const finePointer = () => matchMedia('(hover: hover) and (pointer: fine)').match
 doc.addEventListener('click', (e) => {
   const t = e.target;
   if (t.closest('[data-search-toggle]')) { setSearchSheet(true); return; }
-  if (t.closest('[data-search-close]')) { setSearchSheet(false); return; }
+  if (t.closest('[data-search-close], [data-search-scrim]')) { setSearchSheet(false); return; }
   if (doc.querySelector('.search-sheet.is-open') && !t.closest('[data-search-sheet], .mf-suggest, [role="listbox"]')) setSearchSheet(false);
   if (t.closest('[data-mega-toggle]')) { setMega(!doc.querySelector('.mega.is-open')); return; }
-  if (!t.closest('[data-mega]')) setMega(false);
+  if (!t.closest('.nav-mega-wrap')) setMega(false);
   if (t.closest('[data-menu-toggle]')) { openDrawer(ensureDrawer(), t.closest('[data-menu-toggle]')); return; }
   const closer = t.closest('[data-drawer-close]');
   if (closer) { closeDrawer(closer.closest('.drawer')); return; }
@@ -323,12 +345,22 @@ doc.addEventListener('pointerover', (e) => {
 doc.addEventListener('focusin', (e) => {
   const link = e.target.closest && e.target.closest('.mega__link[data-cat]');
   if (link) previewCat(link.dataset.cat);
-  if (doc.querySelector('.mega.is-open') && !e.target.closest('[data-mega], [data-mega-toggle]')) setMega(false);
+  if (doc.querySelector('.mega.is-open') && !e.target.closest('.nav-mega-wrap')) setMega(false);
+});
+doc.addEventListener('focusout', (e) => {
+  const wrap = e.target.closest && e.target.closest('.nav-mega-wrap');
+  if (!wrap || !doc.querySelector('.mega.is-open')) return;
+  if (!e.relatedTarget || !wrap.contains(e.relatedTarget)) {
+    setTimeout(() => { if (!wrap.contains(doc.activeElement)) setMega(false); }, 0);
+  }
 });
 doc.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
   if (doc.querySelector('.lightbox.is-open')) { closeLightbox(); return; }
-  if (doc.querySelector('.search-sheet.is-open')) { setSearchSheet(false); return; }
+  if (doc.querySelector('.search-sheet.is-open')) {
+    if (doc.querySelector('.search-sheet .mf-suggest:not([hidden]) [aria-selected="true"]')) return;
+    setSearchSheet(false); return;
+  }
   const d = doc.querySelector('.drawer.is-open'); if (d) { closeDrawer(d); return; }
   if (doc.querySelector('.mega.is-open')) { setMega(false); const b = doc.querySelector('[data-mega-toggle]'); if (b) b.focus(); }
 });
@@ -346,8 +378,10 @@ function trap(e) {
 }
 function openDrawer(el, opener) {
   if (!el) return;
+  doc.querySelectorAll('.toast.is-in').forEach((n) => n.classList.remove('is-in'));
   drawerReturn = opener || doc.activeElement;
   el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
+  syncInert();
   const t = doc.querySelector('[data-menu-toggle]'); if (t && el.id === 'mf-mnav') t.setAttribute('aria-expanded', 'true');
   el.addEventListener('keydown', trap);
   const f = el.querySelector('[data-drawer-close].icon-btn') || el.querySelector(FOCUSABLE); if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
@@ -355,7 +389,8 @@ function openDrawer(el, opener) {
 function closeDrawer(el) {
   if (!el || !el.classList.contains('is-open')) return;
   el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); el.removeEventListener('keydown', trap);
-  if (!doc.querySelector('.drawer.is-open, .lightbox.is-open')) doc.body.classList.remove('is-locked');
+  if (!doc.querySelector('.drawer.is-open, .lightbox.is-open, .search-sheet.is-open')) doc.body.classList.remove('is-locked');
+  syncInert();
   const t = doc.querySelector('[data-menu-toggle]'); if (t && el.id === 'mf-mnav') t.setAttribute('aria-expanded', 'false');
   if (drawerReturn && drawerReturn.focus && doc.contains(drawerReturn)) drawerReturn.focus({ preventScroll: true });
 }
@@ -366,7 +401,7 @@ matchMedia('(min-width: 1181px)').addEventListener('change', (e) => { if (e.matc
 let LB = null;
 function buildLightbox() {
   const el = doc.createElement('div');
-  el.className = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Image viewer');
+  el.className = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('aria-label', tr(S.imgViewer));
   el.innerHTML = `<div class="lightbox__bar"><span class="lightbox__count t-num" data-lb-count></span>
       <div class="row" style="gap:.25rem"><button class="icon-btn" type="button" data-lb-zoom aria-label="${esc(tr(S.zoom))}">${icon('magnifying-glass-plus')}</button>
       <button class="icon-btn" type="button" data-lb-close aria-label="${esc(tr(S.close))}">${icon('x')}</button></div></div>
@@ -425,16 +460,25 @@ function buildLightbox() {
   });
   return st;
 }
+function refreshLightboxLabels() {
+  if (!LB) return;
+  LB.el.setAttribute('aria-label', tr(S.imgViewer));
+  const map = { '[data-lb-close]': S.close, '[data-lb-zoom]': S.zoom, '[data-lb-prev]': S.prev, '[data-lb-next]': S.next };
+  Object.keys(map).forEach((s) => { const b = LB.el.querySelector(s); if (b) b.setAttribute('aria-label', tr(map[s])); });
+}
 function openLightbox(items, index = 0, opener) {
   if (!items || !items.length) return;
   LB = LB || buildLightbox();
+  refreshLightboxLabels();
   LB.items = items; LB.opener = opener || doc.activeElement; LB.show(index);
-  LB.el.classList.add('is-open'); doc.body.classList.add('is-locked');
+  LB.el.classList.add('is-open'); LB.el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
+  syncInert();
   setTimeout(() => LB.el.querySelector('[data-lb-close]').focus({ preventScroll: true }), 40);
 }
 function closeLightbox() {
-  if (!LB) return; LB.el.classList.remove('is-open');
-  if (!doc.querySelector('.drawer.is-open')) doc.body.classList.remove('is-locked');
+  if (!LB) return; LB.el.classList.remove('is-open'); LB.el.setAttribute('aria-hidden', 'true');
+  if (!doc.querySelector('.drawer.is-open, .search-sheet.is-open')) doc.body.classList.remove('is-locked');
+  syncInert();
   if (LB.opener && LB.opener.focus) LB.opener.focus({ preventScroll: true });
 }
 MF.openLightbox = openLightbox; MF.closeLightbox = closeLightbox;
@@ -509,9 +553,8 @@ let revealIO;
    the observer fires as soon as ANY part of an element intersects (tall sections included), and a late sweep is the safety net. */
 function revealNow(root = doc) {
   const vh = window.innerHeight || doc.documentElement.clientHeight;
-  root.querySelectorAll('[data-reveal]:not(.is-in)').forEach((el) => {
-    if (el.getBoundingClientRect().top < vh) { el.classList.add('is-in'); if (revealIO) revealIO.unobserve(el); }
-  });
+  const vis = [...root.querySelectorAll('[data-reveal]:not(.is-in)')].filter((el) => el.getBoundingClientRect().top < vh);
+  vis.forEach((el) => { el.classList.add('is-in'); if (revealIO) revealIO.unobserve(el); });
 }
 function reveal(root = doc) {
   const els = root.querySelectorAll('[data-reveal]:not(.is-in)');
@@ -520,7 +563,6 @@ function reveal(root = doc) {
     entries.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add('is-in'); revealIO.unobserve(en.target); } });
   }, { rootMargin: '0px 0px 10% 0px', threshold: 0 });
   els.forEach((el) => revealIO.observe(el));
-  revealNow(root);
 }
 ['hashchange', 'pageshow', 'load', 'scrollend', 'resize'].forEach((t) => window.addEventListener(t, () => requestAnimationFrame(() => revealNow()), { passive: true }));
 doc.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="#"]')) setTimeout(revealNow, 60); });

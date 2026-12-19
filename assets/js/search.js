@@ -15,9 +15,19 @@ import { urls } from './breadcrumbs.js';
 
 // ---------------------------------------------------------------------------- text utils
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const strip = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const ASCII_RE = /^[\x00-\x7f]*$/;
+const strip = (s) => { const str = String(s == null ? '' : s); return ASCII_RE.test(str) ? str.toLowerCase() : str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
+const normSku = (s) => strip(s).replace(/[\s.\-_/]+/g, '');
 const both = (f) => (f == null ? '' : typeof f === 'string' ? f : [f.en, f.lv].filter(Boolean).join('   '));
 const plain = (html) => String(html || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const isWordChar = (ch) => /[\p{L}\p{N}]/u.test(ch || '');
+const fmtCodeWbr = (html) => String(html || '').replace(/\.(?=[^.]{2,})/g, '.<wbr>');
+const isCarbonCode = (s) => String(s || '').toLowerCase().includes('.carbon.');
+const preferCode = (cand, cur, curLen) => {
+  const cCar = isCarbonCode(cand), curCar = isCarbonCode(cur);
+  if (cCar !== curCar) return cCar;
+  return cand.length < curLen;
+};
 
 export function tokens(q) {
   const t = strip(q).replace(/[“”"'«»,;:!?()[\]{}]/g, ' ').split(/\s+/).map((x) => x.replace(/^[.\-_/]+|[.\-_/]+$/g, '')).filter(Boolean);
@@ -38,16 +48,24 @@ export function highlight(text, q) {
     for (let k = 0; k < s.length; k++) { n += s[k]; map.push(i); }
   }
   const ranges = [];
-  const isW = (ch) => /[\p{L}\p{N}]/u.test(ch || '');
   for (const tk of toks) {
+    const shortTk = tk.length <= 2;
     let from = 0;
     let at;
     while ((at = n.indexOf(tk, from)) !== -1) {
-      // tint whole words ("Benches", not "Bench|es"); codes stop at the dot ("11221" in 11221.00)
       let a = map[at];
       let b = map[at + tk.length - 1] + 1;
-      while (a > 0 && isW(text[a - 1])) a--;
-      while (b < text.length && isW(text[b])) b++;
+      if (shortTk) {
+        // enforce word-boundary matching for short tokens (e.g. "en", "c4")
+        if ((a > 0 && isWordChar(text[a - 1])) || (b < text.length && isWordChar(text[b]))) {
+          from = at + 1;
+          continue;
+        }
+      } else {
+        // tint whole words ("Benches", not "Bench|es"); codes stop at the dot ("11221" in 11221.00)
+        while (a > 0 && isWordChar(text[a - 1])) a--;
+        while (b < text.length && isWordChar(text[b])) b++;
+      }
       ranges.push([a, b]);
       from = at + tk.length;
     }
@@ -65,15 +83,39 @@ export function highlight(text, q) {
   return out + esc(text.slice(pos));
 }
 
+function findTokenPos(hay, tk) {
+  if (!tk) return -1;
+  if (tk.length > 2) return hay.indexOf(tk);
+  let from = 0;
+  let at;
+  while ((at = hay.indexOf(tk, from)) !== -1) {
+    const prevOk = at === 0 || !isWordChar(hay[at - 1]);
+    const nextOk = at + tk.length >= hay.length || !isWordChar(hay[at + tk.length]);
+    if (prevOk && nextOk) return at;
+    from = at + 1;
+  }
+  return -1;
+}
+
 function snippet(text, toks, len) {
   text = String(text || '');
   len = len || 150;
   if (text.length <= len) return text;
   const n = strip(text);
-  let at = -1;
-  for (const tk of toks) { const i = n.indexOf(tk); if (i !== -1 && (at === -1 || i < at)) at = i; }
-  if (at < 40) return text.slice(0, len).replace(/\s+\S*$/, '') + '…';
-  let start = Math.max(0, at - 50);
+  // anchor on the rarest / longest / numeric query token (e.g. "1090") instead of the earliest offset
+  let bestAt = -1;
+  let bestRank = -1;
+  for (const tk of toks) {
+    const i = findTokenPos(n, tk);
+    if (i === -1) continue;
+    const rank = (/\d/.test(tk) ? 1000 : 0) + tk.length;
+    if (rank > bestRank || (rank === bestRank && (bestAt === -1 || i < bestAt))) {
+      bestRank = rank;
+      bestAt = i;
+    }
+  }
+  if (bestAt < 40) return text.slice(0, len).replace(/\s+\S*$/, '') + '…';
+  let start = Math.max(0, bestAt - 50);
   start = text.indexOf(' ', start) + 1 || start;
   const s = text.slice(start, start + len).replace(/\s+\S*$/, '');
   return '…' + s + (start + len < text.length ? '…' : '');
@@ -86,6 +128,7 @@ let DOCS = [];
 function prepare(d) {
   d._t = strip(both(d.title));
   d._c = (d.codes || [d.sku]).filter(Boolean).map(strip);
+  d._cn = d._c.map(normSku);
   d._cat = strip(both(d.cat));
   d._tags = strip((d.tags || []).join(' '));
   d._o = strip(both(d.opts));
@@ -133,7 +176,9 @@ async function buildRuntime() {
     docs.push({ id: 'pg:' + pg.slug, type: pg.type === 'landing' ? 'landing' : 'page', url: 'page.html?p=' + encodeURIComponent(pg.slug), title: pg.title, text: { en: pg.text_en || plain(pg.body && pg.body.en), lv: pg.text_lv || plain(pg.body && pg.body.lv) }, tags: pg.tags || [] });
   }
   for (const b of Array.isArray(blog) ? blog : []) {
-    docs.push({ id: 'b:' + b.slug, type: 'blog', url: 'blog.html?p=' + encodeURIComponent(b.slug), title: b.title, text: { en: b.text_en || plain(b.body && b.body.en), lv: b.text_lv || plain(b.body && b.body.lv) }, excerpt: b.excerpt, tags: [...(b.tags || []), ...((b.categories && b.categories.en) ? [].concat(b.categories.en) : [])], img: b.image, date: b.date });
+    const bTags = Array.isArray(b.tags) ? b.tags : [...((b.tags && b.tags.en) || []), ...((b.tags && b.tags.lv) || [])];
+    const bCats = b.categories ? [...((b.categories.en) || []), ...((b.categories.lv) || [])] : [];
+    docs.push({ id: 'b:' + b.slug, type: 'blog', url: 'blog.html?p=' + encodeURIComponent(b.slug), title: b.title, text: { en: b.text_en || plain(b.body && b.body.en), lv: b.text_lv || plain(b.body && b.body.lv) }, excerpt: b.excerpt, tags: [...bTags, ...bCats], img: b.image, date: b.date });
   }
   return docs;
 }
@@ -280,26 +325,72 @@ function termHits(tk) {
 function scoreDoc(d, toks, phrase, full) {
   let total = 0;
   let code = null;
-  for (let ti = 0; ti < toks.length; ti++) {
-    const tk = toks[ti];
-    let best = 0;
-    for (let ci = 0; ci < d._c.length; ci++) {
-      const c = d._c[ci];
-      let s = 0;
-      if (c === tk) s = 140;
-      else if (c.startsWith(tk)) s = tk.length >= 3 ? 90 : 30;
-      else if (tk.length >= 3 && c.includes(tk)) s = 45;
-      if (s > best) { best = s; if (ci > 0 || s >= 90) code = (d.codes || [d.sku])[ci]; }
+  let codeScore = 0;
+  const codesRaw = d.codes || [d.sku];
+  // check combined separator-normalized SKU query (e.g. "11221 05" -> "1122105" matching "11221.05")
+  let comboMatched = false;
+  if (toks.length >= 2 && toks.every((x) => /^[a-z0-9.\-_/]+$/i.test(x)) && /\d/.test(toks[0])) {
+    const qNorm = toks.map(normSku).join('');
+    if (qNorm.length >= 5) {
+      let bestCombo = 0;
+      let bestLen = Infinity;
+      let bestCode = null;
+      let bestCodeLower = '';
+      for (let ci = 0; ci < d._cn.length; ci++) {
+        const cn = d._cn[ci];
+        let s = 0;
+        if (cn === qNorm) s = 145;
+        else if (cn.startsWith(qNorm)) s = 110;
+        if (s > bestCombo || (s === bestCombo && s > 0 && preferCode(d._c[ci], bestCodeLower, bestLen))) {
+          bestCombo = s;
+          bestLen = cn.length;
+          bestCode = codesRaw[ci];
+          bestCodeLower = d._c[ci];
+        }
+      }
+      if (bestCombo > 0) {
+        comboMatched = true;
+        code = bestCode;
+        codeScore = bestCombo;
+        total += bestCombo;
+      }
     }
-    const short = tk.length < 2;
-    for (const v of variants(tk)) {
-      const ws = (hay, a, b) => { const m = wordStart(hay, v); return m === 2 ? a : m === 1 && !short ? b : 0; };
-      best = Math.max(best, ws(d._t, 60, 30), ws(d._s || '', 34, 16));
-      if (!short) best = Math.max(best, ws(d._cat, 26, 12), ws(d._tags, 22, 10), ws(d._o, 14, 7), ws(d._x, 7, 3));
+  }
+  if (!comboMatched) {
+    for (let ti = 0; ti < toks.length; ti++) {
+      const tk = toks[ti];
+      const tkNorm = normSku(tk);
+      const isSkuLike = /[\d.\-_]/.test(tk) && tkNorm.length >= 3;
+      let best = 0;
+      let bestCodeLen = Infinity;
+      let bestCodeLower = '';
+      for (let ci = 0; ci < d._c.length; ci++) {
+        const c = d._c[ci];
+        const cn = d._cn[ci];
+        let s = 0;
+        if (c === tk || (isSkuLike && cn === tkNorm)) s = 140;
+        else if (c.startsWith(tk) || (isSkuLike && cn.startsWith(tkNorm))) s = tkNorm.length >= 3 ? 90 : 30;
+        else if (tkNorm.length >= 3 && (c.includes(tk) || (isSkuLike && cn.includes(tkNorm)))) s = 45;
+        if (s > best || (s > 0 && s === best && preferCode(c, bestCodeLower, bestCodeLen))) {
+          best = s;
+          bestCodeLen = c.length;
+          bestCodeLower = c;
+          if ((s > codeScore || (s === codeScore && preferCode(c, code || '', (code || '').length || Infinity))) && (ci > 0 || s >= 90)) {
+            code = codesRaw[ci];
+            codeScore = s;
+          }
+        }
+      }
+      const short = tk.length < 2;
+      for (const v of variants(tk)) {
+        const ws = (hay, a, b) => { const m = wordStart(hay, v); return m === 2 ? a : m === 1 && !short ? b : 0; };
+        best = Math.max(best, ws(d._t, 60, 30), ws(d._s || '', 34, 16));
+        if (!short) best = Math.max(best, ws(d._cat, 26, 12), ws(d._tags, 22, 10), ws(d._o, 14, 7), ws(d._x, 7, 3));
+      }
+      if (!best && full) best = full[ti].get(d.id) || 0; // full description / options / page body
+      if (!best) return null; // every token must match somewhere
+      total += best;
     }
-    if (!best && full) best = full[ti].get(d.id) || 0; // full description / options / page body
-    if (!best) return null; // every token must match somewhere
-    total += best;
   }
   if (phrase.length > 2 && d._t.includes(phrase)) total += 40;
   if (d.type === 'category' && d._t === phrase) total += 80;
@@ -335,11 +426,23 @@ const ICON = {
   grid: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
 };
 const href = (d) => siteUrl(d.url);
+function productHref(r) {
+  const d = r.doc;
+  const base = href(d);
+  if (d.type === 'product' && r.code && d.sku && String(r.code).toUpperCase() !== String(d.sku).toUpperCase()) {
+    return base + (base.includes('?') ? '&' : '?') + 'sku=' + encodeURIComponent(r.code);
+  }
+  return base;
+}
+function isVariationMatch(r) {
+  const d = r.doc;
+  return d.type === 'product' && !!r.code && !!d.sku && String(r.code).toUpperCase() !== String(d.sku).toUpperCase();
+}
 const imgTag = (src, cls, w, h, eager) => (src ? `<img class="${cls}" src="${esc(siteUrl(src))}" alt="" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'} decoding="async">` : `<span class="${cls.split(' ')[0]} ${cls.split(' ')[0]}--none" aria-hidden="true">${ICON.grid}</span>`);
 function typeLabel(d) { return t('search.type.' + d.type); }
 /** product code for display: "Bench 11209" (data glitch) → "11209"; "11210.SOLAR.BENCH" stays */
 function codeOf(r) {
-  const raw = String(r.code || r.doc.sku || '');
+  const raw = String((r && r.doc && r.doc.sku) || (r && r.code) || '');
   const m = raw.match(/\d{4,6}(?:\.[A-Za-z0-9-]+)*/);
   return m ? m[0] : raw;
 }
@@ -357,6 +460,7 @@ function shortName(d, code) {
   const sub = tr(d.sub);
   return goodSub(d) && !base.includes(sub) ? `${base} · ${sub}` : base;
 }
+const niceTitle = (s) => (s && s.length > 4 && s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 function metaLine(r) {
   const d = r.doc;
   if (d.type === 'product') {
@@ -369,7 +473,11 @@ function metaLine(r) {
 }
 
 // ---------------------------------------------------------------------------- header combobox
-const SUGGEST = ['11210.SOLAR', 'Benches', 'Corten', 'Bike racks', '14202'];
+const SUGGEST = {
+  en: ['11210.SOLAR', 'Benches', 'Corten', 'Bike racks', '14202'],
+  lv: ['11210.SOLAR', 'Soli', 'Corten', 'Velonovietnes', '14202'],
+};
+const getSuggest = () => SUGGEST[lang()] || SUGGEST.en;
 let uid = 0;
 
 export function attach(form) {
@@ -379,11 +487,25 @@ export function attach(form) {
   if (!input) return;
   if (!form.getAttribute('action')) form.setAttribute('action', siteUrl('search.html'));
   form.setAttribute('role', 'search');
+  if (!input.getAttribute('aria-label') && !form.querySelector('label')) input.setAttribute('aria-label', t('search.label'));
+  if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', t('search.placeholder'));
+  const noSuggest = form.hasAttribute('data-no-suggest');
+  // A11y (R07#7): skip combobox ARIA wiring when live suggestions are disabled
+  if (noSuggest) {
+    form.addEventListener('submit', (e) => {
+      if (!input.value.trim() && !form.hasAttribute('data-live')) {
+        e.preventDefault();
+        location.href = siteUrl('search.html');
+      }
+    });
+    return;
+  }
   const id = 'mf-sg-' + (++uid);
   const box = document.createElement('div');
   box.className = 'mf-suggest';
   box.id = id;
   box.setAttribute('role', 'listbox');
+  box.setAttribute('aria-label', t('search.suggestions'));
   box.hidden = true;
   form.appendChild(box);
   input.setAttribute('role', 'combobox');
@@ -392,9 +514,6 @@ export function attach(form) {
   input.setAttribute('aria-controls', id);
   input.setAttribute('autocomplete', 'off');
   input.setAttribute('spellcheck', 'false');
-  if (!input.getAttribute('aria-label') && !form.querySelector('label')) input.setAttribute('aria-label', t('search.label'));
-  if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', t('search.placeholder'));
-  const noSuggest = form.hasAttribute('data-no-suggest');
   let active = -1;
   let cssOk = false;
   let seq = 0;
@@ -417,12 +536,13 @@ export function attach(form) {
     if (!on) { active = -1; input.removeAttribute('aria-activedescendant'); }
   }
   async function update() {
-    if (noSuggest) return;
     const q = input.value.trim();
     const my = ++seq;
+    box.setAttribute('aria-label', t('search.suggestions'));
     if (!q) {
-      box.innerHTML = `<p class="mf-suggest__head">${esc(t('search.suggestions'))}</p><div class="mf-suggest__chips">` +
-        SUGGEST.map((s, i) => `<a role="option" id="${id}-o${i}" class="mf-chip" href="${esc(urls.search(s))}" data-fill="${esc(s)}">${esc(s)}</a>`).join('') + '</div>';
+      const sug = getSuggest();
+      box.innerHTML = `<div role="group" aria-labelledby="${id}-gh-s"><p id="${id}-gh-s" class="mf-suggest__head" role="presentation">${esc(t('search.suggestions'))}</p><div class="mf-suggest__chips" role="presentation">` +
+        sug.map((s, i) => `<a role="option" id="${id}-o${i}" class="mf-chip" href="${esc(urls.search(s))}" data-fill="${esc(s)}" aria-selected="false">${esc(s)}</a>`).join('') + '</div></div>';
       show(document.activeElement === input);
       return;
     }
@@ -432,26 +552,43 @@ export function attach(form) {
     const prods = res.filter((r) => r.doc.type === 'product').slice(0, 5);
     const cats = res.filter((r) => r.doc.type === 'category').slice(0, 3);
     const other = res.filter((r) => r.doc.type !== 'product' && r.doc.type !== 'category').slice(0, 3);
+    const shownCount = prods.length + cats.length + other.length;
     let k = 0;
-    const opt = (r, body) => `<a role="option" id="${id}-o${k++}" class="mf-suggest__opt mf-suggest__opt--${r.doc.type}" href="${esc(href(r.doc))}" aria-selected="false">${body}</a>`;
+    const opt = (r, body) => `<a role="option" id="${id}-o${k++}" class="mf-suggest__opt mf-suggest__opt--${r.doc.type}" href="${esc(productHref(r))}" aria-selected="false">${body}</a>`;
     let html = '';
     if (prods.length) {
-      html += `<p class="mf-suggest__head">${esc(t('search.type.product'))}</p>` + prods.map((r) => opt(r,
-        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span>` +
-        `<span class="mf-suggest__meta"><span class="code">${highlight(codeOf(r), toks)}</span>${goodSub(r.doc) ? ' · ' + esc(tr(r.doc.sub)) : ''}${metaLine(r) ? ' · ' + metaLine(r) : ''}</span></span>`)).join('');
+      html += `<div role="group" aria-labelledby="${id}-gh-p"><p id="${id}-gh-p" class="mf-suggest__head" role="presentation">${esc(t('search.type.product'))}</p>` + prods.map((r) => {
+        const varMatch = isVariationMatch(r);
+        const titleTxt = tr(r.doc.title);
+        const codeTxt = codeOf(r);
+        const showCode = !varMatch && codeTxt && !titleTxt.includes(codeTxt);
+        const metaParts = [];
+        if (showCode) metaParts.push(`<span class="code">${highlight(codeTxt, toks)}</span>`);
+        if (varMatch) metaParts.push(esc(t('search.matchedCode', { code: r.code })));
+        if (goodSub(r.doc)) metaParts.push(esc(tr(r.doc.sub)));
+        if (r.doc.cat) metaParts.push(esc(tr(r.doc.cat).split(' · ')[0]));
+        const priceTxt = r.doc.price ? `${t(varMatch ? 'search.modelFrom' : 'price.from')} ${price(r.doc.price)}` : '';
+        return opt(r,
+          `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(titleTxt, toks)}</span>` +
+          `<span class="mf-suggest__meta">${metaParts.join(' · ')}</span></span><span class="mf-suggest__price">${esc(priceTxt)}</span>`);
+      }).join('') + '</div>';
     }
     if (cats.length) {
-      html += `<p class="mf-suggest__head">${esc(t('search.type.category'))}</p>` + cats.map((r) => opt(r,
-        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span></span>`)).join('');
+      html += `<div role="group" aria-labelledby="${id}-gh-c"><p id="${id}-gh-c" class="mf-suggest__head" role="presentation">${esc(t('search.type.category'))}</p>` + cats.map((r) => opt(r,
+        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span></span>`)).join('') + '</div>';
     }
     if (other.length) {
-      html += `<p class="mf-suggest__head">${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</p>` + other.map((r) => opt(r,
-        `<span class="mf-suggest__thumb"><span class="mf-suggest__img mf-suggest__img--none" aria-hidden="true">${ICON.doc}</span></span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span><span class="mf-suggest__meta">${esc(typeLabel(r.doc))}</span></span>`)).join('');
+      html += `<div role="group" aria-labelledby="${id}-gh-o"><p id="${id}-gh-o" class="mf-suggest__head" role="presentation">${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</p>` + other.map((r) => {
+        const rawT = tr(r.doc.title);
+        const dispT = (r.doc.type === 'blog' || r.doc.type === 'landing') ? niceTitle(rawT) : rawT;
+        return opt(r,
+          `<span class="mf-suggest__thumb"><span class="mf-suggest__img mf-suggest__img--none" aria-hidden="true">${ICON.doc}</span></span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(dispT, toks)}</span><span class="mf-suggest__meta">${esc(typeLabel(r.doc))}</span></span>`);
+      }).join('') + '</div>';
     }
     if (!res.length) {
-      html = `<p class="mf-suggest__none">${esc(t('search.none', { q }))}</p><p class="mf-suggest__hint">${esc(t('search.noneHint'))}</p>`;
-    } else {
-      html += `<a role="option" id="${id}-o${k++}" class="mf-suggest__all" href="${esc(urls.search(q))}" aria-selected="false">${esc(t('search.seeAll', { n: res.length }))} ${ICON.arrow}</a>`;
+      html = `<div role="presentation"><p class="mf-suggest__none">${esc(t('search.none', { q }))}</p><p class="mf-suggest__hint">${esc(t('search.noneHint'))}</p></div>`;
+    } else if (res.length > shownCount) {
+      html += `<a role="option" id="${id}-o${k++}" class="mf-suggest__all" href="${esc(urls.search(q))}" aria-selected="false">${esc(tn('search.seeAll', 'search.seeAll1', res.length))} ${ICON.arrow}</a>`;
     }
     box.innerHTML = html;
     if (!termsSettled) whenIdle(loadTerms);
@@ -468,7 +605,7 @@ export function attach(form) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (!box.hidden) setActive(active - 1); }
     else if (e.key === 'Escape') {
       if (!box.hidden) { e.preventDefault(); e.stopPropagation(); show(false); }
-      else if (input.value) { e.preventDefault(); input.value = ''; }
+      else if (input.value && !form.closest('[data-search-sheet]')) { e.preventDefault(); input.value = ''; }
     } else if (e.key === 'Enter') {
       const o = options()[active];
       if (!box.hidden && o) { e.preventDefault(); go(o); }
@@ -489,7 +626,12 @@ export function attach(form) {
   });
   input.addEventListener('blur', () => setTimeout(() => { if (!form.contains(document.activeElement)) show(false); }, 120));
   form.addEventListener('submit', (e) => {
-    if (!input.value.trim()) { e.preventDefault(); input.focus(); return; }
+    if (!input.value.trim()) {
+      if (form.hasAttribute('data-live')) { e.preventDefault(); input.focus(); return; }
+      e.preventDefault();
+      location.href = siteUrl('search.html');
+      return;
+    }
     if (form.hasAttribute('data-live')) { e.preventDefault(); show(false); }
   });
   onLang(() => { if (!box.hidden) update(); });
@@ -517,9 +659,15 @@ async function initPage(root) {
   const form = root.querySelector('form[data-mf-search]') || document.querySelector('form[data-mf-search-main]');
   const input = form && form.querySelector('input[name="q"]');
   const tabs = root.querySelector('[data-sr-tabs]');
+  const barEl = root.querySelector('.sr-bar');
   const list = root.querySelector('[data-sr-results]');
   const status = root.querySelector('[data-sr-status]');
   const heading = root.querySelector('[data-sr-heading]');
+  const setSearchMeta = () => {
+    const d = document.querySelector('meta[name="description"]');
+    if (d) d.setAttribute('content', t('search.meta'));
+  };
+  setSearchMeta();
   const params = new URLSearchParams(location.search);
   let q = params.get('q') || '';
   let type = params.get('type') || 'all';
@@ -543,9 +691,8 @@ async function initPage(root) {
       order = res.map((r) => r.doc.id);
       orderQ = q;
     }
-    const sig = q + '|' + type + '|' + shown + '|' + lang() + '|' + res.map((r) => r.doc.id).join(',');
+    const sig = q + '|' + type + '|' + shown + '|' + lang() + '|' + res.map((r) => r.doc.id).join(',') + '|' + (termsSettled ? '1' : '0');
     if (fromTerms && sig === lastSig) return; // the full text found nothing new: leave the page as it is
-    lastSig = sig;
     const toks = tokens(q);
     const counts = { all: res.length, product: 0, category: 0, blog: 0, page: 0 };
     res.forEach((r) => { counts[typeOf(r.doc)]++; });
@@ -561,31 +708,45 @@ async function initPage(root) {
     // tabs
     if (tabs) {
       const order = ['all', 'product', 'category', 'page', 'blog'];
-      tabs.innerHTML = q ? order.filter((k) => k === 'all' || counts[k]).map((k) => `<button type="button" class="mf-tab" data-type="${k}" aria-pressed="${k === type}">${esc(k === 'all' ? t('search.all') : t('search.type.' + k))}<span class="mf-tab__n">${counts[k]}</span></button>`).join('') : '';
+      tabs.innerHTML = (q && res.length) ? order.filter((k) => k === 'all' || counts[k]).map((k) => `<button type="button" class="mf-tab" data-type="${k}" aria-pressed="${k === type}">${esc(k === 'all' ? t('search.all') : t('search.type.' + k))}<span class="mf-tab__n">${counts[k]}</span></button>`).join('') : '';
     }
     if (status) status.textContent = q ? (res.length ? tn('search.count', 'search.count1', filtered.length) : '') : '';
+    const sugChips = () => `<div class="sr-chips">${getSuggest().map((s) => `<a class="mf-chip" href="${esc(urls.search(s))}" data-q="${esc(s)}">${esc(s)}</a>`).join('')}</div>`;
     if (!q.trim()) {
-      list.innerHTML = `<div class="sr-empty"><p class="sr-empty__lead">${esc(t('search.startHint'))}</p><div class="sr-chips">${SUGGEST.map((s) => `<a class="mf-chip" href="${esc(urls.search(s))}" data-q="${esc(s)}">${esc(s)}</a>`).join('')}</div></div>`;
+      lastSig = sig;
+      if (barEl) barEl.hidden = true;
+      list.innerHTML = `<div class="sr-empty"><p class="sr-empty__lead">${esc(t('search.startHint'))}</p>${sugChips()}</div>`;
       return;
     }
     if (!res.length && !termsSettled) {
-      // nothing in names/codes yet: the full text decides; keep the space reserved, no "nothing found" flash
+      // Do NOT set lastSig before returning so settled 0-result queries ALWAYS render .sr-empty
+      if (barEl) barEl.hidden = false;
       if (status) status.textContent = t('search.loading');
       list.innerHTML = `<section class="sr-group" aria-hidden="true"><ul class="sr-grid sr-grid--wait">${'<li class="sr-grid__item"><div class="p-card sr-card"><div class="stage p-card__media skeleton"></div><div class="p-card__body"><span class="skeleton">00000</span><span class="skeleton">Bench 00000</span></div></div></li>'.repeat(4)}</ul></section>`;
       loadTerms();
       return;
     }
+    lastSig = sig;
+    if (barEl) barEl.hidden = !res.length;
     if (!res.length) {
-      list.innerHTML = `<div class="sr-empty"><p class="sr-empty__lead">${esc(t('search.none', { q }))}</p><p class="t-muted">${esc(t('search.noneHint'))}</p><div class="sr-chips">${SUGGEST.map((s) => `<a class="mf-chip" href="${esc(urls.search(s))}" data-q="${esc(s)}">${esc(s)}</a>`).join('')}</div></div>`;
+      list.innerHTML = `<div class="sr-empty">
+        <p class="sr-empty__lead">${esc(t('search.none', { q }))}</p>
+        <p class="t-muted">${esc(t('search.noneHint'))}</p>
+        ${sugChips()}
+        <div class="sr-empty__actions">
+          <a class="btn btn--ghost" href="${esc(urls.categories())}">${esc(t('search.browseCategories'))}</a>
+          <a class="btn btn--ghost" href="${esc(urls.page('contacts'))}">${esc(t('search.contactUs'))}</a>
+        </div>
+      </div>`;
       return;
     }
     const slice = filtered.slice(0, shown);
-    const sliceSig = slice.map((r) => r.doc.id).join(',') + '|' + lang();
+    const sliceSig = slice.map((r) => r.doc.id).join(',') + '|' + lang() + '|' + (termsSettled ? '1' : '0');
     if (fromTerms && sliceSig === lastSlice && list.querySelector('.sr-group')) {
       // visible cards unchanged (new hits are further down): only the counts and the "see all" button change
       const more = list.querySelector('.sr-more');
       if (filtered.length > shown) {
-        const html = `<button type="button" class="btn btn--ghost btn--lg" data-more>${esc(t('search.seeAll', { n: filtered.length }))}</button>`;
+        const html = `<button type="button" class="btn btn--ghost btn--lg" data-more>${esc(tn('search.seeAll', 'search.seeAll1', filtered.length))}</button>`;
         if (more) more.innerHTML = html; else list.insertAdjacentHTML('beforeend', `<div class="sr-more">${html}</div>`);
       }
       return;
@@ -593,40 +754,69 @@ async function initPage(root) {
     lastSlice = sliceSig;
     const prods = slice.filter((r) => r.doc.type === 'product');
     const rest = slice.filter((r) => r.doc.type !== 'product');
-    let html = '';
-    if (prods.length) {
-      html += `<section class="sr-group" aria-labelledby="sr-h-p"><h2 class="sr-group__h t-caps" id="sr-h-p">${esc(t('search.type.product'))}</h2><ul class="sr-grid">` +
-        prods.map((r, i) => {
-          const d = r.doc;
-          const why = d.opts && toks.some((tk) => strip(tr(d.opts)).includes(tk)) && !toks.every((tk) => d._t.includes(tk) || d._c.some((c) => c.includes(tk)));
-          return `<li class="sr-grid__item" style="--i:${Math.min(i, 8)}"><a class="p-card sr-card" href="${esc(href(d))}">
-            <div class="stage p-card__media">${imgTag(d.img, 'stage__img p-card__main', 480, 360, i < 4)}</div>
-            <div class="p-card__body">
-              <span class="sr-card__type t-caps">${esc(t('search.type.productOne'))}</span>
-              <span class="code p-card__code">${highlight(codeOf(r), toks)}</span>
-              <span class="p-card__name">${highlight(shortName(d, codeOf(r)), toks)}</span>
-              <span class="p-card__meta">${d.cat ? highlight(tr(d.cat).split(' · ')[0], toks) : ''}</span>
-              ${why ? `<span class="p-card__meta sr-card__why">${highlight(snippet(tr(d.opts), toks, 90), toks)}</span>` : ''}
-              ${d.price ? `<span class="price">${esc(t('price.from'))} <b>${esc(price(d.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : ''}
-            </div>
-          </a></li>`;
-        }).join('') + '</ul></section>';
-    }
-    if (rest.length) {
-      html += `<section class="sr-group" aria-labelledby="sr-h-o"><h2 class="sr-group__h t-caps" id="sr-h-o">${esc(t('search.type.category'))} · ${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</h2><ul class="sr-list">` +
+    const phraseNorm = strip(q.trim()).replace(/\s+/g, ' ');
+    const isExactOrPrefixDoc = (r) => {
+      const d = r.doc;
+      if (d.type !== 'page' && d.type !== 'landing' && d.type !== 'category') return false;
+      const titles = [d.title && d.title.en, d.title && d.title.lv].filter(Boolean).map((s) => strip(s).trim());
+      return titles.some((ti) => ti === phraseNorm || (phraseNorm.length >= 3 && ti.startsWith(phraseNorm)));
+    };
+    const restFirst = rest.some(isExactOrPrefixDoc);
+    const prodsItems = prods.map((r, i) => {
+      const d = r.doc;
+      const varMatch = isVariationMatch(r);
+      const why = d.opts && toks.some((tk) => strip(tr(d.opts)).includes(tk)) && !toks.every((tk) => d._t.includes(tk) || d._c.some((c) => c.includes(tk)));
+      return `<li class="sr-grid__item" style="--i:${Math.min(i, 8)}"><a class="p-card sr-card" href="${esc(productHref(r))}">
+        <div class="stage p-card__media">${imgTag(d.img, 'stage__img p-card__main', 480, 360, i < 4)}</div>
+        <div class="p-card__body">
+          <span class="sr-card__type t-caps">${esc(t('search.type.productOne'))}</span>
+          <span class="code p-card__code">${fmtCodeWbr(highlight(codeOf(r), toks))}</span>
+          ${varMatch ? `<span class="p-card__meta sr-card__match">${fmtCodeWbr(highlight(t('search.matchedCode', { code: r.code }), toks))}</span>` : ''}
+          <span class="p-card__name">${highlight(shortName(d, codeOf(r)), toks)}</span>
+          <span class="p-card__meta">${d.cat ? highlight(tr(d.cat).split(' · ')[0], toks) : ''}</span>
+          ${why ? `<span class="p-card__meta sr-card__why">${highlight(snippet(tr(d.opts), toks, 90), toks)}</span>` : ''}
+          ${d.price ? `<span class="price">${esc(varMatch ? t('search.modelFrom') : t('price.from'))} <b>${esc(price(d.price))}</b> <span class="price__vat">${esc(t('price.exVat'))}</span></span>` : ''}
+        </div>
+      </a></li>`;
+    });
+    const deferTail = prodsItems.length > 4;
+    const prodsHtml = prods.length
+      ? `<section class="sr-group" aria-labelledby="sr-h-p"><h2 class="sr-group__h t-caps" id="sr-h-p">${esc(t('search.type.product'))}</h2><ul class="sr-grid">` +
+        (deferTail ? prodsItems.slice(0, 4).join('') : prodsItems.join('')) + '</ul></section>'
+      : '';
+    const restHtml = rest.length
+      ? `<section class="sr-group" aria-labelledby="sr-h-o"><h2 class="sr-group__h t-caps" id="sr-h-o">${esc(t('search.type.category'))} · ${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</h2><ul class="sr-list">` +
         rest.map((r) => {
           const d = r.doc;
-          const txt = tr(d.excerpt) || tr(d.text) || '';
+          const useExcerpt = !!tr(d.excerpt);
+          const txt = useExcerpt ? tr(d.excerpt) : (tr(d.text) || '');
+          const fbEn = lang() === 'lv' && !!txt && (useExcerpt ? !(d.excerpt && d.excerpt.lv) : !(d.text && d.text.lv));
+          const rawTitle = tr(d.title);
+          const dispTitle = (d.type === 'blog' || d.type === 'landing') ? niceTitle(rawTitle) : rawTitle;
           return `<li class="sr-row"><a class="sr-row__link" href="${esc(href(d))}">
             <span class="sr-row__thumb">${d.type === 'category' ? imgTag(d.img, 'sr-row__img', 240, 180) : `<span class="sr-row__img sr-row__img--none" aria-hidden="true">${ICON.doc}</span>`}</span>
             <span class="sr-row__body"><span class="sr-row__type t-caps">${esc(typeLabel(d))}</span>
-            <span class="sr-row__title">${highlight(tr(d.title), toks)}</span>
-            ${txt ? `<span class="sr-row__snip">${highlight(snippet(txt, toks), toks)}</span>` : ''}</span>
+            <span class="sr-row__title">${highlight(dispTitle, toks)}</span>
+            ${txt ? `<span class="sr-row__snip"${fbEn ? ' lang="en"' : ''}>${highlight(snippet(txt, toks), toks)}</span>` : ''}</span>
             <span class="sr-row__go" aria-hidden="true">${ICON.arrow}</span></a></li>`;
-        }).join('') + '</ul></section>';
-    }
-    if (filtered.length > shown) html += `<div class="sr-more"><button type="button" class="btn btn--ghost btn--lg" data-more>${esc(t('search.seeAll', { n: filtered.length }))}</button></div>`;
+        }).join('') + '</ul></section>'
+      : '';
+    let html = restFirst ? restHtml + prodsHtml : prodsHtml + restHtml;
+    if (filtered.length > shown) html += `<div class="sr-more"><button type="button" class="btn btn--ghost btn--lg" data-more>${esc(tn('search.seeAll', 'search.seeAll1', filtered.length))}</button></div>`;
     list.innerHTML = html;
+    if (deferTail) {
+      const mySig = lastSig;
+      const tailChunks = [];
+      for (let k = 4; k < prodsItems.length; k += 4) tailChunks.push(prodsItems.slice(k, k + 4).join(''));
+      const pump = () => {
+        if (lastSig !== mySig || !tailChunks.length) return;
+        const grid = list.querySelector('.sr-grid');
+        if (!grid) return;
+        grid.insertAdjacentHTML('beforeend', tailChunks.shift());
+        if (tailChunks.length) setTimeout(pump, 16);
+      };
+      setTimeout(pump, 40);
+    }
   }
 
   if (form) {
@@ -643,11 +833,11 @@ async function initPage(root) {
     if (chip) { e.preventDefault(); q = chip.dataset.q; if (input) input.value = q; shown = PAGE; run(true); }
   });
   window.addEventListener('popstate', () => { const p = new URLSearchParams(location.search); q = p.get('q') || ''; type = p.get('type') || 'all'; if (input) input.value = q; run(false); });
-  onLang(() => run(false));
+  onLang(() => { setSearchMeta(); run(false); });
   onTerms(() => { if (q.trim()) run(false, true); });
   if (status) status.textContent = q ? t('search.loading') : '';
   await run(false);
-  if (!termsSettled) whenIdle(loadTerms); // after the first results are painted
+  if (!termsSettled) setTimeout(() => whenIdle(loadTerms), 2500); // after the first results are painted and TBT window settles
 }
 
 // ---------------------------------------------------------------------------- boot

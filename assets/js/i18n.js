@@ -39,6 +39,11 @@ const dict = {
     'cat.item1': '1 product',
     'cat.configs': '{n} configurations',
     'cat.config1': '1 configuration',
+    'cat.inCategoryCount': '{n} in this category',
+    'cat.inCategoryCount1': '1 in this category',
+    'cat.style': 'Style',
+    'cat.backrest': 'With backrest',
+    'cat.backless': 'Backless',
     'cat.familiesLabel': 'Product families',
     'cat.categoriesLabel': 'Categories',
     'cat.uniqueLabel': 'Products, each counted once',
@@ -51,7 +56,7 @@ const dict = {
     'cat.fromLabel': 'From, excl. VAT',
     'cat.filter': 'Filter',
     'cat.filters': 'Filters',
-    'cat.material': 'Material',
+    'cat.material': 'Available in',
     'cat.type': 'Also listed in',
     'cat.sort': 'Sort',
     'cat.sort.featured': 'Featured',
@@ -67,14 +72,17 @@ const dict = {
     'cat.view': 'View product',
     'cat.allTitle': 'Street furniture',
     'cat.allLead': 'Every category in one place. Benches, bins, bike racks, planters and solar furniture of our own design, made in Latvia.',
+    'cat.allMeta': 'All Metalfabrik street furniture categories: benches, bike racks, planters, trash bins, solar furniture and more, made in Latvia.',
+    'cat.metaFallback': '{name} — street furniture of our own design, made in Latvia. Prices excl. VAT, delivery to all European countries.',
     'cat.done': 'Show results',
     'cat.close': 'Close',
 
-    'mat.steel': 'Steel',
+    'mat.steel': 'Steel / Carbon steel',
     'mat.pine': 'Pine wood',
     'mat.tropical': 'Tropical wood',
     'mat.corten': 'Corten steel',
     'mat.stainless': 'Stainless steel',
+    'mat.aluminium': 'Aluminium',
     'mat.wood': 'Wood',
     'mat.concrete': 'Concrete',
     'mat.solar': 'Solar',
@@ -91,6 +99,9 @@ const dict = {
     'search.noneHint': 'Try a product code such as 11221, a category such as benches, or a material such as Corten.',
     'search.startHint': 'Type a product code (11210.SOLAR), a name, a material or a category.',
     'search.seeAll': 'See all {n} results',
+    'search.seeAll1': 'See 1 result',
+    'search.browseCategories': 'Browse categories',
+    'search.contactUs': 'Contact us',
     'search.loading': 'Searching…',
     'search.all': 'All',
     'search.type.product': 'Products',
@@ -102,6 +113,8 @@ const dict = {
     'search.matchedCode': 'Code {code}',
     'search.inCategory': 'in {name}',
     'search.suggestions': 'Suggestions',
+    'search.modelFrom': 'Model from',
+    'search.meta': 'Search Metalfabrik products by code, name, material or category, and find blog posts and information pages.',
 
     'wish.title': 'Wishlist',
     'wish.add': 'Add to wishlist',
@@ -122,23 +135,50 @@ const dict = {
     'cart.qtyDec': 'Decrease quantity',
     'cart.qtyInc': 'Increase quantity',
     'cart.total': 'Indicative total',
+    'cart.totalExact': 'Total',
+    'cart.unit': 'each',
     'cart.note': 'Prices excl. VAT. No online payment: we confirm the final price, delivery and lead time in a written offer.',
     'cart.items': '{n} items',
     'cart.item1': '1 item',
     'cart.form.title': 'Your details',
     'cart.form.name': 'Full name',
     'cart.form.company': 'Company or municipality',
+    'cart.form.regNo': 'Reg. No. / VAT ID (optional)',
     'cart.form.email': 'E-mail',
+    'cart.form.delivery': 'Delivery method',
+    'cart.form.deliveryShip': 'Delivery',
+    'cart.form.deliveryPickup': 'Self pick-up from Olaine warehouse',
     'cart.form.country': 'Country of delivery',
+    'cart.form.cityPostal': 'City / postal code (optional)',
     'cart.form.phone': 'Phone (optional)',
     'cart.form.message': 'Project notes (optional)',
+    'cart.form.messagePlaceholder': 'RAL colour, wood stain, mounting method, target delivery date…',
     'cart.form.send': 'Send quote request',
     'cart.form.back': 'Back to basket',
     'cart.form.required': 'Please fill in this field.',
     'cart.form.emailInvalid': 'Please enter a valid e-mail address.',
+    'cart.form.errorSummary': 'Please check the highlighted fields:',
     'cart.done.title': 'Thank you',
+    'cart.done.ref': 'Reference',
     'cart.done.text': 'Your quote request for {n} is registered. Our team will reply by e-mail on working days, Mon–Fri 8:00–17:00.',
+    'cart.done.print': 'Print / Save PDF',
+    'cart.done.csv': 'Download CSV',
+    'cart.done.sku': 'SKU',
+    'cart.done.product': 'Product',
+    'cart.done.options': 'Options',
+    'cart.done.qty': 'Qty',
+    'cart.done.unitPrice': 'Unit price',
+    'cart.done.lineTotal': 'Line total',
+    'cart.done.totalExVat': 'Total excl. VAT',
+    'cart.done.vatNote': 'EU VAT-registered buyers qualify for 0% reverse charge. Latvian orders add 21% VAT on the written offer.',
+    'cart.done.vat21': 'VAT (21%)',
+    'cart.done.totalIncVat': 'Total incl. VAT',
+    'cart.done.regNoShort': 'VAT/Reg',
+    'cart.done.onRequest': 'On request',
     'cart.done.close': 'Back to the catalogue',
+    'cart.status.added': 'Added {name} to quote basket.',
+    'cart.status.removed': 'Removed {name} from quote basket.',
+    'cart.status.qty': 'Updated quantity of {name} to {qty}.',
 
     'auth.login': 'Log in',
     'auth.register': 'Register',
@@ -157,6 +197,7 @@ const dict = {
     'auth.unlocked': '3D files are now unlocked on product pages.',
     'auth.noAccount': 'No account yet?',
     'auth.haveAccount': 'Already registered?',
+    'auth.loggedOut': 'You have logged out.',
     'auth.pwShort': 'At least 6 characters.',
 
     'ui.close': 'Close',
@@ -168,6 +209,8 @@ const dict = {
     'nav.home': 'Sākums',
     'nav.streetFurniture': 'Ielu mēbeles',
     'nav.allCategories': 'Visas kategorijas',
+    'nav.blog': 'Blogs',
+    'nav.requirements': 'Prasību saraksts',
     'nav.search': 'Meklēt',
     'nav.breadcrumb': 'Navigācijas ceļš',
     'nav.backToCategory': 'Atpakaļ uz: {name}',
@@ -183,6 +226,11 @@ const dict = {
     'cat.item1': '{n} produkts',
     'cat.configs': '{n} konfigurācijas',
     'cat.config1': '{n} konfigurācija',
+    'cat.inCategoryCount': '{n} šajā kategorijā',
+    'cat.inCategoryCount1': '{n} šajā kategorijā',
+    'cat.style': 'Tips',
+    'cat.backrest': 'Ar atzveltni',
+    'cat.backless': 'Bez atzveltnes',
     'cat.familiesLabel': 'Produktu grupas',
     'cat.categoriesLabel': 'Kategorijas',
     'cat.uniqueLabel': 'Produkti, katrs skaitīts vienreiz',
@@ -195,7 +243,7 @@ const dict = {
     'cat.fromLabel': 'No, bez PVN',
     'cat.filter': 'Filtrēt',
     'cat.filters': 'Filtri',
-    'cat.material': 'Materiāls',
+    'cat.material': 'Pieejams',
     'cat.type': 'Pieejams arī',
     'cat.sort': 'Kārtot',
     'cat.sort.featured': 'Ieteiktie',
@@ -210,31 +258,37 @@ const dict = {
     'cat.explore': 'Skatīt',
     'cat.view': 'Skatīt produktu',
     'cat.allTitle': 'Ielu mēbeles',
-    'cat.allLead': 'Visas kategorijas vienuviet. Soli, atkritumu urnas, velosipēdu statīvi, puķu kastes un saules mēbeles pēc mūsu dizaina, ražotas Latvijā.',
+    'cat.allLead': 'Visas kategorijas vienuviet. Soli, atkritumu tvertnes, velonovietnes, augu kastes un solārās mēbeles pēc mūsu dizaina, ražoti Latvijā.',
+    'cat.allMeta': 'Visas Metalfabrik Latvijā ražoto ielu mēbeļu kategorijas: soli, velonovietnes, augu kastes, atkritumu tvertnes, solārās mēbeles un citas.',
+    'cat.metaFallback': '{name} — mūsu dizaina ielu mēbeles, ražotas Latvijā. Cenas bez PVN, piegāde uz visām Eiropas valstīm.',
     'cat.done': 'Rādīt rezultātus',
     'cat.close': 'Aizvērt',
 
-    'mat.steel': 'Tērauds',
+    'mat.steel': 'Tērauds / oglekļa tērauds',
     'mat.pine': 'Priede',
     'mat.tropical': 'Tropu koks',
     'mat.corten': 'Corten tērauds',
     'mat.stainless': 'Nerūsējošais tērauds',
+    'mat.aluminium': 'Alumīnijs',
     'mat.wood': 'Koks',
     'mat.concrete': 'Betons',
-    'mat.solar': 'Saules',
+    'mat.solar': 'Saules enerģija',
 
     'search.label': 'Meklēt produktus, kodus un lapas',
     'search.placeholder': 'Meklēt pēc nosaukuma, koda vai materiāla',
     'search.submit': 'Meklēt',
     'search.clear': 'Notīrīt meklēšanu',
     'search.title': 'Meklēšana',
-    'search.resultsFor': 'Rezultāti: “{q}”',
+    'search.resultsFor': 'Rezultāti: „{q}”',
     'search.count': '{n} rezultāti',
     'search.count1': '{n} rezultāts',
-    'search.none': 'Nekas netika atrasts: “{q}”.',
+    'search.none': 'Nekas netika atrasts: „{q}”.',
     'search.noneHint': 'Mēģiniet produkta kodu, piemēram, 11221, kategoriju, piemēram, soli, vai materiālu, piemēram, Corten.',
     'search.startHint': 'Ievadiet produkta kodu (11210.SOLAR), nosaukumu, materiālu vai kategoriju.',
     'search.seeAll': 'Visi rezultāti ({n})',
+    'search.seeAll1': 'Skatīt {n} rezultātu',
+    'search.browseCategories': 'Pārlūkot kategorijas',
+    'search.contactUs': 'Sazināties ar mums',
     'search.loading': 'Meklē…',
     'search.all': 'Visi',
     'search.type.product': 'Produkti',
@@ -246,6 +300,8 @@ const dict = {
     'search.matchedCode': 'Kods {code}',
     'search.inCategory': 'kategorijā {name}',
     'search.suggestions': 'Ieteikumi',
+    'search.modelFrom': 'Modelis no',
+    'search.meta': 'Meklējiet Metalfabrik produktus pēc koda, nosaukuma, materiāla vai kategorijas, kā arī rakstus un informatīvās lapas.',
 
     'wish.title': 'Vēlmju saraksts',
     'wish.add': 'Pievienot vēlmju sarakstam',
@@ -266,41 +322,69 @@ const dict = {
     'cart.qtyDec': 'Samazināt daudzumu',
     'cart.qtyInc': 'Palielināt daudzumu',
     'cart.total': 'Orientējošā summa',
+    'cart.totalExact': 'Kopā',
+    'cart.unit': 'gab.',
     'cart.note': 'Cenas bez PVN. Tiešsaistes maksājumu nav: galīgo cenu, piegādi un izgatavošanas laiku apstiprinām rakstiskā piedāvājumā.',
-    'cart.items': '{n} preces',
-    'cart.item1': '{n} prece',
+    'cart.items': '{n} produkti',
+    'cart.item1': '{n} produkts',
     'cart.form.title': 'Jūsu dati',
     'cart.form.name': 'Vārds, uzvārds',
     'cart.form.company': 'Uzņēmums vai pašvaldība',
+    'cart.form.regNo': 'Reģ. Nr. / PVN Nr. (nav obligāts)',
     'cart.form.email': 'E-pasts',
+    'cart.form.delivery': 'Piegādes veids',
+    'cart.form.deliveryShip': 'Piegāde',
+    'cart.form.deliveryPickup': 'Saņemšana Olaines noliktavā',
     'cart.form.country': 'Piegādes valsts',
+    'cart.form.cityPostal': 'Pilsēta / pasta indekss (nav obligāts)',
     'cart.form.phone': 'Tālrunis (nav obligāts)',
     'cart.form.message': 'Piezīmes par projektu (nav obligātas)',
+    'cart.form.messagePlaceholder': 'RAL krāsa, koka tonis, stiprinājuma veids, vēlamais piegādes termiņš…',
     'cart.form.send': 'Nosūtīt pieprasījumu',
     'cart.form.back': 'Atpakaļ uz grozu',
     'cart.form.required': 'Lūdzu, aizpildiet šo lauku.',
     'cart.form.emailInvalid': 'Lūdzu, ievadiet derīgu e-pasta adresi.',
+    'cart.form.errorSummary': 'Lūdzu, pārbaudiet iezīmētos laukus:',
     'cart.done.title': 'Paldies',
+    'cart.done.ref': 'Atsauces Nr.',
     'cart.done.text': 'Jūsu cenu pieprasījums ({n}) ir reģistrēts. Atbildēsim pa e-pastu darba dienās, P–Pk 8:00–17:00.',
+    'cart.done.print': 'Drukāt / Saglabāt PDF',
+    'cart.done.csv': 'Lejupielādēt CSV',
+    'cart.done.sku': 'Kods',
+    'cart.done.product': 'Produkts',
+    'cart.done.options': 'Opcijas',
+    'cart.done.qty': 'Daudz.',
+    'cart.done.unitPrice': 'Cena / gab.',
+    'cart.done.lineTotal': 'Summa',
+    'cart.done.totalExVat': 'Kopā bez PVN',
+    'cart.done.vatNote': 'ES PVN reģistrētiem pircējiem tiek piemērota 0% apgrieztā PVN kārtība. Pasūtījumiem Latvijā rakstiskajā piedāvājumā tiks pievienots 21% PVN.',
+    'cart.done.vat21': 'PVN (21%)',
+    'cart.done.totalIncVat': 'Kopā ar PVN',
+    'cart.done.regNoShort': 'Reģ./PVN',
+    'cart.done.onRequest': 'Pēc pieprasījuma',
     'cart.done.close': 'Atpakaļ uz katalogu',
+    'cart.status.added': 'Pievienots grozam: {name}.',
+    'cart.status.removed': 'Noņemts no groza: {name}.',
+    'cart.status.qty': 'Atjaunināts daudzums produktam {name}: {qty}.',
 
-    'auth.login': 'Pieteikties',
+    'auth.login': 'Pieslēgties',
     'auth.register': 'Reģistrēties',
-    'auth.logout': 'Iziet',
+    'auth.logout': 'Izrakstīties',
     'auth.account': 'Mans konts',
-    'auth.title': 'Pieteikties Metalfabrik',
+    'auth.title': 'Pieslēgties Metalfabrik',
     'auth.regTitle': 'Izveidot kontu',
     'auth.why': '3D faili (DWG un citi CAD formāti) ir pieejami reģistrētiem lietotājiem.',
     'auth.email': 'E-pasts',
     'auth.password': 'Parole',
     'auth.name': 'Vārds, uzvārds',
     'auth.company': 'Uzņēmums',
-    'auth.submit': 'Pieteikties',
+    'auth.submit': 'Pieslēgties',
     'auth.regSubmit': 'Izveidot kontu',
-    'auth.signedIn': 'Pieteicies kā {email}',
+    'auth.signedIn': 'Pieslēdzāties kā {email}',
     'auth.unlocked': '3D faili tagad ir pieejami produktu lapās.',
     'auth.noAccount': 'Vēl nav konta?',
-    'auth.haveAccount': 'Jau esat reģistrējies?',
+    'auth.haveAccount': 'Jau ir konts?',
+    'auth.loggedOut': 'Izrakstījāties no konta.',
     'auth.pwShort': 'Vismaz 6 rakstzīmes.',
 
     'ui.close': 'Aizvērt',
@@ -374,12 +458,15 @@ export function setLang(l) {
   current = l;
   try { localStorage.setItem(STORE_KEY, l); } catch (e) {}
   document.documentElement.lang = l;
-  // keep ?lang= in the address bar in sync if it was there
+  // sync ?lang=lv in the address bar across all pages (remove when EN)
   try {
     const u = new URL(location.href);
-    if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); history.replaceState(history.state, '', u); }
+    if (l === 'lv') u.searchParams.set('lang', 'lv');
+    else u.searchParams.delete('lang');
+    history.replaceState(history.state, '', u);
   } catch (e) {}
   apply(document);
+  syncSeoLinks();
   listeners.forEach((fn) => { try { fn(l); } catch (e) { console.warn(e); } });
   document.dispatchEvent(new CustomEvent('mf:lang', { detail: { lang: l, source: 'i18n' }, bubbles: true }));
 }
@@ -425,8 +512,30 @@ export async function getProducts() {
   return Array.isArray(sample) ? sample : (sample && sample.products) || [];
 }
 
+function syncSeoLinks() {
+  try {
+    const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    if (file === 'search.html' || file === 'requirements.html' || /admin-demo/i.test(location.pathname)) return;
+    const u = new URL(location.href);
+    ['from', 'm', 't', 'sort', 'st', 'sku', 'preview', 'blog'].forEach((k) => u.searchParams.delete(k));
+    const enU = new URL(u.href); enU.searchParams.delete('lang');
+    const lvU = new URL(u.href); lvU.searchParams.set('lang', 'lv');
+    const canU = current === 'lv' ? lvU : enU;
+    const upsert = (sel, attrs) => {
+      let el = document.head.querySelector(sel);
+      if (!el) { el = document.createElement('link'); document.head.appendChild(el); }
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    };
+    upsert('link[rel="canonical"]', { rel: 'canonical', href: canU.href });
+    upsert('link[rel="alternate"][hreflang="en"]', { rel: 'alternate', hreflang: 'en', href: enU.href });
+    upsert('link[rel="alternate"][hreflang="lv"]', { rel: 'alternate', hreflang: 'lv', href: lvU.href });
+    upsert('link[rel="alternate"][hreflang="x-default"]', { rel: 'alternate', hreflang: 'x-default', href: enU.href });
+  } catch (e) {}
+}
+
 // --- boot -------------------------------------------------------------------
 document.documentElement.lang = current;
+syncSeoLinks();
 // layout.js may fire 'mf:lang' on window after switching on its own
 window.addEventListener('mf:lang', (e) => {
   const l = e.detail && e.detail.lang;
