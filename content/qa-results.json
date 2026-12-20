@@ -1,6 +1,6 @@
 {
- "tag": "round6",
- "run_at": "19.12.2026 18:19 Kyiv",
+ "tag": "round8",
+ "run_at": "19.12.2026 23:08 Kyiv",
  "browser": "Chromium (Playwright)",
  "viewports": [
   320,
@@ -140,77 +140,79 @@
  "console_errors": 0,
  "overflow_pages": 0,
  "lighthouse": {
-  "performance": 91,
+  "performance": 95,
+  "performance_max": 100,
+  "performance_median": 99,
   "accessibility": 100,
   "pages": [
    {
     "page": "index.html",
-    "perf": 98,
-    "a11y": 100,
-    "lcp": "2.2 s",
+    "performance": 98,
+    "accessibility": 100,
+    "lcp": "1.7 s",
     "cls": "0"
    },
    {
     "page": "index.html?lang=lv",
-    "perf": 91,
-    "a11y": 100,
-    "lcp": "2.2 s",
+    "performance": 95,
+    "accessibility": 100,
+    "lcp": "1.7 s",
     "cls": "0"
    },
    {
     "page": "category.html?c=benches",
-    "perf": 92,
-    "a11y": 100,
-    "lcp": "1.6 s",
-    "cls": "0"
+    "performance": 100,
+    "accessibility": 100,
+    "lcp": "1.5 s",
+    "cls": "0.004"
    },
    {
     "page": "product.html?p=bench-11221-01&from=benches",
-    "perf": 94,
-    "a11y": 100,
-    "lcp": "1.8 s",
+    "performance": 99,
+    "accessibility": 100,
+    "lcp": "1.7 s",
     "cls": "0"
    },
    {
     "page": "product.html?p=bench-11210-solar&from=solar-furniture",
-    "perf": 95,
-    "a11y": 100,
-    "lcp": "1.7 s",
+    "performance": 99,
+    "accessibility": 100,
+    "lcp": "1.6 s",
     "cls": "0"
    },
    {
     "page": "search.html?q=bench",
-    "perf": 92,
-    "a11y": 100,
-    "lcp": "3.2 s",
+    "performance": 97,
+    "accessibility": 100,
+    "lcp": "2.1 s",
     "cls": "0"
    },
    {
     "page": "page.html?p=solar-furniture",
-    "perf": 95,
-    "a11y": 100,
-    "lcp": "2.7 s",
+    "performance": 98,
+    "accessibility": 100,
+    "lcp": "2.1 s",
     "cls": "0"
    },
    {
     "page": "blog.html",
-    "perf": 95,
-    "a11y": 100,
-    "lcp": "2.7 s",
+    "performance": 95,
+    "accessibility": 100,
+    "lcp": "2.8 s",
     "cls": "0"
    },
    {
     "page": "requirements.html",
-    "perf": 97,
-    "a11y": 100,
-    "lcp": "1.5 s",
+    "performance": 100,
+    "accessibility": 100,
+    "lcp": "1.2 s",
     "cls": "0"
    },
    {
     "page": "admin-demo/index.html",
-    "perf": 98,
-    "a11y": 100,
-    "lcp": "1.7 s",
+    "performance": 100,
+    "accessibility": 100,
+    "lcp": "1.4 s",
     "cls": "0"
    }
   ]

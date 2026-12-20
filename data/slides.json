@@ -54,7 +54,9 @@
     }
    },
    "brand_file": null,
-   "source": "https://metalfabrik.eu/ (slide 1); photo from https://metalfabrik.eu/product/bench-11210-solar/"
+   "legacy": {
+    "note": "https://metalfabrik.eu/ (slide 1); photo from https://metalfabrik.eu/product/bench-11210-solar/"
+   }
   },
   {
    "id": "self-watering",
@@ -109,7 +111,9 @@
     }
    },
    "brand_file": "brand/Untitled-design9.webp",
-   "source": "https://metalfabrik.eu/ (slide 2)"
+   "legacy": {
+    "note": "https://metalfabrik.eu/ (slide 2)"
+   }
   },
   {
    "id": "corten",
@@ -155,7 +159,9 @@
     }
    },
    "brand_file": null,
-   "source": "https://metalfabrik.eu/ (slide 3)"
+   "legacy": {
+    "note": "https://metalfabrik.eu/ (slide 3)"
+   }
   }
  ]
 }

@@ -11,9 +11,14 @@ const icon = (name, cls = 'icon icon--sm') => `<svg class="${cls}" aria-hidden="
 const params = new URLSearchParams(location.search);
 const crumbs = () => (window.MF && window.MF.crumbs) || null;
 const L = (en, lv) => (lang() === 'lv' ? lv : en);
+const M_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const M_LV = ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'];
 const fmtDate = (iso) => {
-  try { return new Date(iso + 'T12:00:00').toLocaleDateString(lang() === 'lv' ? 'lv-LV' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
-  catch (e) { return iso; }
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+  if (!m) return iso;
+  const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+  if (mo < 0 || mo > 11 || d < 1 || d > 31) return iso;
+  return lang() === 'lv' ? `${y}. gada ${d}. ${M_LV[mo]}` : `${d} ${M_EN[mo]} ${y}`;
 };
 const imgUrl = (p) => (p ? siteUrl(p.replace(/^\/+/, '')) : '');
 const firstImg = (p) => {
@@ -81,7 +86,7 @@ function productCard(d, p, from) {
 const STATUS = {
   demo: { label: 'Working in demo', cls: 'demo' },
   sim: { label: 'Shown in admin demo', cls: 'sim' },
-  wp: { label: 'In production (WordPress)', cls: 'wp' },
+  wp: { label: 'In the production build', cls: 'wp' },
 };
 
 function pickers(d) {
@@ -144,7 +149,7 @@ async function renderRequirements() {
   const toc = [];
   const secHtml = req.sections.map((s) => {
     const sid = 's-' + s.num.replace(/\./g, '-');
-    toc.push(`<li><a href="#${sid}"><span class="code">${esc(s.num === '0' ? '—' : s.num)}</span>${esc(s.title)}</a></li>`);
+    toc.push(`<li><a href="#${sid}"><span class="code">${esc(s.num === '0' ? '·' : s.num)}</span>${esc(s.title)}</a></li>`);
     const itemHtml = s.items.map((it) => {
       counts.all++; counts[it.status]++;
       const st = STATUS[it.status];
@@ -174,22 +179,12 @@ async function renderRequirements() {
         <div class="req-sec__text"><h2 id="${sid}-t">${esc(s.title)}</h2>${s.intro ? `<p class="t-muted">${esc(s.intro)}</p>` : ''}</div></header>
       <ol class="req-items"></ol></section>` };
   });
-  // render in small tasks of ~8 items (keeps every task short: Lighthouse TBT)
-  list.innerHTML = '';
-  const tick = () => new Promise((r) => setTimeout(r, 0));
-  for (const sec of secHtml) {   // one task per section
-    list.insertAdjacentHTML('beforeend', sec.shell.replace('<ol class="req-items"></ol>', `<ol class="req-items">${sec.items.join('')}</ol>`));
-    await tick();
-  }
   const tocEl = $('[data-req-toc]');
-  if (tocEl) tocEl.innerHTML = toc.join('');
-  Object.entries(counts).forEach(([k, v]) => { const el = $(`[data-count="${k}"]`); if (el) el.textContent = v; });
-
-  // filter + find
   const chips = $$('[data-filter]');
   const find = $('[data-req-find]');
   const countEl = $('[data-req-count]');
   let filter = 'all';
+  let listenersBound = false;
   const apply = () => {
     const q = (find && find.value.trim().toLowerCase()) || '';
     let shown = 0;
@@ -198,7 +193,7 @@ async function renderRequirements() {
       li.hidden = !vis; if (vis) shown++;
     });
     $$('.req-sec', list).forEach((s) => { s.hidden = !$$('.req-item', s).some((li) => !li.hidden); });
-    if (tocEl) {
+    if (tocEl && tocEl.children.length) {
       const tocNav = tocEl.closest('.req-toc');
       if (tocNav) tocNav.hidden = shown === 0;
       $$('li', tocEl).forEach((li) => {
@@ -228,14 +223,35 @@ async function renderRequirements() {
     }
     if (countEl) countEl.textContent = shown === counts.all ? `${counts.all} requirements` : `Showing ${shown} of ${counts.all}`;
   };
-  chips.forEach((c) => c.addEventListener('click', () => {
-    filter = c.dataset.filter;
-    chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
-    apply();
-  }));
-  if (find) find.addEventListener('input', apply);
-  if (countEl) countEl.textContent = `${counts.all} requirements`;
+  const bindFilters = () => {
+    if (listenersBound) return;
+    listenersBound = true;
+    chips.forEach((c) => c.addEventListener('click', () => {
+      filter = c.dataset.filter;
+      chips.forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      apply();
+    }));
+    if (find) find.addEventListener('input', apply);
+  };
+  // render sections 0-1 immediately, then yield remaining sections on idle (unless deep-linking to a hash)
+  list.innerHTML = '';
+  const hasHash = Boolean(location.hash && location.hash.length > 1);
+  const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 400 }) : setTimeout(r, 0)));
+  for (let i = 0; i < secHtml.length; i++) {
+    const sec = secHtml[i];
+    list.insertAdjacentHTML('beforeend', sec.shell.replace('<ol class="req-items"></ol>', `<ol class="req-items">${sec.items.join('')}</ol>`));
+    if (i === 1) bindFilters();
+    if (!hasHash && i === 1 && secHtml.length > 2) await idle();
+    else if (!hasHash && i > 1 && i < secHtml.length - 1) await new Promise((r) => setTimeout(r, 0));
+  }
+  bindFilters();
+  if (tocEl) tocEl.innerHTML = toc.join('');
+  Object.entries(counts).forEach(([k, v]) => { const el = $(`[data-count="${k}"]`); if (el) el.textContent = v; });
+  if (filter !== 'all' || (find && find.value.trim())) apply();
+  else if (countEl) countEl.textContent = `${counts.all} requirements`;
   renderQA(qa);
+  const mig = $('[data-req-migration]');
+  if (mig && req.migration_note) mig.textContent = req.migration_note;
   const fh = $('[data-findings]');
   if (fh && req.findings) {
     fh.innerHTML = req.findings.map((f, i) => `<li class="req-finding"><span class="code req-finding__n" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
@@ -253,7 +269,7 @@ function renderQA(qa) {
   if (!host || !qa || !qa.pages_checked || !(qa.journey && qa.journey.steps && qa.journey.steps.length)) return;
   host.closest('section').hidden = false;
   const lh = qa.lighthouse || {};
-  const perfs = (lh.pages || []).map((p) => Number(p.perf)).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
+  const perfs = (lh.pages || []).map((p) => Number(p.performance ?? p.perf)).filter((n) => Number.isFinite(n)).sort((a, b) => a - b);
   const perfMin = perfs.length ? perfs[0] : lh.performance;
   const perfMax = perfs.length ? perfs[perfs.length - 1] : lh.performance;
   const perfMed = perfs.length
@@ -300,7 +316,7 @@ async function renderPage() {
   const useLv = lang() === 'lv' && pg.body.lv;
   const isFallbackEn = lang() === 'lv' && !pg.body.lv;
   const body = useLv ? pg.body.lv : pg.body.en;
-  setMetaDesc(isFallbackEn ? `${shownTitle} — lapa pašlaik pieejama angļu valodā.` : body);
+  setMetaDesc(isFallbackEn ? `${shownTitle}: lapa pašlaik pieejama angļu valodā.` : body);
   const fallbackNote = isFallbackEn
     ? `<p class="pg-note">${icon('globe-simple')}<span>Šī lapa pašlaik ir pieejama tikai angļu valodā.</span></p>` : '';
   const c = crumbs();
@@ -321,6 +337,10 @@ async function renderPage() {
         <div class="prose pg-prose"${isFallbackEn ? ' lang="en"' : ''}>${body}</div>
       </article>
     </div>`;
+  $$('.faq-item > summary', host).forEach((sum) => {
+    if (sum.querySelector('.faq-toggle')) return;
+    sum.insertAdjacentHTML('beforeend', `<span class="faq-toggle" aria-hidden="true">${icon('plus', 'icon icon--sm faq-ico faq-ico--plus')}${icon('minus', 'icon icon--sm faq-ico faq-ico--minus')}</span>`);
+  });
   if (slug === 'contacts') mountContactForm($('.pg-article', host));
   fixLinks(host);
 }
@@ -333,7 +353,7 @@ function mountContactForm(article) {
   sec.setAttribute('aria-labelledby', 'ct-form-title');
   sec.innerHTML = `
     <h2 id="ct-form-title">${lv ? 'Nosūtīt ziņu' : 'Send a message'}</h2>
-    <p class="ct-form-sec__note">${lv ? 'Demo forma — šajā prototipā nekas netiek nosūtīts.' : 'Demo form — nothing is actually sent in this prototype.'}</p>
+    <p class="ct-form-sec__note">${lv ? 'Demo forma: šajā prototipā nekas netiek nosūtīts.' : 'Demo form: nothing is actually sent in this prototype.'}</p>
     <div class="ct-form__summary" role="alert" tabindex="-1" data-ct-summary hidden></div>
     <form class="ct-form" novalidate data-ct-form>
       <div class="ct-form__row">
@@ -349,12 +369,12 @@ function mountContactForm(article) {
         </div>
       </div>
       <div class="ct-field">
-        <label for="ct-company">${lv ? 'Uzņēmums / projekts' : 'Company / project'}</label>
+        <label for="ct-company">${lv ? 'Uzņēmums / projekts (neobligāti)' : 'Company / project'}</label>
         <input class="input" id="ct-company" name="company" type="text" autocomplete="organization">
       </div>
       <div class="ct-field">
         <label for="ct-message">${lv ? 'Ziņa' : 'Message'} <span class="req-mark" aria-hidden="true">*</span></label>
-        <textarea id="ct-message" name="message" required aria-required="true"></textarea>
+        <textarea class="textarea" id="ct-message" name="message" required aria-required="true"></textarea>
         <p class="ct-field__err" id="ct-message-err" data-err="message" hidden></p>
       </div>
       <div class="ct-form__actions">
@@ -363,8 +383,8 @@ function mountContactForm(article) {
       </div>
     </form>
     <div class="ct-form__success" role="status" aria-live="polite" tabindex="-1" data-ct-success hidden>
-      <h3>${lv ? 'Demo: ziņa apstiprināta' : 'Demo: message validated'}</h3>
-      <p>${lv ? 'Paldies! Šajā demo nekas netiek nosūtīts. Sazinieties tieši pa e-pastu info@metalfabrik.eu.' : 'Thanks! Nothing was sent in this demo. To reach Metalfabrik directly, write to info@metalfabrik.eu.'}</p>
+      <h3>${lv ? 'Demo: ziņa pārbaudīta' : 'Demo: message validated'}</h3>
+      <p>${lv ? 'Paldies! Šajā demo versijā nekas netiek nosūtīts. Sazinieties tieši pa e-pastu info@metalfabrik.eu.' : 'Thanks! Nothing was sent in this demo. To reach Metalfabrik directly, write to info@metalfabrik.eu.'}</p>
       <p><button type="button" class="btn btn--sm btn--ghost" data-ct-again>${lv ? 'Nosūtīt vēl vienu demo ziņu' : 'Send another demo message'}</button></p>
     </div>`;
   article.appendChild(sec);
@@ -388,7 +408,7 @@ function mountContactForm(article) {
     const emailVal = form.elements.email.value.trim();
     const msgVal = form.elements.message.value.trim();
     ['name', 'email', 'message'].forEach(clearFieldErr);
-    if (!nameVal) errs.push(['name', 'ct-name', lv ? 'Lūdzu, ievadiet savu vārdu.' : 'Please enter your name.']);
+    if (!nameVal) errs.push(['name', 'ct-name', lv ? 'Lūdzu, ievadiet vārdu un uzvārdu.' : 'Please enter your name.']);
     if (!emailVal) errs.push(['email', 'ct-email', lv ? 'Lūdzu, ievadiet e-pasta adresi.' : 'Please enter your e-mail address.']);
     else if (!emailRe.test(emailVal)) errs.push(['email', 'ct-email', lv ? 'Lūdzu, ievadiet derīgu e-pasta adresi.' : 'Please enter a valid e-mail address.']);
     if (!msgVal) errs.push(['message', 'ct-message', lv ? 'Lūdzu, uzrakstiet īsu ziņu.' : 'Please enter a message.']);
@@ -484,7 +504,7 @@ async function renderLanding(host, pg, title, body, note, isFallbackEn = false) 
   }
 }
 
-/* internal links from their WordPress content → demo URLs; external → new tab (spec 4.2.6) */
+/* internal links from their current site's content → demo URLs; external → new tab (spec 4.2.6) */
 function fixLinks(root, from = '') {
   $$('a[href]', root).forEach((a) => {
     const h = a.getAttribute('href');
@@ -504,19 +524,9 @@ function fixLinks(root, from = '') {
   const famLinks = $$('a[href]', root).filter((a) => famRe.test(a.getAttribute('href')));
   if (famLinks.length) getJSON('families').then((fams) => famLinks.forEach((a) => {
     const h = a.getAttribute('href').replace('/lv/', '/').replace(/\/?$/, '/');
-    const f = (fams || []).find((x) => (x.source || '').replace(/\/?$/, '/') === h);
+    const f = (fams || []).find((x) => ((x.legacy && x.legacy.old_url) || '').replace(/\/?$/, '/') === h);
     if (f && f.default_product_id) { a.href = siteUrl('product.html?p=' + encodeURIComponent(f.default_product_id) + (f.category ? '&from=' + encodeURIComponent(f.category) : '')); a.target = ''; }
   }));
-  // product links pointing at old slugs: map by SKU in the link text when possible (catalog only loaded if needed)
-  if (!root.querySelector('a[data-wp-href]')) return;
-  loadCatalog().then((d) => {
-    $$('a[data-wp-href]', root).forEach((a) => {
-      const sku = (a.textContent.match(/\d{5}(?:\.[A-Z0-9.]+)?/) || [])[0];
-      const p = sku && pickers(d).bySku(sku);
-      if (p) a.href = productUrl(d, p, from);
-      else a.href = a.getAttribute('data-wp-href'), a.target = '_blank', a.rel = 'noopener';
-    });
-  });
 }
 
 /* ------------------------------------------------------------------ blog */
@@ -528,6 +538,11 @@ async function renderBlog() {
   const slug = params.get('p');
   const c = crumbs();
   const title = (p) => { const t = tr(p.title) || p.title.en; return t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t; };
+  const BLOG_RESPONSIVE = new Set([
+    'assets/img/blog/solar-bench-urban-installation.webp',
+    'assets/img/blog/self-watering-planters-urban.webp',
+    'assets/img/blog/trop_pine-wood.webp',
+  ]);
   const cover = (p, sizes, eager) => {
     if (!p.image) return `<span class="blog-cover__mark code" aria-hidden="true">${esc((p.title.en.match(/\b\d{5}\b/) || [''])[0] || p.title.en.split(/\s+/)[0].slice(0, 9))}</span>`;
     const attr = `${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"`;
@@ -536,6 +551,12 @@ async function renderBlog() {
       const avSm = p.image_sm.replace(/\.webp$/, '.avif');
       const avLg = p.image.replace(/\.webp$/, '.avif');
       return `<picture><source media="(max-width: 899px)" type="image/avif" srcset="${imgUrl(avSm)}"><source media="(min-width: 900px)" type="image/avif" srcset="${imgUrl(avLg)}"><source media="(max-width: 899px)" type="image/webp" srcset="${imgUrl(p.image_sm)}"><img src="${imgUrl(p.image)}" alt="" width="800" height="533" ${attr}></picture>`;
+    }
+    if (BLOG_RESPONSIVE.has(p.image)) {
+      const base = p.image.replace(/\.webp$/, '');
+      const avSrc = `${imgUrl(base + '-480.avif')} 480w, ${imgUrl(base + '-800.avif')} 800w`;
+      const wpSrc = `${imgUrl(base + '-480.webp')} 480w, ${imgUrl(base + '-800.webp')} 800w`;
+      return `<picture><source type="image/avif" srcset="${avSrc}" sizes="${sizes}"><img src="${imgUrl(base + '-800.webp')}" srcset="${wpSrc}" sizes="${sizes}" alt="" width="800" height="450" ${attr}></picture>`;
     }
     return `<img src="${imgUrl(p.image)}"${p.image_sm ? ` srcset="${imgUrl(p.image_sm)} 800w, ${imgUrl(p.image)} 1600w"` : ''} alt="" width="1600" height="900" ${attr} sizes="${sizes}">`;
   };
@@ -552,9 +573,18 @@ async function renderBlog() {
       host.innerHTML = `<div class="empty"><h1 class="empty__title">${L('Blog', 'Blogs')}</h1><p class="t-lead">${L('No posts yet.', 'Pagaidām nav ierakstu.')}</p></div>`;
       return;
     }
-    const ordered = lang() === 'lv'
-      ? posts.slice().sort((a, b) => Number(!!b.has_lv) - Number(!!a.has_lv) || b.date.localeCompare(a.date))
-      : posts;
+    // LV: a post is listed once it has an LV version (the same rule as the blog block on the home page).
+    // Posts that exist only in English are not mixed into the LV list; one quiet line below points to the EN blog.
+    const isLv = lang() === 'lv';
+    const enOnly = isLv ? posts.filter((p) => !p.has_lv) : [];
+    const ordered = isLv ? posts.filter((p) => p.has_lv) : posts;
+    const enNote = enOnly.length
+      ? `<p class="pg-note blog-en-note">${icon('globe-simple')}<span>${enOnly.length === 1 ? 'Vēl viens raksts ir pieejams tikai angļu valodā.' : `Vēl ${enOnly.length} raksti ir pieejami tikai angļu valodā.`} <a class="link" href="${siteUrl('blog.html')}" data-lang="en">Atvērt blogu angliski</a></span></p>`
+      : '';
+    if (!ordered.length) {
+      host.innerHTML = `<header class="blog-head"><h1 class="blog-head__title">Blogs</h1></header>${enNote}`;
+      return;
+    }
     const [lead, ...rest] = ordered;
     const leadFallback = lang() === 'lv' && !lead.has_lv;
     const leadTextHtml = `<div class="blog-lead__text"><p class="blog-meta"><span${catIsEnFallback(lead) ? ' lang="en"' : ''}>${esc(cat(lead))}</span><time datetime="${lead.date}">${esc(fmtDate(lead.date))}</time></p>
@@ -581,7 +611,7 @@ async function renderBlog() {
       <a class="blog-lead" href="${siteUrl('blog.html?p=' + lead.slug)}">
         <div class="blog-cover blog-cover--lead">${cover(lead, '(min-width: 900px) 50vw, 100vw', true)}</div>
         ${leadTextHtml}</a>
-      ${gridHtml}`;
+      ${gridHtml}${enNote}`;
     return;
   }
   const pIdx = posts.find((x) => x.slug === slug);
@@ -595,7 +625,7 @@ async function renderBlog() {
   }
   const t = title(p);
   document.title = `${t} · Metalfabrik`;
-  setMetaDesc(lang() === 'lv' && !p.has_lv ? `${t} — raksts pašlaik pieejams angļu valodā.` : (tr(p.excerpt) || p.excerpt.en || (p.body && (p.body.lv || p.body.en))));
+  setMetaDesc(lang() === 'lv' && !p.has_lv ? `${t}: raksts pašlaik pieejams angļu valodā.` : (tr(p.excerpt) || p.excerpt.en || (p.body && (p.body.lv || p.body.en))));
   try {
     let ldEl = document.getElementById('mf-article-ld');
     if (!ldEl) { ldEl = document.createElement('script'); ldEl.type = 'application/ld+json'; ldEl.id = 'mf-article-ld'; document.head.appendChild(ldEl); }
@@ -612,9 +642,7 @@ async function renderBlog() {
   if (c) c.forPage({ en: title({ title: { en: p.title.en } }), lv: title({ title: { en: p.title.lv || p.title.en } }) }, { label: { en: 'Blog', lv: 'Blogs' }, href: siteUrl('blog.html') });
   const useLv = lang() === 'lv' && p.body.lv;
   const isPostFallback = lang() === 'lv' && !p.body.lv;
-  const more = (lang() === 'lv'
-    ? posts.slice().sort((a, b) => Number(!!b.has_lv) - Number(!!a.has_lv) || b.date.localeCompare(a.date))
-    : posts).filter((x) => x.slug !== slug).slice(0, 3);
+  const more = (lang() === 'lv' ? posts.filter((x) => x.has_lv) : posts).filter((x) => x.slug !== slug).slice(0, 3);
   host.innerHTML = `
     <article class="post">
       <header class="post-head">

@@ -14,6 +14,31 @@ import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from '.
 import { urls } from './breadcrumbs.js';
 
 // ---------------------------------------------------------------------------- text utils
+const NAT_RE = /(\d+|\D+)/g;
+function natCmp(a, b) {
+  const sa = String(a == null ? '' : a);
+  const sb = String(b == null ? '' : b);
+  if (sa === sb) return 0;
+  const pa = sa.match(NAT_RE) || [];
+  const pb = sb.match(NAT_RE) || [];
+  const len = Math.min(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const xa = pa[i], xb = pb[i];
+    if (xa === xb) continue;
+    const da = xa.charCodeAt(0) >= 48 && xa.charCodeAt(0) <= 57;
+    const db = xb.charCodeAt(0) >= 48 && xb.charCodeAt(0) <= 57;
+    if (da && db) {
+      const za = xa.replace(/^0+(?=\d)/, ''), zb = xb.replace(/^0+(?=\d)/, '');
+      if (za.length !== zb.length) return za.length - zb.length;
+      if (za !== zb) return za < zb ? -1 : 1;
+      return xa.length - xb.length;
+    }
+    const la = xa.toLowerCase(), lb = xb.toLowerCase();
+    if (la !== lb) return la < lb ? -1 : 1;
+    if (xa !== xb) return xa < xb ? -1 : 1;
+  }
+  return pa.length - pb.length;
+}
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ASCII_RE = /^[\x00-\x7f]*$/;
 const strip = (s) => { const str = String(s == null ? '' : s); return ASCII_RE.test(str) ? str.toLowerCase() : str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
@@ -31,8 +56,11 @@ const preferCode = (cand, cur, curLen) => {
 
 export function tokens(q) {
   const t = strip(q).replace(/[“”"'«»,;:!?()[\]{}]/g, ' ').split(/\s+/).map((x) => x.replace(/^[.\-_/]+|[.\-_/]+$/g, '')).filter(Boolean);
-  // "RAL 7016" is written "RAL7016" in the colour data
-  for (let i = 0; i < t.length - 1; i++) if (t[i] === 'ral' && /^\d{4}$/.test(t[i + 1])) { t.splice(i, 2, 'ral' + t[i + 1]); }
+  // "RAL 7016" is written "RAL7016" in the colour data; "50 L" / "80 litres" normalize to "50l" / "80l"
+  for (let i = 0; i < t.length - 1; i++) {
+    if (t[i] === 'ral' && /^\d{4}$/.test(t[i + 1])) { t.splice(i, 2, 'ral' + t[i + 1]); i--; continue; }
+    if (/^\d{2,4}$/.test(t[i]) && /^(l|litres?|liters?|litri|litrs|litru)$/.test(t[i + 1])) { t.splice(i, 2, t[i] + 'l'); i--; }
+  }
   return t.slice(0, 8);
 }
 
@@ -232,6 +260,18 @@ function variants(tk) {
     else if (tk.endsWith('es')) v.add(tk.slice(0, -2));
     else if (tk.endsWith('s') && !tk.endsWith('ss')) v.add(tk.slice(0, -1));
   }
+  const cap = tk.match(/^(\d{2,4})l$/);
+  if (cap) {
+    const n = cap[1];
+    v.add(n + ' l');
+    v.add(n + ' litres');
+    v.add(n + ' liters');
+    v.add(n + ' litre');
+    v.add(n + ' liter');
+    v.add(n + ' litri');
+    v.add(n + ' litrs');
+    v.add(n + ' litru');
+  }
   return [...v];
 }
 
@@ -310,6 +350,19 @@ function termHits(tk) {
   for (const v of variants(tk)) {
     add(v, 10);
     if (v.length >= 3) for (const k of TERMS.keys) if (k.length > v.length && k.startsWith(v)) add(k, 6);
+  }
+  // "80l" / "50 L" metric capacity: match docs containing BOTH "<n>" and a litre word (without matching "80 cm")
+  const cap = tk.match(/^(\d{2,4})l$/);
+  if (cap) {
+    const numSet = TERMS.map.get(cap[1]);
+    if (numSet) {
+      const litIds = new Set();
+      for (const w of ['litre', 'litres', 'liter', 'liters', 'litri', 'litrs', 'litru', 'tilpums', 'volume']) {
+        const s = TERMS.map.get(w);
+        if (s) s.forEach((id) => litIds.add(id));
+      }
+      numSet.forEach((id) => { if (litIds.has(id) && (hits.get(id) || 0) < 10) hits.set(id, 10); });
+    }
   }
   // "pick-up" typed as one token but stored as parts: every part must hit the same doc
   if (!hits.size && /[.\-']/.test(tk)) {
@@ -422,17 +475,20 @@ export async function query(q, opts) {
     const r = scoreDoc(d, toks, phrase, full);
     if (r) out.push({ doc: d, score: r.score, code: r.code });
   }
-  out.sort((a, b) => b.score - a.score || String(a.doc.sku || tr(a.doc.title)).localeCompare(String(b.doc.sku || tr(b.doc.title)), 'en', { numeric: true }));
+  out.sort((a, b) => b.score - a.score || natCmp(a.doc.sku || tr(a.doc.title), b.doc.sku || tr(b.doc.title)));
   return out;
 }
 const typeOf = (d) => (d.type === 'landing' ? 'page' : d.type);
 
 // ---------------------------------------------------------------------------- shared result markup
+const mfIcon = (name, cls) => (window.MF && typeof window.MF.icon === 'function'
+  ? window.MF.icon(name, cls || '')
+  : `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="${siteUrl('assets/img/site/icons.svg')}#${name}"/></svg>`);
 const ICON = {
-  arrow: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  search: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  doc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 3.5h7l4 4v13H7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 3.5v4h4M9.5 12h6M9.5 15.5h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
-  grid: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  get arrow() { return mfIcon('arrow-right', 'icon--sm icon--move'); },
+  get search() { return mfIcon('magnifying-glass'); },
+  get doc() { return mfIcon('file-text'); },
+  get grid() { return mfIcon('squares-four'); },
 };
 const href = (d) => siteUrl(d.url);
 function productHref(r) {
@@ -447,8 +503,25 @@ function isVariationMatch(r) {
   const d = r.doc;
   return d.type === 'product' && !!r.code && !!d.sku && String(r.code).toUpperCase() !== String(d.sku).toUpperCase();
 }
-const imgTag = (src, cls, w, h, eager) => (src ? `<img class="${cls}" src="${esc(siteUrl(src))}" alt="" width="${w}" height="${h}"${eager ? '' : ' loading="lazy"'} decoding="async">` : `<span class="${cls.split(' ')[0]} ${cls.split(' ')[0]}--none" aria-hidden="true">${ICON.grid}</span>`);
-function typeLabel(d) { return t('search.type.' + d.type); }
+const imgTag = (src, cls, w, h, eager, isFirst) => {
+  if (!src) return `<span class="${cls.split(' ')[0]} ${cls.split(' ')[0]}--none" aria-hidden="true">${ICON.grid}</span>`;
+  const load = isFirst ? ' fetchpriority="high"' : (eager ? '' : ' loading="lazy"');
+  const img = `<img class="${cls}" src="${esc(siteUrl(src))}" alt="" width="${w}" height="${h}"${load} decoding="async">`;
+  if (/-480\.webp$/i.test(src) && src.includes('assets/img/products/')) {
+    return `<picture><source type="image/avif" srcset="${esc(siteUrl(src.replace(/\.webp$/i, '.avif')))}">${img}</picture>`;
+  }
+  return img;
+};
+function typeLabel(d) {
+  const map = {
+    product: 'search.type.productOne',
+    page: 'search.type.pageOne',
+    landing: 'search.type.pageOne',
+    category: 'search.type.categoryOne',
+    blog: 'search.type.blogOne',
+  };
+  return t(map[d.type] || ('search.type.' + d.type));
+}
 /** product code for display: "Bench 11209" (data glitch) → "11209"; "11210.SOLAR.BENCH" stays */
 function codeOf(r) {
   const raw = String((r && r.doc && r.doc.sku) || (r && r.code) || '');
@@ -460,11 +533,20 @@ function goodSub(d) {
   const sub = tr(d.sub);
   return !!sub && !/^\d+$/.test(sub) && !String(d.sku || '').toLowerCase().includes(sub.toLowerCase());
 }
+const escRe = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** "Bench 11221.01" + config label "With backrest" → "Bench · With backrest" (the code is already shown big). */
 function shortName(d, code) {
   const title = tr(d.title);
-  const sku = code || d.sku || '';
-  let base = sku && title.includes(sku) ? title.replace(sku, '').replace(/\s{2,}/g, ' ').trim() : title;
+  let base = title;
+  const candidates = [...new Set([String(code || '').trim(), String(d.sku || '').trim()].filter(Boolean))];
+  for (const tok of candidates) {
+    const re = new RegExp('(?:^|\\s)' + escRe(tok) + '(?:\\.[A-Z0-9-]+)*(?=\\s|$|[.,;:)])', 'gi');
+    if (re.test(base)) {
+      base = base.replace(re, ' ');
+      break;
+    }
+  }
+  base = base.replace(/(?:\s*\.\s*){2,}/g, ' ').replace(/^\s*[.,·\-–]+\s*|\s*[.,·\-–]+\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
   if (!base) base = title;
   const sub = tr(d.sub);
   return goodSub(d) && !base.includes(sub) ? `${base} · ${sub}` : base;
@@ -552,10 +634,14 @@ export function attach(form) {
       const sug = getSuggest();
       box.innerHTML = `<div role="group" aria-labelledby="${id}-gh-s"><p id="${id}-gh-s" class="mf-suggest__head" role="presentation">${esc(t('search.suggestions'))}</p><div class="mf-suggest__chips" role="presentation">` +
         sug.map((s, i) => `<a role="option" id="${id}-o${i}" class="mf-chip" href="${esc(urls.search(s))}" data-fill="${esc(s)}" aria-selected="false">${esc(s)}</a>`).join('') + '</div></div>';
-      show(document.activeElement === input);
+      await ensureCss();
+      cssOk = true;
+      if (my !== seq) return;
+      show(document.activeElement === input || form.contains(document.activeElement));
       return;
     }
-    const res = await query(q);
+    const [res] = await Promise.all([query(q), ensureCss()]);
+    cssOk = true;
     if (my !== seq) return;
     const toks = tokens(q);
     const prods = res.filter((r) => r.doc.type === 'product').slice(0, 5);
@@ -578,13 +664,13 @@ export function attach(form) {
         if (r.doc.cat) metaParts.push(esc(tr(r.doc.cat).split(' · ')[0]));
         const priceTxt = r.doc.price ? `${t(varMatch ? 'search.modelFrom' : 'price.from')} ${price(r.doc.price)}` : '';
         return opt(r,
-          `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(titleTxt, toks)}</span>` +
+          `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112, true)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(titleTxt, toks)}</span>` +
           `<span class="mf-suggest__meta">${metaParts.join(' · ')}</span></span><span class="mf-suggest__price">${esc(priceTxt)}</span>`);
       }).join('') + '</div>';
     }
     if (cats.length) {
       html += `<div role="group" aria-labelledby="${id}-gh-c"><p id="${id}-gh-c" class="mf-suggest__head" role="presentation">${esc(t('search.type.category'))}</p>` + cats.map((r) => opt(r,
-        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span></span>`)).join('') + '</div>';
+        `<span class="mf-suggest__thumb">${imgTag(r.doc.img, 'mf-suggest__img', 112, 112, true)}</span><span class="mf-suggest__txt"><span class="mf-suggest__title">${highlight(tr(r.doc.title), toks)}</span></span>`)).join('') + '</div>';
     }
     if (other.length) {
       html += `<div role="group" aria-labelledby="${id}-gh-o"><p id="${id}-gh-o" class="mf-suggest__head" role="presentation">${esc(t('search.type.page'))} · ${esc(t('search.type.blog'))}</p>` + other.map((r) => {
@@ -607,7 +693,7 @@ export function attach(form) {
 
   input.addEventListener('focus', () => { ensureCss(); load(); update(); });
   // imported lazily on the first focus/keystroke (layout.js): catch up with the focus that already happened
-  if (document.activeElement === input) { ensureCss(); load(); update(); }
+  if (document.activeElement === input || input.value.trim()) { ensureCss(); load(); update(); }
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 90); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); if (box.hidden) { update(); return; } setActive(active + 1); }
@@ -689,7 +775,9 @@ async function initPage(root) {
   let lastSig = '';
   let lastSlice = '';
   async function run(push, fromTerms) {
-    const res = q.trim() ? await query(q) : [];
+    // the results page always searches the full text too, so the same query gives the same count and order
+    // on a fresh load, after typing and after a language switch (the header suggestions stay instant on the base index)
+    const res = q.trim() ? await query(q, { full: true }) : [];
     if (q.trim()) {
       if (orderQ === q && order) {
         const pos = new Map(order.map((id, i) => [id, i]));
@@ -776,9 +864,8 @@ async function initPage(root) {
       const varMatch = isVariationMatch(r);
       const why = d.opts && toks.some((tk) => strip(tr(d.opts)).includes(tk)) && !toks.every((tk) => d._t.includes(tk) || d._c.some((c) => c.includes(tk)));
       return `<li class="sr-grid__item" style="--i:${Math.min(i, 8)}"><a class="p-card sr-card" href="${esc(productHref(r))}">
-        <div class="stage p-card__media">${imgTag(d.img, 'stage__img p-card__main', 480, 360, i < 4)}</div>
+        <div class="stage p-card__media">${imgTag(d.img, 'stage__img p-card__main', 480, 360, i < 4, i === 0)}</div>
         <div class="p-card__body">
-          <span class="sr-card__type t-caps">${esc(t('search.type.productOne'))}</span>
           <span class="code p-card__code">${fmtCodeWbr(highlight(codeOf(r), toks))}</span>
           ${varMatch ? `<span class="p-card__meta sr-card__match">${fmtCodeWbr(highlight(t('search.matchedCode', { code: r.code }), toks))}</span>` : ''}
           <span class="p-card__name">${highlight(shortName(d, codeOf(r)), toks)}</span>
@@ -846,7 +933,7 @@ async function initPage(root) {
   onTerms(() => { if (q.trim()) run(false, true); });
   if (status) status.textContent = q ? t('search.loading') : '';
   await run(false);
-  if (!termsSettled) setTimeout(() => whenIdle(loadTerms), 2500); // after the first results are painted and TBT window settles
+  if (!termsSettled) whenIdle(loadTerms); // no query yet: have the full text ready before the first one is typed
 }
 
 // ---------------------------------------------------------------------------- boot

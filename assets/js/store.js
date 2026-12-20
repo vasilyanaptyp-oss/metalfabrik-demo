@@ -292,15 +292,18 @@ export function ensureCss() {
   return window.__mfCatCss;
 }
 
+const mfIcon = (name, cls) => (window.MF && typeof window.MF.icon === 'function'
+  ? window.MF.icon(name, cls || '')
+  : `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true" focusable="false"><use href="${siteUrl('assets/img/site/icons.svg')}#${name}"/></svg>`);
 const ICON = {
-  close: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
-  minus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  plus: '<svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
-  heart: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
-  bag: '<svg class="icon icon--lg" viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></svg>',
-  check: '<svg class="icon icon--lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  lock: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
-  arrow: '<svg class="icon icon--sm icon--move" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  get close() { return mfIcon('x'); },
+  get minus() { return mfIcon('minus', 'icon--sm'); },
+  get plus() { return mfIcon('plus', 'icon--sm'); },
+  get heart() { return mfIcon('heart', 'icon--lg'); },
+  get bag() { return mfIcon('shopping-cart-simple', 'icon--lg'); },
+  get check() { return mfIcon('check', 'icon--lg'); },
+  get lock() { return mfIcon('lock-simple'); },
+  get arrow() { return mfIcon('arrow-right', 'icon--sm icon--move'); },
 };
 
 function shell() {
@@ -325,7 +328,8 @@ function shell() {
 
 async function open(v) {
   clearToasts();
-  await ensureCss();
+  const lateCss = window.MF && window.MF.ensureLateCss && window.MF.ensureLateCss();
+  await Promise.all([ensureCss(), lateCss]);
   const d = shell();
   clearTimeout(closeTimer);
   view = v;
@@ -365,10 +369,14 @@ function optionsHtml(opts) {
   return '<ul class="mf-line__opts">' + opts.map((o) => `<li><span>${esc(tr(o.name))}:</span> ${esc(tr(o.value))}</li>`).join('') + '</ul>';
 }
 function thumb(src, href) {
-  const img = src ? `<img class="stage__img" src="${esc(siteUrl(src))}" alt="" width="144" height="144" loading="lazy" decoding="async">` : '';
+  const img = src ? `<img class="stage__img" src="${esc(siteUrl(src))}" alt="" width="144" height="144" loading="eager" decoding="async">` : '';
   return `<a class="stage mf-line__media" href="${esc(href)}" tabindex="-1" aria-hidden="true">${img}</a>`;
 }
-const lineHref = (l) => (l.url ? l.url : urls.product(l.slug || l.id, l.from));
+const lineHref = (l) => {
+  const base = l.url ? l.url : urls.product(l.slug || l.id, l.from);
+  if (l.sku && !/[?&]sku=/i.test(base)) return base + (base.includes('?') ? '&' : '?') + 'sku=' + encodeURIComponent(l.sku);
+  return base;
+};
 
 async function renderView() {
   if (!dlg || !view) return;
@@ -432,7 +440,7 @@ function cartList() {
         <div class="mf-line__row">
           <div class="mf-qty" role="group" aria-label="${esc(t('cart.qty'))}: ${esc(name)}">
             <button type="button" data-act="dec" aria-label="${esc(t('cart.qtyDec'))}"${l.qty <= 1 ? ' disabled' : ''}>${ICON.minus}</button>
-            <input type="number" inputmode="numeric" min="1" max="999" value="${l.qty}" aria-label="${esc(t('cart.qty'))}" data-act="qty">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" value="${l.qty}" aria-label="${esc(t('cart.qty'))}" data-act="qty">
             <button type="button" data-act="inc" aria-label="${esc(t('cart.qtyInc'))}">${ICON.plus}</button>
           </div>
           <span class="price mf-line__price">${priceHtml}</span>
@@ -563,7 +571,6 @@ function downloadCsv(quote) {
     const s = String(v == null ? '' : v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const isLv = /^(lv|latvia|latvija)$/i.test(String((quote.contact && quote.contact.country) || '').trim()) || (quote.contact && quote.contact.delivery === 'pickup');
   const projectRef = (quote.contact && quote.contact.projectRef) ? String(quote.contact.projectRef).trim() : '';
   const metaLines = [];
   if (projectRef) metaLines.push([t('cart.done.projectRef'), projectRef].map(csvEsc).join(','));
@@ -574,36 +581,23 @@ function downloadCsv(quote) {
     t('cart.done.qty'),
     `${t('cart.done.unitPrice')} (${t('price.exVat')})`,
     `${t('cart.done.lineTotal')} (${t('price.exVat')})`,
-    ...(isLv ? [t('cart.done.vat21'), t('cart.done.totalIncVat')] : []),
   ];
   const rows = quote.lines.map((l) => {
     const optsText = (l.options || []).map((o) => `${tr(o.name)}: ${tr(o.value)}`).join('; ');
     const unit = Number(l.price) || 0;
     const lineEx = unit * (l.qty || 1);
-    const cols = [
+    return [
       l.sku || '',
       tr(l.name),
       optsText,
       l.qty || 1,
       unit ? unit.toFixed(2) : '',
       unit ? lineEx.toFixed(2) : '',
-    ];
-    if (isLv) {
-      const vat = Math.round(lineEx * 0.21 * 100) / 100;
-      const inc = Math.round((lineEx + vat) * 100) / 100;
-      cols.push(unit ? vat.toFixed(2) : '', unit ? inc.toFixed(2) : '');
-    }
-    return cols.map(csvEsc).join(',');
+    ].map(csvEsc).join(',');
   });
   const totalEx = quote.lines.reduce((s, l) => s + (Number(l.price) || 0) * (l.qty || 1), 0);
   if (totalEx > 0) {
-    const totalCols = ['', t('cart.totalExact').toUpperCase(), '', quote.lines.reduce((s, l) => s + (l.qty || 1), 0), '', totalEx.toFixed(2)];
-    if (isLv) {
-      const totalVat = Math.round(totalEx * 0.21 * 100) / 100;
-      const totalInc = Math.round((totalEx + totalVat) * 100) / 100;
-      totalCols.push(totalVat.toFixed(2), totalInc.toFixed(2));
-    }
-    rows.push(totalCols.map(csvEsc).join(','));
+    rows.push(['', t('cart.totalExact').toUpperCase(), '', quote.lines.reduce((s, l) => s + (l.qty || 1), 0), '', totalEx.toFixed(2)].map(csvEsc).join(','));
   }
   const csv = '\uFEFF' + [...metaLines, header.map(csvEsc).join(','), ...rows].join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -623,7 +617,7 @@ function cartDone(v) {
     const lineEx = unit * (l.qty || 1);
     return `<li class="mf-done-item">
       <div class="mf-done-item__main">
-        <span class="mf-done-item__sku">${esc(l.sku || '—')}</span>
+        <span class="mf-done-item__sku">${esc(l.sku || '–')}</span>
         <span class="mf-done-item__name">${esc(tr(l.name))}</span>
         ${optsText ? `<span class="mf-done-item__opts">${esc(optsText)}</span>` : ''}
       </div>
@@ -638,8 +632,9 @@ function cartDone(v) {
     c.company,
     c.projectRef ? `${t('cart.done.projectRef')}: ${c.projectRef}` : '',
     c.regNo ? `${t('cart.done.regNoShort')}: ${c.regNo}` : '',
-    c.delivery === 'pickup' ? t('cart.form.deliveryPickup') : t('cart.form.deliveryShip'),
-    c.delivery === 'pickup' ? '' : [c.cityPostal, c.country].filter(Boolean).join(', '),
+    c.delivery === 'pickup'
+      ? t('cart.form.deliveryPickup')
+      : [t('cart.form.deliveryShip'), [c.cityPostal, c.country].filter(Boolean).join(', ')].filter(Boolean).join(': '),
   ].filter(Boolean);
   return head(t('cart.done.title')) +
     `<div class="drawer__body mf-done">
@@ -656,12 +651,12 @@ function cartDone(v) {
         ${totalEx ? `<dl class="mf-done-totals"><div class="mf-done-totals__row"><dt>${esc(t('cart.done.totalExVat'))}</dt><dd>${esc(price(totalEx))}</dd></div></dl>` : ''}
       </div>
       <p class="mf-note">${esc(t('cart.done.vatNote'))}</p>` : ''}
+    </div>
+    <footer class="drawer__foot">
       ${q && q.lines ? `<div class="mf-done__actions">
         <button type="button" class="btn btn--ghost btn--sm" data-act="print-quote">${esc(t('cart.done.print'))}</button>
         <button type="button" class="btn btn--ghost btn--sm" data-act="csv-quote">${esc(t('cart.done.csv'))}</button>
       </div>` : ''}
-    </div>
-    <footer class="drawer__foot">
       <a class="btn btn--accent btn--block" href="${esc(urls.categories())}">${esc(t('cart.done.close'))} ${ICON.arrow}</a>
       <button type="button" class="btn btn--ghost btn--block" data-act="close">${esc(t('ui.close'))}</button>
     </footer>`;
@@ -726,10 +721,12 @@ function authView(mode) {
         ${reg ? '' : `<div class="mf-auth__forgot">
           <button type="button" class="link mf-auth__forgot-btn" data-act="forgot-pw" aria-expanded="false" aria-controls="mf-forgot-note">${esc(t('auth.forgot'))}</button>
           <p class="mf-auth__forgot-note" id="mf-forgot-note" role="status" hidden>${esc(t('auth.forgotNote'))}</p>
-        </div>`}
+        </div>
+        <p class="mf-note">${esc(t('auth.demoHint'))}</p>`}
       </div>
       <footer class="drawer__foot">
         <button type="submit" class="btn btn--accent btn--block">${esc(reg ? t('auth.regSubmit') : t('auth.submit'))} ${ICON.arrow}</button>
+        ${reg ? '' : `<button type="button" class="btn btn--ghost btn--block" data-act="demo-login">${esc(t('auth.demoBtn'))}</button>`}
         <p class="mf-auth__switch">${esc(reg ? t('auth.haveAccount') : t('auth.noAccount'))}
           <button type="button" class="link" data-act="${reg ? 'to-login' : 'to-register'}">${esc(reg ? t('auth.login') : t('auth.register'))}</button></p>
       </footer>
@@ -851,10 +848,16 @@ function onDialogClick(e) {
     case 'dec': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l && l.qty > 1) cart.setQty(l.key, l.qty - 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="dec"]`); } break;
     case 'inc': if (li) { const l = lines.find((x) => x.key === li.dataset.key); if (l) cart.setQty(l.key, l.qty + 1); refocus(`.mf-line[data-key="${CSS.escape(li.dataset.key)}"] [data-act="inc"]`); } break;
     case 'unwish': if (li) { wishlist.remove(li.dataset.id); refocus('.mf-line__remove'); } break;
-    case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: w.img ? [w.img] : [], price_from_eur: w.price }, { sku: w.sku, options: w.options, image: w.img, price: w.price, exact: w.exact }); go({ type: 'cart', step: 'list' }); } } break;
+    case 'wish-to-cart': if (li) { const w = wish.find((x) => x.id === li.dataset.id); if (w) { cart.add({ ...w, images: w.img ? [w.img] : [], price_from_eur: w.price }, { sku: w.sku, options: w.options, image: w.img, price: w.price, exact: w.exact, from: w.from }); go({ type: 'cart', step: 'list' }); } } break;
     case 'forgot-pw': { const note = dlg.querySelector('#mf-forgot-note'); if (note) { const show = note.hidden; note.hidden = !show; b.setAttribute('aria-expanded', String(show)); } } break;
     case 'to-register': go({ type: 'auth', mode: 'register' }); break;
     case 'to-login': go({ type: 'auth', mode: 'login' }); break;
+    case 'demo-login':
+      auth.login({ email: 'demo@metalfabrik.eu', name: 'Demo Architect' });
+      settleAuthWaiters();
+      close();
+      toast(t('auth.signedIn', { email: 'demo@metalfabrik.eu' }) + '. ' + t('auth.unlocked'));
+      break;
     case 'logout': auth.logout(); close(); toast(t('auth.loggedOut')); break;
   }
 }
@@ -866,6 +869,13 @@ function refocus(sel) {
     if (f) f.focus();
   }, 40);
 }
+function onDialogInput(e) {
+  if (!dlg || !dlg.contains(e.target)) return;
+  const inp = e.target.closest && e.target.closest('input[data-act="qty"]');
+  if (!inp) return;
+  const clean = inp.value.replace(/\D+/g, '').slice(0, 3);
+  if (inp.value !== clean) inp.value = clean;
+}
 function onDialogChange(e) {
   if (!dlg || !dlg.contains(e.target)) return;
   const del = e.target.closest && e.target.closest('select[name="delivery"]');
@@ -873,7 +883,14 @@ function onDialogChange(e) {
   const inp = e.target.closest && e.target.closest('input[data-act="qty"]');
   if (!inp) return;
   const li = inp.closest('.mf-line');
-  if (li) cart.setQty(li.dataset.key, inp.value);
+  if (!li) return;
+  const raw = inp.value.replace(/\D+/g, '').slice(0, 3);
+  if (!raw) {
+    const l = lines.find((x) => x.key === li.dataset.key);
+    if (l) inp.value = String(l.qty);
+    return;
+  }
+  cart.setQty(li.dataset.key, raw);
 }
 
 // ---------------------------------------------------------------------------- toast (design-system .toast)
@@ -948,6 +965,7 @@ document.addEventListener('click', (e) => {
   onDialogClick(e);
 });
 document.addEventListener('submit', onSubmit);
+document.addEventListener('input', onDialogInput);
 document.addEventListener('change', onDialogChange);
 window.addEventListener('storage', (e) => {
   if (e.key === K.wish) wish = read(K.wish, []);

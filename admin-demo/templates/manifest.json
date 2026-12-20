@@ -1,6 +1,6 @@
 {
  "media": {
-  "files": 12534,
+  "files": 12560,
   "modern_pct": 99,
   "median_kb": 7,
   "over_500kb": 0,
@@ -170,5 +170,5 @@
  "example": {
   "rows": 6
  },
- "source": "products.json"
+ "built_from": "products.json"
 }

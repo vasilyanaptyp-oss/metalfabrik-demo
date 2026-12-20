@@ -2,9 +2,9 @@
 <html lang="en" data-mf-lazy>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Admin demo · Metalfabrik website</title>
-<meta name="description" content="How the Metalfabrik team will manage products, families, palettes, downloads and bulk imports in the new WordPress site.">
+<meta name="description" content="How the Metalfabrik team will manage products, families, palettes, downloads and bulk imports in the new custom-coded site and its own admin panel.">
 <meta name="robots" content="noindex">
 <link rel="preload" href="../assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/geist-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,9 +23,13 @@
   </div>
 
   <header class="container adm-hero">
+    <p class="pg-note pg-note--lang" lang="lv" data-en="" data-lv="Šī lapa ir angļu valodā."></p>
     <h1 class="adm-hero__title">How your team will run the catalogue</h1>
-    <p class="t-lead">The demo site runs on a copy of your current catalogue. This page shows the admin side on the same data: what a product screen holds, how families and configurations are managed, the WordPress &amp; WooCommerce production architecture, and the bulk import and export templates generated from your real products.</p>
-    <p class="t-small t-muted" lang="lv" data-en="" data-lv="Šī administrēšanas demo lapa ir angļu valodā, tāpat kā prasību dokuments."></p>
+    <p class="t-lead">The demo site runs on a copy of your current catalogue. This page shows the admin side on the same data: what a product screen holds, how families and configurations are managed, the custom production architecture, and the bulk import and export templates generated from your real products.</p>
+    <div class="adm-cta">
+      <div class="adm-cta__text"><p class="adm-cta__title">Try the admin yourself</p><p>A working admin panel on your own catalogue: sign in, change a product, its photos, prices or translations, save, and see the result on the site.</p></div>
+      <a class="btn btn--accent adm-cta__btn" href="../admin/">Open the working admin demo <svg class="icon icon--sm" aria-hidden="true"><use href="../assets/img/site/icons.svg#arrow-right"/></svg></a>
+    </div>
     <dl class="facts">
       <div class="facts__item"><dt class="facts__label">Products and configurations</dt><dd class="facts__value t-num" data-stat="products">–</dd></div>
       <div class="facts__item"><dt class="facts__label">Variations (options with their own price)</dt><dd class="facts__value t-num" data-stat="variations">–</dd></div>
@@ -38,7 +42,7 @@
     <nav class="adm-toc" aria-label="On this page">
       <p class="t-caps t-muted">On this page</p>
       <ol>
-        <li><a href="#architecture">WordPress architecture</a></li>
+        <li><a href="#architecture">Production architecture</a></li>
         <li><a href="#product">Product screen</a></li>
         <li><a href="#families">Families and configurations</a></li>
         <li><a href="#attributes">Attributes and options</a></li>
@@ -61,65 +65,71 @@
 
     <div class="adm-main">
 
-      <!-- WORDPRESS ARCHITECTURE -->
+      <!-- PRODUCTION ARCHITECTURE -->
       <section class="adm-sec" id="architecture" aria-labelledby="architecture-t">
         <div class="adm-sec__head">
-          <h2 id="architecture-t">WordPress &amp; WooCommerce production architecture</h2>
-          <p>This static demo proves the UX, data structure and template rules. In production, the site runs on WordPress + WooCommerce with HPOS (High-Performance Order Storage) enabled and the lean plugin architecture below.</p>
-          <p class="adm-sec__spec">No pricing, licences or lead times are estimated here; exact tool licences are confirmed in the written proposal.</p>
+          <h2 id="architecture-t">Custom production architecture</h2>
+          <p>This static demo proves the UX, data structure and template rules. In production the site is custom-coded: Laravel (PHP 8.3+) with a MySQL database, pages rendered on the server behind a full-page cache, and our own admin panel. No paid add-ons or licences, and the code lives in a Git repository owned by Metalfabrik.</p>
+          <p class="adm-sec__spec">No pricing or lead times are estimated here; they are in the written proposal.</p>
         </div>
+        <p class="adm-arch-cta"><a class="btn btn--accent" href="../admin/">Open the working admin demo <svg class="icon icon--sm" aria-hidden="true"><use href="../assets/img/site/icons.svg#arrow-right"/></svg></a><span class="t-small t-muted">The demo login is shown on the sign-in screen. Your changes stay in your browser.</span></p>
         <div class="arch-grid">
           <article class="arch-card">
-            <h3>Theme &amp; front-end performance</h3>
-            <p>Lean custom hybrid WooCommerce theme built without heavy page builders, keeping LCP/CWV discipline and exact visual control over product stages, sticky columns and carousels.</p>
+            <h3>Laravel, MySQL &amp; page cache</h3>
+            <p>Laravel (PHP 8.3+) renders every page on the server from a MySQL database, so visitors and search engines get finished HTML. A full-page cache serves repeat visits instantly; saving in the admin refreshes only the pages that changed.</p>
+            <p>The web server enables Brotli/Gzip compression (<code>text/html</code>, <code>text/css</code>, <code>application/javascript</code>, <code>application/json</code>, <code>image/svg+xml</code>) and <code>Cache-Control: public, max-age=31536000, immutable</code> for versioned assets (CSS, JS, WOFF2, AVIF, WebP).</p>
+          </article>
+          <article class="arch-card">
+            <h3>Our own admin panel</h3>
+            <p>Built for your catalogue, not adapted from a generic shop: one screen per product with a sticky Save bar, drafts and preview, undo after delete, a media library and bulk price updates. Nothing to license, and no third-party add-on updates that can break the site. <a class="link" href="../admin/">Try it</a>.</p>
           </article>
           <article class="arch-card">
             <h3>Product families (many-to-many)</h3>
-            <p>Custom plugin <span class="code">metalfabrik-core</span> (dedicated <span class="code">product_family</span> post type and link table, no extra licence) storing <span class="code">(family_id, product_id, sort_order, is_default)</span>, surfaced via a metabox on each Product edit screen. A <span class="code">pre_get_posts</span> archive filter hides non-default configurations from category pages while keeping them searchable and in XML sitemaps.</p>
+            <p>A families table and a link table store <code>(family_id, product_id, sort_order, is_default)</code>, edited on each product screen. Category pages list only the default configuration of a family; every configuration keeps its own page, stays searchable and is in the XML sitemap.</p>
           </article>
           <article class="arch-card">
-            <h3>Binary variations vs Add-Ons split</h3>
-            <p>SKU-bearing binary options (up to 4–5 per product, e.g. Armrest, WiFi panel) remain real <span class="code">pa_*</span> Yes/No WooCommerce variations styled with <strong>Variation Swatches</strong> (already licensed). Non-SKU or high-cardinality multi-select options (e.g. 13 values) route through <strong>WooCommerce Extra Product Options Pro</strong> (already licensed), preventing a 2<sup>13</sup> = 8,192-variation explosion.</p>
+            <h3>Variations and option add-ons</h3>
+            <p>Options with their own SKU (up to 4 or 5 per product, for example Armrest or WiFi panel) are real yes/no variations. Options without a SKU or with many values (for example 13) are add-ons with a price difference, which avoids a 2<sup>13</sup> = 8,192-variation explosion.</p>
           </article>
           <article class="arch-card">
-            <h3>Multilingual &amp; AI translation</h3>
-            <p><strong>WPML Multilingual CMS + WooCommerce Multilingual &amp; Multicurrency + WPML Media Translation + WPML AI / DeepL Glossary</strong>. WPML stores one <span class="code">wp_posts</span> record per language linked by a translation group ID (<span class="code">trid</span>) and locks shared meta (SKU, price, images, attributes, downloads) so languages cannot drift. Media items are shared without file duplication.</p>
+            <h3>Languages &amp; machine translation</h3>
+            <p>Each product is one record. Translated texts (name, configuration label, description, option names, alt texts, SEO title and description) are stored as one field per language. SKU, price, images, attributes and downloads exist once, so languages cannot drift apart. DeepL with a glossary of your terms drafts new translations for the team to review; adding German, Dutch or a Scandinavian language adds fields, not duplicate products.</p>
           </article>
           <article class="arch-card">
             <h3>Bulk import / export</h3>
-            <p><strong>WP All Import Pro + WP All Export Pro</strong> with WooCommerce &amp; WPML add-ons (<span class="code">_wpml_import_translation_group</span>), or a custom WP-CLI sheet ETL that splits side-by-side EN/LV spreadsheet columns into linked WPML posts during round-trip updates.</p>
+            <p>CSV and XLSX files in the same columns as the templates below, with EN and LV side by side in one row. Every file is checked first: the preview highlights errors, and only valid rows are applied.</p>
           </article>
           <article class="arch-card">
             <h3>Full-site bilingual search</h3>
-            <p><strong>SearchWP</strong> (WooCommerce + WPML extensions). Indexes <span class="code">product</span>, <span class="code">product_variation._sku</span>, <span class="code">pa_*</span> attributes, <span class="code">product_cat</span> names/descriptions, <span class="code">product_tag</span>, <span class="code">page</span> and <span class="code">post</span> with Latvian/Scandinavian diacritic folding and SKU-first ranking.</p>
+            <p>A search index over products, variation SKUs, attributes, category names and descriptions, tags, pages and blog posts in both languages, with Latvian diacritics folded (ā finds a) and SKU matches ranked first.</p>
           </article>
           <article class="arch-card">
             <h3>Quote-only checkout</h3>
-            <p>Custom HPOS-compatible Quote Request payment gateway in <span class="code">metalfabrik-core</span> + <span class="code">wc-quote-requested</span> order status, keeping the full basket drawer, quantities, selected options and "Continue shopping" flow without online payment.</p>
+            <p>A quote request instead of online payment: the basket drawer, quantities, selected options and the "Continue shopping" flow are kept, and each request is stored in the admin.</p>
           </article>
           <article class="arch-card">
-            <h3>Image pipeline &amp; Media filter</h3>
-            <p><strong>ShortPixel</strong> configured for &gt;500 KB compression, original backup and PNG alpha-channel verification on product cut-outs. For Spec 3.1.12, a custom media-to-product multi-relation index replaces WordPress's single-parent <span class="code">post_parent</span> filter so shared manuals and project photos match every product that uses them.</p>
+            <h3>Image pipeline &amp; media filter</h3>
+            <p>Uploads in PNG, JPG, JPEG or WebP are converted to WebP (and AVIF for the site), files over 500 KB are compressed, the original is kept and the transparency of product cut-outs is preserved. A media-to-product relation lets one file (a shared manual, a project photo) belong to many products, which powers the "used by product" filter (Spec 3.1.12).</p>
           </article>
           <article class="arch-card">
-            <h3>3D file protection (<span class="code">_r</span>)</h3>
-            <p>Nginx/Apache rules block direct public access to protected uploads and send <span class="code">X-Robots-Tag: noindex</span>. Downloads stream through an authenticated PHP proxy checking <span class="code">is_user_logged_in()</span> plus an approved B2B capability/role (Annex 1.10). Four legacy CAD files missing <span class="code">_r</span> (<span class="code">11210.80_2D.dwg</span>, <span class="code">11210.80_3D.sat</span>, <span class="code">11222.41.H1_2D-r.dwg</span>, <span class="code">Trash-bin-12213.70-2D.dwg</span>) are normalized before migration.</p>
+            <h3>3D file protection (<code>_r</code>)</h3>
+            <p>Protected files are stored outside the public folder and sent with <code>X-Robots-Tag: noindex</code>. Downloads go through the application, which checks that the visitor is signed in and has approved B2B access to 3D files (Annex 1.10). Four legacy CAD files missing <code>_r</code> (<code>11210.80_2D.dwg</code>, <code>11210.80_3D.sat</code>, <code>11222.41.H1_2D-r.dwg</code>, <code>Trash-bin-12213.70-2D.dwg</code>) are normalized before migration.</p>
           </article>
           <article class="arch-card">
             <h3>Permalinks, SEO &amp; origin breadcrumbs</h3>
-            <p>Your existing SEO plugin + <strong>Permalink Manager Pro</strong> to manage <span class="code">/&lt;category&gt;/&lt;product&gt;/</span> cleanly without page-slug collisions. Full 301 redirect matrix from legacy <span class="code">/product/</span> and <span class="code">/category/&lt;cat&gt;/&lt;family&gt;/</span> URLs. HTML <span class="code">&lt;a href&gt;</span> links stay strictly canonical (no <span class="code">?from=</span> cache busting); dynamic "Back to category" breadcrumbs resolve client-side via <span class="code">sessionStorage</span> + <span class="code">document.referrer</span>.</p>
+            <p>Clean <code>/&lt;category&gt;/&lt;product&gt;/</code> addresses defined in the application, with SEO title and description per language in the admin. Each product keeps its current address on metalfabrik.eu, so the new site answers every old link with a 301 redirect and keeps the Google positions. The redirect list covers the old <code>/product/</code> and <code>/category/&lt;cat&gt;/&lt;family&gt;/</code> addresses. HTML <code>&lt;a href&gt;</code> links stay strictly canonical (no <code>?from=</code> cache busting); dynamic "Back to category" breadcrumbs resolve client-side via <code>sessionStorage</code> + <code>document.referrer</code>.</p>
           </article>
           <article class="arch-card">
-            <h3>GDPR &amp; consent</h3>
-            <p><strong>Complianz</strong> configured with Google Consent Mode v2 (all tracking states denied by default until visitor consent).</p>
+            <h3>GDPR, consent &amp; ownership</h3>
+            <p>Our own consent banner with Google Consent Mode v2 (all tracking denied by default until the visitor agrees). The code is in a Git repository owned by Metalfabrik, so any Laravel developer can maintain it.</p>
           </article>
         </div>
         <div class="adm-field">
           <span class="adm-field__label">Phased implementation roadmap</span>
           <ol class="adm-steps roadmap">
-            <li><span><strong>Pre-migration cleanup</strong> · resolve duplicate/missing SKUs, confirm SWIFT code &amp; solar warranty copy, normalize the 4 CAD filenames missing <span class="code">_r</span>, review <span class="code">ui_tags</span> and assign missing product categories (e.g. <span class="code">ANCHOR.200</span>).</span></li>
-            <li><span><strong>WordPress staging &amp; round-trip CSV</strong> · stand up HPOS WooCommerce, custom hybrid theme, <span class="code">product_family</span> CPT and <span class="code">metalfabrik-core</span> schema; test full import/export round-trip on the real 164-product / 1,246-variation catalogue.</span></li>
-            <li><span><strong>EN/LV &amp; scalability check</strong> · configure WPML <span class="code">trid</span> linking, DeepL/AI glossary drafts, SearchWP indexing and high-cardinality Add-Ons behaviour (ready for DE/NL/Scandinavian languages).</span></li>
+            <li><span><strong>Pre-migration cleanup</strong> · resolve duplicate/missing SKUs, confirm SWIFT code &amp; solar warranty copy, normalize the 4 CAD filenames missing <code>_r</code>, review <code>ui_tags</code> and assign missing product categories (e.g. <span class="code">ANCHOR.200</span>).</span></li>
+            <li><span><strong>Staging &amp; round-trip import</strong> · set up the Laravel application, the database schema (products, families, per-language fields) and the admin on staging; test the full import/export round trip on the real 164-product / 1,246-variation catalogue.</span></li>
+            <li><span><strong>EN/LV &amp; scalability check</strong> · configure the per-language fields, DeepL glossary drafts, search indexing and high-cardinality add-on behaviour (ready for DE/NL/Scandinavian languages).</span></li>
             <li><span><strong>QA, Lighthouse &amp; 301 cutover</strong> · verify Consent Mode v2, protected 3D proxy access, responsive viewports, PNG alpha channels, mobile Lighthouse scores and the full legacy-to-new 301 redirect map before DNS switch.</span></li>
             <li><span><strong>Post-launch bug-fix window</strong> · monitor Search Console 404s, crawl coverage, quote-request delivery and editor feedback after go-live.</span></li>
           </ol>
@@ -160,7 +170,7 @@
             <div class="adm-field">
               <span class="adm-field__label">Second-family assignment preview (many-to-many)</span>
               <div class="fam-multi" data-fam-multi></div>
-              <span class="adm-field__hint">In WordPress each <span class="code">(family_id, product_id, sort_order, is_default)</span> link is stored separately (see <a class="link" href="templates/families.csv" download>families.csv</a>), so one configuration can appear in two families with different positions and default flags.</span>
+              <span class="adm-field__hint">In production each <code>(family_id, product_id, sort_order, is_default)</code> link is stored separately (see <a class="link" href="templates/families.csv" download>families.csv</a>), so one configuration can appear in two families with different positions and default flags.</span>
             </div>
             <div class="adm-field"><span class="adm-field__label">Configurations carousel on the product page</span><div class="fam-preview" data-fam-preview tabindex="0" role="region" aria-label="Configurations carousel preview"></div></div>
             <p class="t-small"><a class="link-arrow" data-fam-open href="../index.html">Open the family on the site <svg class="icon icon--sm" aria-hidden="true"><use href="../assets/img/site/icons.svg#arrow-right"/></svg></a></p>
@@ -213,7 +223,7 @@
       <section class="adm-sec" id="downloads" aria-labelledby="downloads-t">
         <div class="adm-sec__head">
           <h2 id="downloads-t">Downloads and 3D access</h2>
-          <p>Each product has fixed download slots instead of custom tabs, each filled from the Media Library. Anything named with <span class="code">_r</span> (for example <span class="code">11205_2D_r.dwg</span>) is gated in production by Nginx/Apache direct-access rules plus an authenticated PHP proxy checking an approved B2B role/capability (Annex 1.10) and sending <span class="code">X-Robots-Tag: noindex</span>. Four legacy CAD files missing <span class="code">_r</span> are flagged for renaming before migration.</p>
+          <p>Each product has fixed download slots instead of custom tabs, each filled from the Media Library. Anything named with <code>_r</code> (for example <code>11205_2D_r.dwg</code>) is gated in production by Nginx/Apache direct-access rules plus an authenticated PHP proxy checking an approved B2B role/capability (Annex 1.10) and sending <code>X-Robots-Tag: noindex</code>. Four legacy CAD files missing <code>_r</code> are flagged for renaming before migration.</p>
           <p class="adm-sec__spec">Spec 1.3, 2.6, 4.2.2, Annex 1.10</p>
         </div>
         <div class="adm-grid2">
@@ -233,14 +243,14 @@
       <section class="adm-sec" id="bulk" aria-labelledby="bulk-t">
         <div class="adm-sec__head">
           <h2 id="bulk-t">Import / export templates</h2>
-          <p>Generated from your current catalogue, so they double as a full export. Open them in Excel: lists separated by " | ", prices as 0.00 excluding VAT, descriptions as plain text, and full HTTPS URLs for images and 3D downloads. All five sheets plus a README are bundled in one Excel workbook.</p>
+          <p>Generated from your current catalogue, so they double as a full export. Open them in Excel: lists separated by " | ", prices as 0.00 excluding VAT, descriptions as plain text, and file names for images and downloads (the file in the media library). All five sheets plus a README are bundled in one Excel workbook.</p>
           <p class="adm-sec__spec">Spec 3.4</p>
         </div>
         <div class="imp-actions"><a class="btn btn--sm btn--accent" href="templates/metalfabrik-templates.xlsx" download>Download all 5 sheets + README (XLSX)</a></div>
         <ul class="tpl-list" data-templates>
-          <li class="tpl-row"><div><p class="tpl-row__name">Products</p><p class="tpl-row__meta" data-tpl-meta="products">Full product structure: SKU, family, multi-family encoding, configuration label, categories, tags, price, descriptions, attributes, images, full 3D URLs, downloads, related.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/products.csv" download>CSV</a></div></li>
+          <li class="tpl-row"><div><p class="tpl-row__name">Products</p><p class="tpl-row__meta" data-tpl-meta="products">Full product structure: SKU, family, multi-family encoding, configuration label, categories, tags, price, descriptions, attributes, images, 3D files, downloads, related.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/products.csv" download>CSV</a></div></li>
           <li class="tpl-row"><div><p class="tpl-row__name">Families (many-to-many)</p><p class="tpl-row__meta" data-tpl-meta="families">Family ID, names (EN/LV), Product ID, Product SKU, sort order and default flag per family.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/families.csv" download>CSV</a></div></li>
-          <li class="tpl-row"><div><p class="tpl-row__name">Variations</p><p class="tpl-row__meta" data-tpl-meta="variations">One row per variation: Variation ID, parent, SKU, price, weight, dimensions (L/W/H cm), all expanded <span class="code">pa_*</span> attributes, default flag, full image URL.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/variations.csv" download>CSV</a></div></li>
+          <li class="tpl-row"><div><p class="tpl-row__name">Variations</p><p class="tpl-row__meta" data-tpl-meta="variations">One row per variation: Variation ID, parent, SKU, price, weight, dimensions (L/W/H cm), every attribute in its own column, default flag, image file name.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/variations.csv" download>CSV</a></div></li>
           <li class="tpl-row"><div><p class="tpl-row__name">Price update</p><p class="tpl-row__meta" data-tpl-meta="price-update">Two columns, deduplicated by SKU and price. Everything else stays as it is.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/price-update.csv" download>CSV</a></div></li>
           <li class="tpl-row"><div><p class="tpl-row__name">SEO fields</p><p class="tpl-row__meta" data-tpl-meta="seo">All 164 EN + 164 LV rows: URL slug, permalink, SEO title, meta description, focus keyphrase and fallback notes.</p></div><div class="tpl-row__dl"><a class="btn btn--sm" href="templates/seo.csv" download>CSV</a></div></li>
         </ul>
@@ -248,8 +258,8 @@
           <li><strong>Matching:</strong> existing products by ID, then SKU; variations by parent ID or parent SKU plus variation SKU.</li>
           <li><strong>Partial updates:</strong> an empty cell keeps the current value, so a two-column file only changes prices.</li>
           <li><strong>New attributes and values</strong> in the file are created on import and listed in the preview first.</li>
-          <li><strong>Multilingual import:</strong> the readable demo <span class="code">products.csv</span> shows EN/LV side by side. In WordPress/WPML, language posts are linked by <span class="code">trid</span> via WP All Import Pro + WPML Add-On (<span class="code">_wpml_import_translation_group</span>) or a custom WP-CLI sheet ETL that splits language columns without creating duplicate products.</li>
-          <li><strong>Media and downloads</strong> are given as full HTTPS URLs and attached to the product on import.</li>
+          <li><strong>Multilingual import:</strong> <code>products.csv</code> shows EN and LV side by side. Each language column fills that language&#39;s field of the same product record, so a translation never creates a duplicate product.</li>
+          <li><strong>Media and downloads</strong> are given by file name (a file already in the media library) or as a full URL to fetch, and attached to the product on import.</li>
         </ul>
       </section>
 
@@ -280,7 +290,7 @@
       <section class="adm-sec" id="sync" aria-labelledby="sync-t">
         <div class="adm-sec__head">
           <h2 id="sync-t">Synchronised fields</h2>
-          <p>In the static demo each product is stored once with EN/LV text objects. In WordPress, WPML + WooCommerce Multilingual creates one <span class="code">wp_posts</span> entry per language linked by a translation group (<span class="code">trid</span>) and locks shared meta fields so SKU, price, images, attributes, palettes, downloads and related products stay synchronised across languages.</p>
+          <p>Each product is stored once, in the demo and in production. Translated texts are fields per language of that one record; SKU, price, images, attributes, palettes, downloads and related products exist only once, so they are always the same in every language. The admin marks these fields as "Synced".</p>
           <p class="adm-sec__spec">Spec 3.2, 4.4</p>
         </div>
         <div class="adm-table-wrap" tabindex="0" role="region" aria-label="Synchronised fields table"><table class="adm-table">
@@ -294,7 +304,8 @@
             <tr><td>Download files</td><td class="adm-yes">Yes</td><td>File titles</td></tr>
             <tr><td>Related products, family, configuration order</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
             <tr><td>Name, configuration label, description</td><td class="adm-no">No</td><td class="adm-yes">Yes</td></tr>
-            <tr><td>SEO title, meta description, slug</td><td>Structure shared</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>SEO title, meta description</td><td class="adm-no">No</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>URL slug</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
             <tr><td>Category names and descriptions, tags</td><td class="adm-no">No</td><td class="adm-yes">Yes</td></tr>
           </tbody></table></div>
       </section>
@@ -303,7 +314,7 @@
       <section class="adm-sec" id="translation" aria-labelledby="translation-t">
         <div class="adm-sec__head">
           <h2 id="translation-t">Translation</h2>
-          <p>English stays the default and Latvian is kept from your current site. New languages (Scandinavian, German, Dutch) are added via <strong>WPML Multilingual CMS + WooCommerce Multilingual &amp; Multicurrency + WPML Media Translation</strong> as <span class="code">trid</span>-linked posts sharing locked product meta. <strong>WPML AI / DeepL Glossary</strong> drafts translations for team review while keeping brand and material terms consistent.</p>
+          <p>English stays the default and Latvian is kept from your current site. New languages (Scandinavian, German, Dutch) are added as new language fields of the same records, sharing the synced product data. <strong>DeepL with a glossary</strong> drafts translations for team review while keeping brand and material terms consistent.</p>
           <p class="adm-sec__spec">Spec 2.4, 3.1, 4.4</p>
         </div>
         <ul class="adm-list">
@@ -325,7 +336,7 @@
           <thead><tr><th>Field</th><th>Generated</th><th>Editable afterwards</th></tr></thead>
           <tbody>
             <tr><td>Product ID, variation ID</td><td class="adm-yes">Yes</td><td class="adm-no">No</td></tr>
-            <tr><td>Permalink <span class="code">/category-name/product-name/</span></td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
+            <tr><td>Permalink <code>/category-name/product-name/</code></td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
             <tr><td>Product relationships (family, variations)</td><td class="adm-yes">Yes</td><td>Through the family panel</td></tr>
             <tr><td>Variation combinations from attributes</td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
             <tr><td>Image alt text</td><td class="adm-yes">Yes</td><td class="adm-yes">Yes</td></tr>
@@ -336,7 +347,7 @@
       <section class="adm-sec" id="media" aria-labelledby="media-t">
         <div class="adm-sec__head">
           <h2 id="media-t">Media</h2>
-          <p>In production, <strong>ShortPixel</strong> handles PNG, JPG, JPEG and WebP conversion with &gt;500 KB compression, original backup and alpha-channel verification on transparent product cut-outs. A repeated file name gets a numeric suffix. Because WordPress's native "Uploaded to" (<span class="code">post_parent</span>) supports only one parent per file, shared manuals and project photos use a custom media-to-product multi-relation index for Media Library filtering (Spec 3.1.12).</p>
+          <p>In production the admin converts PNG, JPG, JPEG and WebP uploads to WebP, compresses files over 500 KB, keeps the original and preserves the transparency of product cut-outs. A repeated file name gets a numeric suffix. One file can belong to many products (shared manuals, project photos), so the media library can be filtered by the product that uses a file (Spec 3.1.12).</p>
           <p class="adm-sec__spec">Spec 0, 1.1, 3.1, 4.2</p>
         </div>
         <div class="adm-panel"><div class="adm-panel__bar"><span>Images in this demo</span></div><div class="adm-panel__body" data-media-stats><p class="t-muted">Counting…</p></div></div>
@@ -397,7 +408,7 @@
       <section class="adm-sec" id="workflow" aria-labelledby="workflow-t">
         <div class="adm-sec__head">
           <h2 id="workflow-t">Draft, preview, publish</h2>
-          <p>Products, posts, pages and slides all follow the same WordPress workflow.</p>
+          <p>Products, posts, pages and slides all follow the same workflow in the admin.</p>
           <p class="adm-sec__spec">Spec 3.1, Annex 1.12</p>
         </div>
         <ol class="adm-steps">
@@ -411,7 +422,7 @@
       <section class="adm-sec" id="analytics" aria-labelledby="analytics-t">
         <div class="adm-sec__head">
           <h2 id="analytics-t">Analytics and GDPR</h2>
-          <p>Google Analytics 4 and Google Search Console are connected at launch. Analytics runs only after the visitor accepts statistics cookies (Google Consent Mode v2: everything denied by default; the consent banner is configured with Complianz in production). Below is the banner as visitors will see it; the switch states show what Google receives. This demo loads no tracking at all.</p>
+          <p>Google Analytics 4 and Google Search Console are connected at launch. Analytics runs only after the visitor accepts statistics cookies (Google Consent Mode v2: everything denied by default; our own consent banner in production). Below is the banner as visitors will see it; the switch states show what Google receives. This demo loads no tracking at all.</p>
           <p class="adm-sec__spec">Spec 2.3</p>
         </div>
         <div class="adm-grid2">
@@ -435,7 +446,7 @@
       <section class="adm-sec" id="dashboard" aria-labelledby="dashboard-t">
         <div class="adm-sec__head">
           <h2 id="dashboard-t">Dashboard</h2>
-          <p>After login the admin lands on the Products list, with search by SKU or name and filters by category and family.</p>
+          <p>After login the admin lands on the Products list, with search by SKU or name and filters by category and family. <a class="link" href="../admin/">Open the working admin demo</a> to try it.</p>
           <p class="adm-sec__spec">Spec 4.5</p>
         </div>
       </section>

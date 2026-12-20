@@ -32,7 +32,6 @@
     "en": "Bench with backrest from wood and metal",
     "lv": "Soli"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/11205-wood-metal-bench-with-backrest.png",
    "trim": {
     "base": "assets/img/products/11205-wood-metal-bench-with-backrest-trim",
     "w": 1469,
@@ -61,14 +60,14 @@
    "bench-11214",
    "bench-11220"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/benches/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/soli/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/benches/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/soli/"
   },
   "price_from_eur": 220,
   "price_from_product": "bench-11206-bench-65",
   "price_from_sku": "11206.BENCH.65",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "picnic-tables",
@@ -103,7 +102,6 @@
     "en": "Picnic Tables",
     "lv": "Piknika galdi"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/Outdoor-table-benches-picnic-sets.png",
    "trim": {
     "base": "assets/img/products/outdoor-table-benches-picnic-sets-trim",
     "w": 2238,
@@ -128,14 +126,14 @@
    "table-25101",
    "single-round-table-25105"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/picnic-tables/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/piknika-galdi/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/picnic-tables/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/piknika-galdi/"
   },
   "price_from_eur": 190,
   "price_from_product": "round-table-25105",
   "price_from_sku": "25105",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "trash-bins",
@@ -170,7 +168,6 @@
     "en": "Trash Bins",
     "lv": "Atkritumu tvertnes"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/Recycle-Trash-Bin1.png",
    "trim": {
     "base": "assets/img/products/recycle-trash-bin1-trim",
     "w": 1513,
@@ -197,14 +194,14 @@
    "single-trash-bin-12102",
    "single-trash-bin-12202"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/trash-bins/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/atkritumu-tvertnes/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/trash-bins/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/atkritumu-tvertnes/"
   },
   "price_from_eur": 280,
   "price_from_product": "trash-bin-12206",
   "price_from_sku": "12206",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "bike-racks",
@@ -239,7 +236,6 @@
     "en": "Bike Racks",
     "lv": "Velonovietnes"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/13301.20-bike-rack-1.png",
    "trim": {
     "base": "assets/img/products/13301-20-bike-rack-1-trim",
     "w": 1419,
@@ -270,14 +266,14 @@
    "bike-rack-13215",
    "bike-rack-13101"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/bike-racks/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/velonovietnes/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/bike-racks/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/velonovietnes/"
   },
   "price_from_eur": 75,
   "price_from_product": "wall-mounted-bike-rack-13301-w",
   "price_from_sku": "13301.W",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "planters",
@@ -288,7 +284,7 @@
   },
   "description": {
    "en": "Urban planters contribute significantly to the greening of cities, fostering a healthier and more vibrant environment. By integrating outdoor flowerpots into urban spaces, greenery helps mitigate the effects of pollution; besides, they create pockets of biodiversity, attracting birds and insects enriching the urban ecosystem.",
-   "lv": "Augu kastes ir plaši izmantota metode pilsētvides apzaļumošanai īpaši zonās, kur augu stādīšana zemē dažādu apstākļu dēļ nav iespējama. Integrējot koku un puķu kastes pilsētas ainavā, tiek mazināta piesārņojuma ietekme un vienlaikus veicināta bioloģiskā daudzveidība, radot apstākļus, kuros labprāt uzturas putni un kukaiņi, tādējādi uzlabojot pilsētvides ekosistēmu."
+   "lv": "Augu kastes ir plaši izmantota metode pilsētvides apzaļumošanai, īpaši zonās, kur augu stādīšana zemē dažādu apstākļu dēļ nav iespējama. Integrējot koku un puķu kastes pilsētas ainavā, tiek mazināta piesārņojuma ietekme un vienlaikus veicināta bioloģiskā daudzveidība, radot apstākļus, kuros labprāt uzturas putni un kukaiņi, tādējādi uzlabojot pilsētvides ekosistēmu."
   },
   "image": "assets/img/products/planter-bench-14204-solo-960.webp",
   "image_meta": {
@@ -312,7 +308,6 @@
     "en": "Planters",
     "lv": "Augu kastes"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/Planter-bench-14204.SOLO_.png",
    "trim": {
     "base": "assets/img/products/planter-bench-14204-solo-trim",
     "w": 1320,
@@ -336,14 +331,14 @@
    "single-planter-14101",
    "round-planters"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/planters/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/augu-kastes/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/planters/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/augu-kastes/"
   },
   "price_from_eur": 190,
   "price_from_product": "planter-14202-1-1",
   "price_from_sku": "14202.1.1",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "tree-guards",
@@ -378,7 +373,6 @@
     "en": "root guard from steel",
     "lv": "Koku aizsargi"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/root-guard-17204.png",
    "trim": {
     "base": "assets/img/products/root-guard-17204-trim",
     "w": 1845,
@@ -399,14 +393,14 @@
    "trunk-guards",
    "root-guards"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/tree-guards/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/koku-aizsargi/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/tree-guards/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/koku-aizsargi/"
   },
   "price_from_eur": 280,
   "price_from_product": "trunk-guard-18102",
   "price_from_sku": "18102",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "barriers",
@@ -441,7 +435,6 @@
     "en": "Barriers",
     "lv": "Barjeras"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/Barriers-kat..png",
    "trim": {
     "base": "assets/img/products/barriers-kat-trim",
     "w": 1471,
@@ -462,14 +455,14 @@
    "single-modular-barrier-22102",
    "barrier-22101"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/barriers/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/barjeras/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/barriers/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/barjeras/"
   },
   "price_from_eur": 95,
   "price_from_product": "modular-barrier-22102",
   "price_from_sku": "22102",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "shelters",
@@ -504,7 +497,6 @@
     "en": "Shelters",
     "lv": "Nojumes"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/16103.1-photo.png",
    "trim": null,
    "alt_text": {
     "en": "Shelters",
@@ -520,14 +512,14 @@
    "single-shelter-16103",
    "single-shelter-16102"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/shelters/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/nojumes/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/shelters/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/nojumes/"
   },
   "price_from_eur": 5380,
   "price_from_product": "shelter-16103",
   "price_from_sku": "16103",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "loungers",
@@ -538,7 +530,7 @@
   },
   "description": {
    "en": "Loungers are a great addition to urban landscapes calming down the city pace and allowing to enjoy the landscape. We place them in commonly used urban settings such as promenades, waterfronts, outdoor recreational areas, or unconventional city spaces such as rooftop gardens, outdoor café terraces, and parks.",
-   "lv": "Atpūtas krēsli ir lielisks papildinājums pilsētvidē, tie palīdz mazināt pilsētas steigu un ļauj baudīt apkārtējo ainavu. Tie parasti tiek izvietoti promenādēs, ūdensmalās un āra atpūtas zonās, taču arī nepierastākās vietās – uz jumta dārziem, kafejnīcu āra terasēs un parkos. Zviļņu sēdvietas ģeometrija ir izstrādāta tā, lai nodrošinātu ērtu sēdēšanu, lietojot portatīvo datoru, lasot vai vienkārši patīkamu atpūtu guļus."
+   "lv": "Atpūtas krēsli ir lielisks papildinājums pilsētvidē — tie palīdz mazināt pilsētas steigu un ļauj baudīt apkārtējo ainavu. Tie parasti tiek izvietoti promenādēs, ūdensmalās un āra atpūtas zonās, taču arī nepierastākās vietās – jumta dārzos, kafejnīcu āra terasēs un parkos. Zviļņu sēdvietas ģeometrija ir izstrādāta tā, lai nodrošinātu ērtu sēdēšanu, lietojot portatīvo datoru, lasot vai vienkārši patīkamu atpūtu guļus."
   },
   "image": "assets/img/products/lounger-19101-without-handrest-960.webp",
   "image_meta": {
@@ -562,7 +554,6 @@
     "en": "Lounger from wooden planks without armrests",
     "lv": "Zviļņi"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/lounger-19101-without-handrest.jpg",
    "trim": {
     "base": "assets/img/products/lounger-19101-without-handrest-trim",
     "w": 1652,
@@ -583,14 +574,14 @@
    "single-lounger-19101-steel",
    "single-lounger-19101"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/loungers/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/zvilni/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/loungers/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/zvilni/"
   },
   "price_from_eur": 600,
   "price_from_product": "lounger-19101",
   "price_from_sku": "19101",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "bollards",
@@ -625,7 +616,6 @@
     "en": "bollards from steel different heights",
     "lv": "Stabiņi"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/bollards-24201.png",
    "trim": {
     "base": "assets/img/products/bollards-24201-trim",
     "w": 1207,
@@ -647,14 +637,14 @@
    "single-bollard-24201",
    "single-bollard-24206"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/bollards/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/stabini/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/bollards/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/stabini/"
   },
   "price_from_eur": 95,
   "price_from_product": "bollard-24206",
   "price_from_sku": "24206",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "info-stands",
@@ -689,7 +679,6 @@
     "en": "info stand",
     "lv": "Info stendi"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/info-stands.png",
    "trim": {
     "base": "assets/img/products/info-stands-trim",
     "w": 1066,
@@ -709,14 +698,14 @@
   "families": [
    "info-stands-23110"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/info-stands/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/info-stendi/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/info-stands/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/info-stendi/"
   },
   "price_from_eur": 1760,
   "price_from_product": "info-stand-23110-3",
   "price_from_sku": "23110.3",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "solar-furniture",
@@ -751,7 +740,6 @@
     "en": "Solar Furniture",
     "lv": "Solārās mēbeles"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/solar-workstation-categ.png",
    "trim": {
     "base": "assets/img/products/solar-workstation-categ-trim",
     "w": 1485,
@@ -771,14 +759,14 @@
   "families": [
    "single-25106-workstation"
   ],
-  "source": {
-   "en": "https://metalfabrik.eu/category/solar-furniture/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/solaras-mebeles/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/solar-furniture/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/solaras-mebeles/"
   },
   "price_from_eur": 1965,
   "price_from_product": "bench-11210-solar-bench",
   "price_from_sku": "11210.SOLAR.BENCH",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  },
  {
   "id": "modular-furniture",
@@ -813,7 +801,6 @@
     "en": "modular furniture",
     "lv": "Modulārās mēbeles"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/modular-furniture.webp",
    "trim": {
     "base": "assets/img/products/modular-furniture-trim",
     "w": 1455,
@@ -831,13 +818,13 @@
   "published": true,
   "product_count": 17,
   "families": [],
-  "source": {
-   "en": "https://metalfabrik.eu/category/modular-furniture/",
-   "lv": "https://metalfabrik.eu/lv/kategorija/modularas-mebeles/"
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/category/modular-furniture/",
+   "old_url_lv": "https://metalfabrik.eu/lv/kategorija/modularas-mebeles/"
   },
   "price_from_eur": 95,
   "price_from_product": "modular-barrier-22102",
   "price_from_sku": "22102",
-  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), WooCommerce Store API"
+  "price_note": "excl. VAT; lowest price of the main products (accessories excluded), from the current shop's public product data"
  }
 ]

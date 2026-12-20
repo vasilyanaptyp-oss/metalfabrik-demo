@@ -8,6 +8,31 @@ import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from '.
 import { urls, rememberCategory, forCategory, forCategories } from './breadcrumbs.js';
 import { known, sync as syncStore, ensureCss } from './store.js';
 
+const NAT_RE = /(\d+|\D+)/g;
+function natCmp(a, b) {
+  const sa = String(a == null ? '' : a);
+  const sb = String(b == null ? '' : b);
+  if (sa === sb) return 0;
+  const pa = sa.match(NAT_RE) || [];
+  const pb = sb.match(NAT_RE) || [];
+  const len = Math.min(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const xa = pa[i], xb = pb[i];
+    if (xa === xb) continue;
+    const da = xa.charCodeAt(0) >= 48 && xa.charCodeAt(0) <= 57;
+    const db = xb.charCodeAt(0) >= 48 && xb.charCodeAt(0) <= 57;
+    if (da && db) {
+      const za = xa.replace(/^0+(?=\d)/, ''), zb = xb.replace(/^0+(?=\d)/, '');
+      if (za.length !== zb.length) return za.length - zb.length;
+      if (za !== zb) return za < zb ? -1 : 1;
+      return xa.length - xb.length;
+    }
+    const la = xa.toLowerCase(), lb = xb.toLowerCase();
+    if (la !== lb) return la < lb ? -1 : 1;
+    if (xa !== xb) return xa < xb ? -1 : 1;
+  }
+  return pa.length - pb.length;
+}
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (name, cls) => `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="${siteUrl('assets/img/site/icons.svg')}#${name}"/></svg>`;
 const MAT_ORDER = ['steel', 'stainless', 'aluminium', 'pine', 'tropical', 'corten', 'wood', 'concrete'];
@@ -205,7 +230,7 @@ function visibleCards() {
     featured: (a, b) => a.rank - b.rank,
     'price-asc': (a, b) => (a.minShown ?? 1e9) - (b.minShown ?? 1e9),
     'price-desc': (a, b) => (b.minShown ?? -1) - (a.minShown ?? -1),
-    code: (a, b) => String(a.code).localeCompare(String(b.code), 'en', { numeric: true }),
+    code: (a, b) => natCmp(a.code, b.code),
   }[state.sort] || ((a, b) => a.rank - b.rank);
   return out.sort(by);
 }
@@ -349,8 +374,9 @@ function renderToolbar(root) {
   state.cards.forEach((card) => {
     card.mats.forEach((m) => { matCount[m] = (matCount[m] || 0) + 1; });
   });
-  // Keep Steel / Carbon steel visible alongside Stainless steel when both metals exist in the category (R03#6)
-  const mats = Object.keys(matCount).filter((m) => matCount[m] < totalCards || state.mats.has(m) || (m === 'steel' && matCount.stainless && matCount.stainless < totalCards))
+  // Keep the material filter row visible whenever at least one material differs across cards (R7-A02 / r6-03#2)
+  const anyMatDiff = Object.keys(matCount).some((m) => matCount[m] < totalCards);
+  const mats = Object.keys(matCount).filter((m) => anyMatDiff || state.mats.has(m))
     .sort((a, b) => (MAT_ORDER.indexOf(a) + 1 || 99) - (MAT_ORDER.indexOf(b) + 1 || 99));
   const typeCount = {};
   state.cards.forEach((card) => {

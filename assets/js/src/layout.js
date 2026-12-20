@@ -13,13 +13,24 @@ const MF = (window.MF = window.MF || {});
 const doc = document;
 doc.documentElement.classList.add('js');
 
-/* second stylesheet (drawer, lightbox, mega, mobile nav, footer): not render-blocking; deferred past first layout task */
-if (!doc.querySelector('link[href*="components-late.css"]')) {
-  requestAnimationFrame(() => setTimeout(() => {
-    if (doc.querySelector('link[href*="components-late.css"]')) return;
-    const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = url('assets/css/components-late.css'); doc.head.append(l);
-  }, 0));
+/* second stylesheet (drawer, lightbox, mega, mobile nav): loaded strictly on first interaction via ensureLateCss() */
+let lateCssP = null;
+let lateCssDone = !!doc.querySelector('link[href*="components-late.css"]');
+function ensureLateCss() {
+  if (lateCssP) return lateCssP;
+  if (lateCssDone) return (lateCssP = Promise.resolve());
+  lateCssP = new Promise((res) => {
+    const l = doc.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = url('assets/css/components-late.css');
+    l.onload = () => { lateCssDone = true; res(); };
+    l.onerror = () => { lateCssDone = true; res(); };
+    doc.head.append(l);
+  });
+  return lateCssP;
 }
+MF.ensureLateCss = ensureLateCss;
+if (doc.querySelector('.drawer, .mega, .lightbox')) ensureLateCss();
 
 /* ------------------------------------------------------------------ language */
 function storedLang() {
@@ -40,7 +51,7 @@ const S = {
   catalogue: { en: 'Catalogue', lv: 'Katalogs' },
   materials: { en: 'Materials', lv: 'Materiāli' },
   about: { en: 'About', lv: 'Par mums' },
-  custom: { en: 'Custom furniture', lv: 'Individuālie risinājumi' },
+  custom: { en: 'Custom Furniture', lv: 'Individuālie risinājumi' },
   contacts: { en: 'Contact', lv: 'Kontakti' },
   search: { en: 'Search', lv: 'Meklēt' },
   searchPh: { en: 'Search products or SKU', lv: 'Meklēt produktus vai kodu' },
@@ -57,7 +68,7 @@ const S = {
   skip: { en: 'Skip to content', lv: 'Pāriet uz saturu' },
   langLabel: { en: 'Language', lv: 'Valoda' },
   claim: { en: 'Street furniture of our own design, made in Latvia.', lv: 'Pašu radītas ielu mēbeles, ražotas Latvijā.' },
-  hours: { en: 'Mon–Fri 8:00–17:00 (EET)', lv: 'P–Pk 8:00–17:00 (EET)' },
+  hours: { en: 'Mon–Fri 8:00–17:00', lv: 'P–Pk 8:00–17:00' },
   company: { en: 'Company', lv: 'Uzņēmums' },
   product: { en: 'Product', lv: 'Produkts' },
   ordering: { en: 'Ordering', lv: 'Pasūtīšana' },
@@ -97,6 +108,7 @@ const OWN_CAT_IMG = { benches: 1, 'trash-bins': 1, 'solar-furniture': 1, planter
 const catImg = (c) => (c.image ? url(c.image) : OWN_CAT_IMG[c.slug] ? url(`${SITE_IMG}cat-${c.slug}-480.webp`) : '');
 
 let CATS = FALLBACK_CATS;
+let catsPromise = null;
 async function loadCategories() {
   try {
     const j = await (window.__mfCats || (window.__mfCats = fetch(url('data/categories.json')).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
@@ -105,13 +117,22 @@ async function loadCategories() {
     if (list.length) CATS = list.sort((a, b) => (a.order || 0) - (b.order || 0));
   } catch (e) { /* keep fallback */ }
 }
+function ensureCategories() {
+  if (catsPromise) return catsPromise;
+  catsPromise = loadCategories().then(() => {
+    if (CATS !== FALLBACK_CATS) refreshLazy();
+    return CATS;
+  });
+  return catsPromise;
+}
 MF.categories = () => CATS;
+MF.ensureCategories = ensureCategories;
 
 /* ------------------------------------------------------------------ helpers */
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* Icons of the shell are inlined once (no request, cheap <use>); any other icon comes from the shared sprite file. */
-const INLINE_ICONS = `<symbol id="mfi-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol><symbol id="mfi-heart" viewBox="0 0 256 256"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></symbol><symbol id="mfi-shopping-cart-simple" viewBox="0 0 256 256"><path d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></symbol><symbol id="mfi-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol><symbol id="mfi-list" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol><symbol id="mfi-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol><symbol id="mfi-caret-down" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="mfi-arrow-right" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol><symbol id="mfi-arrow-left" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></symbol><symbol id="mfi-magnifying-glass-plus" viewBox="0 0 256 256"><path d="M152,112a8,8,0,0,1-8,8H120v24a8,8,0,0,1-16,0V120H80a8,8,0,0,1,0-16h24V80a8,8,0,0,1,16,0v24h24A8,8,0,0,1,152,112Zm77.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88.11,88.11,0,1,1,11.31-11.31l50.07,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></symbol><symbol id="mfi-arrows-out-simple" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"/></symbol>`;
-const INLINE_SET = new Set(['magnifying-glass', 'heart', 'shopping-cart-simple', 'user', 'list', 'x', 'caret-down', 'arrow-right', 'arrow-left', 'magnifying-glass-plus', 'arrows-out-simple']);
+const INLINE_ICONS = `<symbol id="mfi-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol><symbol id="mfi-heart" viewBox="0 0 256 256"><path d="M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z"/></symbol><symbol id="mfi-shopping-cart-simple" viewBox="0 0 256 256"><path d="M104,216a16,16,0,1,1-16-16A16,16,0,0,1,104,216Zm88-16a16,16,0,1,0,16,16A16,16,0,0,0,192,200ZM239.71,74.14l-25.64,92.28A24.06,24.06,0,0,1,191,184H92.16A24.06,24.06,0,0,1,69,166.42L33.92,40H16a8,8,0,0,1,0-16H40a8,8,0,0,1,7.71,5.86L57.19,64H232a8,8,0,0,1,7.71,10.14ZM221.47,80H61.64l22.81,82.14A8,8,0,0,0,92.16,168H191a8,8,0,0,0,7.71-5.86Z"/></symbol><symbol id="mfi-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol><symbol id="mfi-list" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/></symbol><symbol id="mfi-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol><symbol id="mfi-caret-down" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="mfi-arrow-right" viewBox="0 0 256 256"><path d="M221.66,133.66l-72,72a8,8,0,0,1-11.32-11.32L196.69,136H40a8,8,0,0,1,0-16H196.69L138.34,61.66a8,8,0,0,1,11.32-11.32l72,72A8,8,0,0,1,221.66,133.66Z"/></symbol><symbol id="mfi-arrow-left" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H59.31l58.35,58.34a8,8,0,0,1-11.32,11.32l-72-72a8,8,0,0,1,0-11.32l72-72a8,8,0,0,1,11.32,11.32L59.31,120H216A8,8,0,0,1,224,128Z"/></symbol><symbol id="mfi-magnifying-glass-plus" viewBox="0 0 256 256"><path d="M152,112a8,8,0,0,1-8,8H120v24a8,8,0,0,1-16,0V120H80a8,8,0,0,1,0-16h24V80a8,8,0,0,1,16,0v24h24A8,8,0,0,1,152,112Zm77.66,117.66a8,8,0,0,1-11.32,0l-50.06-50.07a88.11,88.11,0,1,1,11.31-11.31l50.07,50.06A8,8,0,0,1,229.66,229.66ZM112,184a72,72,0,1,0-72-72A72.08,72.08,0,0,0,112,184Z"/></symbol><symbol id="mfi-arrows-out-simple" viewBox="0 0 256 256"><path d="M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z"/></symbol><symbol id="mfi-minus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128Z"/></symbol><symbol id="mfi-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol><symbol id="mfi-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol><symbol id="mfi-lock-simple" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"/></symbol><symbol id="mfi-file-text" viewBox="0 0 256 256"><path d="M213.66,82.34l-56-56A8,8,0,0,0,152,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V88A8,8,0,0,0,213.66,82.34ZM160,51.31,188.69,80H160ZM200,216H56V40h88V88a8,8,0,0,0,8,8h48V216Zm-32-80a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,136Zm0,32a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,168Z"/></symbol><symbol id="mfi-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48Z"/></symbol>`;
+const INLINE_SET = new Set(['magnifying-glass', 'heart', 'shopping-cart-simple', 'user', 'list', 'x', 'caret-down', 'arrow-right', 'arrow-left', 'magnifying-glass-plus', 'arrows-out-simple', 'minus', 'plus', 'check', 'lock-simple', 'file-text', 'squares-four']);
 { const holder = doc.createElement('div'); holder.hidden = true; holder.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg">${INLINE_ICONS}</svg>`; doc.body.prepend(holder); }
 const icon = (name, cls = '') => `<svg class="icon ${cls}" aria-hidden="true" focusable="false"><use href="${INLINE_SET.has(name) ? '#mfi-' + name : url(SITE_IMG + 'icons.svg') + '#' + name}"/></svg>`;
 MF.icon = icon;
@@ -215,6 +236,7 @@ function syncInert() {
 }
 function setSearchSheet(open) {
   const sh = doc.querySelector('[data-search-sheet]'), scrim = doc.querySelector('[data-search-scrim]'), btn = doc.querySelector('[data-search-toggle]'); if (!sh) return;
+  if (open) ensureLateCss();
   if (open && !sh.firstElementChild) {
     sh.innerHTML = `<form class="search-field search-field--lg" role="search" aria-label="${esc(tr(S.siteSearch))}" action="${url('search.html')}" data-mf-search>
         ${icon('magnifying-glass')}
@@ -225,13 +247,13 @@ function setSearchSheet(open) {
   sh.classList.toggle('is-open', open); sh.setAttribute('aria-hidden', String(!open));
   if (scrim) scrim.classList.toggle('is-open', open);
   if (btn) btn.setAttribute('aria-expanded', String(open));
-  if (open) { sh.addEventListener('keydown', trap); doc.body.classList.add('is-locked'); loadExtras(); const inp = sh.querySelector('input'); setTimeout(() => inp.focus({ preventScroll: true }), 60); }
+  if (open) { sh.addEventListener('keydown', trap); doc.body.classList.add('is-locked'); if (LAZY) loadExtras(); else if (LAZY_SEARCH) loadSearch(); const inp = sh.querySelector('input'); setTimeout(() => inp.focus({ preventScroll: true }), 60); }
   else { sh.removeEventListener('keydown', trap); if (!doc.querySelector('.drawer.is-open, .lightbox.is-open')) doc.body.classList.remove('is-locked'); }
   syncInert();
   if (!open && btn && !doc.querySelector('.drawer.is-open, .lightbox.is-open')) btn.focus({ preventScroll: true });
 }
-function ensureMega() { const m = doc.querySelector('[data-mega]'); if (m && !m.firstElementChild) m.innerHTML = megaHTML(); return m; }
-function ensureDrawer() { const d = doc.getElementById('mf-mnav'); if (d && !d.firstElementChild) { d.innerHTML = drawerHTML(); if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(d); } catch (e) {} } if (MF.store && MF.store.sync) { try { MF.store.sync(d); } catch (e) {} } } return d; }
+function ensureMega() { ensureLateCss(); if (CATS === FALLBACK_CATS) ensureCategories(); const m = doc.querySelector('[data-mega]'); if (m && !m.firstElementChild) m.innerHTML = megaHTML(); return m; }
+function ensureDrawer() { ensureLateCss(); if (CATS === FALLBACK_CATS) ensureCategories(); const d = doc.getElementById('mf-mnav'); if (d && !d.firstElementChild) { d.innerHTML = drawerHTML(); if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(d); } catch (e) {} } if (MF.store && MF.store.sync) { try { MF.store.sync(d); } catch (e) {} } } return d; }
 
 function footerHTML() {
   const y = new Date().getFullYear();
@@ -316,7 +338,7 @@ function syncCounts() {
 /* categories.json arrived or changed: rebuild the lazy bodies the next time they are needed */
 function refreshLazy() {
   const m = doc.querySelector('[data-mega]'); if (m && m.firstElementChild) m.innerHTML = m.classList.contains('is-open') ? megaHTML() : '';
-  const d = doc.getElementById('mf-mnav'); if (d && d.firstElementChild && !d.classList.contains('is-open')) d.innerHTML = '';
+  const d = doc.getElementById('mf-mnav'); if (d && d.firstElementChild && !d.classList.contains('is-open') && d.dataset.opening !== '1') d.innerHTML = '';
 }
 
 /* header shadow after the first pixels of scroll, without a scroll listener */
@@ -334,13 +356,34 @@ function watchScroll() {
 }
 
 /* ------------------------------------------------------------------ mega menu */
-let megaTimer, megaOpenedByHoverAt = 0;
+let megaTimer, megaOpenedByHoverAt = 0, megaOpening = 0;
 function setMega(open, instant) {
   const mega = open ? ensureMega() : doc.querySelector('[data-mega]'); const btn = doc.querySelector('[data-mega-toggle]');
   if (!mega || !btn) return;
   clearTimeout(megaTimer);
-  mega.classList.toggle('is-open', open);
-  btn.setAttribute('aria-expanded', String(open));
+  if (!open) {
+    megaOpening++;
+    mega.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+    return;
+  }
+  doc.querySelectorAll('[data-mf-search] input').forEach((inp) => { if (doc.activeElement === inp) inp.blur(); });
+  doc.querySelectorAll('.mf-suggest').forEach((el) => { el.hidden = true; });
+  const applyOpen = () => {
+    const curMega = doc.querySelector('[data-mega]'), curBtn = doc.querySelector('[data-mega-toggle]');
+    if (!curMega || !curBtn) return;
+    curMega.classList.add('is-open');
+    curBtn.setAttribute('aria-expanded', 'true');
+  };
+  if (lateCssDone) {
+    applyOpen();
+  } else {
+    const token = ++megaOpening;
+    ensureLateCss().then(() => {
+      if (token !== megaOpening) return;
+      applyOpen();
+    });
+  }
   if (instant) return;
 }
 function previewCat(slug) {
@@ -382,12 +425,13 @@ doc.addEventListener('pointerover', (e) => {
   if (!finePointer()) return;
   const link = e.target.closest && e.target.closest('.mega__link[data-cat]');
   if (link) previewCat(link.dataset.cat);
-  if (e.target.closest && e.target.closest('[data-mega-toggle]')) { clearTimeout(megaTimer); megaTimer = setTimeout(() => { if (!doc.querySelector('.mega.is-open')) megaOpenedByHoverAt = Date.now(); setMega(true); }, 90); }
+  if (e.target.closest && e.target.closest('[data-mega-toggle]')) { ensureLateCss(); if (CATS === FALLBACK_CATS) ensureCategories(); clearTimeout(megaTimer); megaTimer = setTimeout(() => { if (!doc.querySelector('.mega.is-open')) megaOpenedByHoverAt = Date.now(); setMega(true); }, 90); }
   else if (e.target.closest && e.target.closest('[data-mega]')) clearTimeout(megaTimer);
   else if (doc.querySelector('.mega.is-open') && !(e.target.closest && e.target.closest('.site-header'))) { clearTimeout(megaTimer); megaTimer = setTimeout(() => setMega(false), 220); }
   else if (e.target.closest && e.target.closest('.site-nav__link:not([data-mega-toggle]), .site-header__tools')) { clearTimeout(megaTimer); megaTimer = setTimeout(() => setMega(false), 160); }
 });
 doc.addEventListener('focusin', (e) => {
+  if (e.target.closest && e.target.closest('[data-mega-toggle]')) { ensureLateCss(); if (CATS === FALLBACK_CATS) ensureCategories(); }
   const link = e.target.closest && e.target.closest('.mega__link[data-cat]');
   if (link) previewCat(link.dataset.cat);
   if (doc.querySelector('.mega.is-open') && !e.target.closest('.nav-mega-wrap')) setMega(false);
@@ -423,16 +467,25 @@ function trap(e) {
 }
 function openDrawer(el, opener) {
   if (!el) return;
-  doc.querySelectorAll('.toast.is-in').forEach((n) => n.classList.remove('is-in'));
-  drawerReturn = opener || doc.activeElement;
-  el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
-  syncInert();
-  const t = doc.querySelector('[data-menu-toggle]'); if (t && el.id === 'mf-mnav') t.setAttribute('aria-expanded', 'true');
-  el.addEventListener('keydown', trap);
-  const f = el.querySelector('[data-drawer-close].icon-btn') || el.querySelector(FOCUSABLE); if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
+  el.dataset.opening = '1';
+  const p = ensureLateCss();
+  const show = () => {
+    delete el.dataset.opening;
+    if (el.id === 'mf-mnav' && !el.firstElementChild) ensureDrawer();
+    doc.querySelectorAll('.toast.is-in').forEach((n) => n.classList.remove('is-in'));
+    drawerReturn = opener || doc.activeElement;
+    el.classList.add('is-open'); el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
+    syncInert();
+    const t = doc.querySelector('[data-menu-toggle]'); if (t && el.id === 'mf-mnav') t.setAttribute('aria-expanded', 'true');
+    el.addEventListener('keydown', trap);
+    const f = el.querySelector('[data-drawer-close].icon-btn') || el.querySelector(FOCUSABLE); if (f) setTimeout(() => f.focus({ preventScroll: true }), 60);
+  };
+  if (lateCssDone) show(); else p.then(show);
 }
 function closeDrawer(el) {
-  if (!el || !el.classList.contains('is-open')) return;
+  if (!el) return;
+  delete el.dataset.opening;
+  if (!el.classList.contains('is-open')) return;
   el.classList.remove('is-open'); el.setAttribute('aria-hidden', 'true'); el.removeEventListener('keydown', trap);
   if (!doc.querySelector('.drawer.is-open, .lightbox.is-open, .search-sheet.is-open')) doc.body.classList.remove('is-locked');
   syncInert();
@@ -513,12 +566,16 @@ function refreshLightboxLabels() {
 }
 function openLightbox(items, index = 0, opener) {
   if (!items || !items.length) return;
-  LB = LB || buildLightbox();
-  refreshLightboxLabels();
-  LB.items = items; LB.opener = opener || doc.activeElement; LB.show(index);
-  LB.el.classList.add('is-open'); LB.el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
-  syncInert();
-  setTimeout(() => LB.el.querySelector('[data-lb-close]').focus({ preventScroll: true }), 40);
+  const p = ensureLateCss();
+  const show = () => {
+    LB = LB || buildLightbox();
+    refreshLightboxLabels();
+    LB.items = items; LB.opener = opener || doc.activeElement; LB.show(index);
+    LB.el.classList.add('is-open'); LB.el.setAttribute('aria-hidden', 'false'); doc.body.classList.add('is-locked');
+    syncInert();
+    setTimeout(() => LB.el.querySelector('[data-lb-close]').focus({ preventScroll: true }), 40);
+  };
+  if (lateCssDone) show(); else p.then(show);
 }
 function closeLightbox() {
   if (!LB) return; LB.el.classList.remove('is-open'); LB.el.setAttribute('aria-hidden', 'true');
@@ -593,25 +650,36 @@ function initCarousels(root = doc) { root.querySelectorAll('[data-carousel]').fo
 MF.initCarousels = initCarousels;
 
 /* ------------------------------------------------------------------ reveal on scroll */
-let revealIO;
+let revealIO, revealArmed = false;
 /* Content is never left hidden: anything in or above the viewport is shown at once (load, hash jumps, history, scroll end),
    the observer fires as soon as ANY part of an element intersects (tall sections included), and a late sweep is the safety net. */
 function revealNow(root = doc) {
+  const pending = root.querySelectorAll('[data-reveal]:not(.is-in)');
+  if (!pending.length) return;
   const vh = window.innerHeight || doc.documentElement.clientHeight;
-  const vis = [...root.querySelectorAll('[data-reveal]:not(.is-in)')].filter((el) => el.getBoundingClientRect().top < vh);
-  vis.forEach((el) => { el.classList.add('is-in'); if (revealIO) revealIO.unobserve(el); });
+  for (let i = 0; i < pending.length; i++) {
+    const el = pending[i];
+    if (el.getBoundingClientRect().top < vh) { el.classList.add('is-in'); if (revealIO) revealIO.unobserve(el); }
+  }
+}
+function armReveal() {
+  if (revealArmed) return;
+  revealArmed = true;
+  const run = () => requestAnimationFrame(() => revealNow());
+  ['hashchange', 'pageshow', 'load', 'scrollend', 'resize'].forEach((t) => window.addEventListener(t, run, { passive: true }));
+  doc.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="#"]')) setTimeout(revealNow, 60); });
+  setTimeout(() => revealNow(), 2500);
 }
 function reveal(root = doc) {
   const els = root.querySelectorAll('[data-reveal]:not(.is-in)');
+  if (!els.length) return;
   if (!('IntersectionObserver' in window)) { els.forEach((el) => el.classList.add('is-in')); return; }
+  armReveal();
   revealIO = revealIO || new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add('is-in'); revealIO.unobserve(en.target); } });
   }, { rootMargin: '0px 0px 10% 0px', threshold: 0 });
   els.forEach((el) => revealIO.observe(el));
 }
-['hashchange', 'pageshow', 'load', 'scrollend', 'resize'].forEach((t) => window.addEventListener(t, () => requestAnimationFrame(() => revealNow()), { passive: true }));
-doc.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href*="#"]')) setTimeout(revealNow, 60); });
-setTimeout(() => revealNow(), 1200);
 MF.reveal = reveal;
 
 /* [data-en][data-lv] text pairs (static copy in pages) */
@@ -655,12 +723,39 @@ new MutationObserver((muts) => {
 }).observe(doc.body, { childList: true, subtree: true });
 
 /* store.js and search.js: on pages marked <html data-mf-lazy> (home) they load on the first interaction,
-   elsewhere right away as before. Pages that need them at once import them themselves. */
+   on <html data-mf-lazy-search> (product, category) store.js + breadcrumbs.js load eagerly and only search.js defers.
+   Elsewhere everything loads right away as before. Pages that need them at once import them themselves. */
 const LAZY = doc.documentElement.hasAttribute('data-mf-lazy');
+const LAZY_SEARCH = !LAZY && doc.documentElement.hasAttribute('data-mf-lazy-search');
 let extras = null;
 function loadExtras() {
+  ensureLateCss();
   if (!extras) extras = Promise.all([tryImport('store.js'), tryImport('search.js')]).then((r) => { if (MF.store && MF.store.sync) { try { MF.store.sync(); } catch (e) {} } return r; });
   return extras;
+}
+let searchP = null;
+function loadSearch() {
+  if (!searchP) searchP = tryImport('search.js');
+  return searchP;
+}
+function armLazySearch() {
+  const onFocus = (e) => { if (e.target.closest && e.target.closest('[data-mf-search]')) { cleanup(); loadSearch(); } };
+  const onHover = (e) => { if (e.target.closest && e.target.closest('[data-mf-search]')) { cleanup(); loadSearch(); } };
+  const onClick = (e) => { if (e.target.closest && e.target.closest('[data-mf-search], [data-search-toggle]')) { cleanup(); loadSearch(); } };
+  const onPtr = (e) => { if (e.target.closest && e.target.closest('[data-search-toggle]')) { cleanup(); loadSearch(); } };
+  const onKey = (e) => { if (e.target.closest && e.target.closest('[data-search-toggle]')) { cleanup(); loadSearch(); } };
+  const cleanup = () => {
+    doc.removeEventListener('focusin', onFocus, true);
+    doc.removeEventListener('pointerover', onHover, true);
+    doc.removeEventListener('click', onClick, true);
+    doc.removeEventListener('pointerdown', onPtr, true);
+    doc.removeEventListener('keydown', onKey, true);
+  };
+  doc.addEventListener('focusin', onFocus, true);
+  doc.addEventListener('pointerover', onHover, { capture: true, passive: true });
+  doc.addEventListener('click', onClick, true);
+  doc.addEventListener('pointerdown', onPtr, true);
+  doc.addEventListener('keydown', onKey, true);
 }
 function armLazy() {
   const wake = () => { ['pointerdown', 'keydown', 'touchstart', 'pointermove'].forEach((t) => window.removeEventListener(t, wake, true)); loadExtras(); };
@@ -672,16 +767,21 @@ function armLazy() {
     e.preventDefault(); const k = h.getAttribute('data-mf');
     loadExtras().then(() => { const ui = MF.store && MF.store.ui; if (!ui) return; if (k === 'cart') ui.openCart(); else if (k === 'wishlist') ui.openWishlist(); else ui.openAuth('login'); });
   }, true);
+  const onSearchHover = (e) => {
+    if (e.target.closest && e.target.closest('[data-mf-search]')) {
+      doc.removeEventListener('pointerover', onSearchHover, true);
+      loadExtras();
+    }
+  };
+  doc.addEventListener('pointerover', onSearchHover, { capture: true, passive: true });
   doc.addEventListener('focusin', (e) => { if (e.target.closest && e.target.closest('[data-mf-search]')) loadExtras(); });
 }
 
 (async () => {
-  const catsReady = loadCategories();
   await tryImport('i18n.js');
   if (LAZY) { armLazy(); if (doc.querySelector('[data-mf-crumbs]')) tryImport('breadcrumbs.js'); }
+  else if (LAZY_SEARCH) { await Promise.all([tryImport('store.js'), tryImport('breadcrumbs.js')]); armLazySearch(); }
   else { await Promise.all([tryImport('store.js'), tryImport('breadcrumbs.js')]); tryImport('search.js'); }
-  await catsReady;
-  if (CATS !== FALLBACK_CATS) refreshLazy();
   if (lang() !== LANG) { LANG = lang(); renderShell(); applyPairs(); }
   else if (MF.store && MF.store.sync) { try { MF.store.sync(); } catch (e) {} }
   if (MF.i18n && MF.i18n.apply) { try { MF.i18n.apply(headerMount); MF.i18n.apply(footerMount); } catch (e) {} }
@@ -689,4 +789,4 @@ function armLazy() {
   doc.dispatchEvent(new CustomEvent('mf:layout'));
 })();
 
-export { icon, openDrawer, closeDrawer, openLightbox, closeLightbox, toast, initCarousels, reveal, applyPairs, lang, tr, url, ROOT };
+export { icon, openDrawer, closeDrawer, openLightbox, closeLightbox, ensureLateCss, toast, initCarousels, reveal, applyPairs, lang, tr, url, ROOT };

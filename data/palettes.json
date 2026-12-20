@@ -22,14 +22,15 @@
     "en": "RAL colours: Contemporary, Nature and Accents palettes",
     "lv": "RAL krāsu paletes: Mūsdienīgie, Dabas un Akcenti"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/RAL_colors-1024x584.png",
    "trim": null,
    "alt_text": {
     "en": "RAL colours: Contemporary, Nature and Accents palettes",
     "lv": "RAL krāsu paletes: Mūsdienīgie, Dabas un Akcenti"
    }
   },
-  "source": "https://metalfabrik.eu/colors/",
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/colors/"
+  },
   "name": {
    "en": "Steel colour",
    "lv": "Tērauda krāsa"
@@ -292,14 +293,15 @@
     "en": "Remmers stain colours for pine wood",
     "lv": "Remmers beices toņi priedes koksnei"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/rammers-color-palette-e1783431807130.png",
    "trim": null,
    "alt_text": {
     "en": "Remmers stain colours for pine wood",
     "lv": "Remmers beices toņi priedes koksnei"
    }
   },
-  "source": "https://metalfabrik.eu/materials-finish/",
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/materials-finish/"
+  },
   "name": {
    "en": "Pine wood",
    "lv": "Priede"
@@ -377,14 +379,15 @@
     "en": "Untreated vs oiled tropical wood",
     "lv": "Neapstrādāta un eļļota tropu koksne"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/oiled-tropical-wood-e1783431930812.png",
    "trim": null,
    "alt_text": {
     "en": "Untreated vs oiled tropical wood",
     "lv": "Neapstrādāta un eļļota tropu koksne"
    }
   },
-  "source": "https://metalfabrik.eu/materials-finish/",
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/materials-finish/"
+  },
   "name": {
    "en": "Tropical wood",
    "lv": "Tropu koks"
@@ -422,14 +425,15 @@
     "en": "Corten weathering steel planter finish",
     "lv": "Corten laikapstākļiem izturīgā tērauda apdare"
    },
-   "source_url": "https://metalfabrik.eu/wp-content/uploads/Corten-Planter-14202.1.png",
    "trim": null,
    "alt_text": {
     "en": "Corten weathering steel planter finish",
     "lv": "Corten laikapstākļiem izturīgā tērauda apdare"
    }
   },
-  "source": "https://metalfabrik.eu/materials-finish/",
+  "legacy": {
+   "old_url": "https://metalfabrik.eu/materials-finish/"
+  },
   "name": {
    "en": "Corten steel",
    "lv": "Corten tērauds"

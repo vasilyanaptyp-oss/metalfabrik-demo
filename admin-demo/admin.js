@@ -11,7 +11,7 @@ const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (n) => `<svg class="icon icon--sm" aria-hidden="true"><use href="${siteUrl('assets/img/site/icons.svg')}#${n}"/></svg>`;
 const img = (p) => (p ? siteUrl(String(p).replace(/^\/+/, '')) : '');
-const fmt = (n) => new Intl.NumberFormat('en-IE').format(n);
+const fmt = (n) => (n == null || n === '' || Number.isNaN(Number(n)) ? '' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
 const money = (n) => (n == null || n === '' ? '' : '€' + Number(n).toFixed(2));
 
 const fetchJSON = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -52,7 +52,7 @@ async function renderProductScreen() {
   const catName = (id) => { const c = C.find((x) => x.id === id || x.slug === id); return c ? c.name.en : id; };
   const productUrl = (prod, from) => siteUrl('product.html?p=' + encodeURIComponent(prod.slug) + '&from=' + encodeURIComponent(from || (prod.categories || [])[0] || ''));
   const fam = F.find((f) => f.id === p.family_id);
-  const field = (label, value, hint = '', area = false) => `<div class="adm-field"><span class="adm-field__label">${label}</span><div class="adm-field__value${area ? ' adm-field__value--area' : ''}"${area ? ` tabindex="0" role="region" aria-label="${label}"` : ''}>${value || '<span class="t-muted">—</span>'}</div>${hint ? `<span class="adm-field__hint">${hint}</span>` : ''}</div>`;
+  const field = (label, value, hint = '', area = false) => `<div class="adm-field"><span class="adm-field__label">${label}</span><div class="adm-field__value${area ? ' adm-field__value--area' : ''}"${area ? ` tabindex="0" role="region" aria-label="${label}"` : ''}>${value || '<span class="t-muted">–</span>'}</div>${hint ? `<span class="adm-field__hint">${hint}</span>` : ''}</div>`;
   const metas = p.image_meta || [];
   const thumbs = (list, metaList, roles) => `<div class="adm-thumbs">${(list || []).slice(0, 10).map((src, i) => {
     const m = (metaList || [])[i] || {};
@@ -60,7 +60,7 @@ async function renderProductScreen() {
     return `<div class="adm-thumb${photo ? ' adm-thumb--photo' : ''}"><img src="${img(src)}" alt="${esc((m.alt && m.alt.en) || `Image ${i + 1}`)}" width="${m.w || 160}" height="${m.h || 160}" loading="lazy" decoding="async"><span class="adm-thumb__n">${i + 1}</span>${roles ? `<span class="adm-thumb__role">${i === 0 ? 'main' : i === 1 ? 'hover' : 'gallery'}${m.orientation === 'vertical' ? ' · vertical' : ''}</span>` : ''}</div>`;
   }).join('')}</div>`;
   const dls = p.downloads || {};
-  const dlRow = (k, label) => { const d = dls[k]; const f = d && (d.file || d.url); return `<li>${label}: ${f ? `<span class="code">${esc(String(f).split('/').pop())}</span>` : '<span class="t-muted">empty</span>'}</li>`; };
+  const dlRow = (k, label) => { const d = dls[k]; const f = d && (d.file || d.url); return `<li>${label}: ${f ? `<code>${esc(String(f).split('/').pop())}</code>` : '<span class="t-muted">empty</span>'}</li>`; };
   const d3 = (dls.files_3d || []).map((x) => `<span class="adm-tag">${icon('lock-simple')}${esc(x.file || x.name)}</span>`).join('');
   const attrs = (p.attributes || []).map((a) => `<li><strong>${esc(a.name.en)}</strong> · ${a.display === 'swatch' ? 'photo + text' : 'text'} · ${a.select === 'multi' ? 'multiple choice' : 'single choice'} · ${a.values.map((v) => esc(v.label.en) + (v.default ? ' (default)' : '')).join(', ')}</li>`).join('');
   const hasVars = p.variations && p.variations.length;
@@ -83,7 +83,7 @@ async function renderProductScreen() {
     ${field('Downloads', `<ul class="adm-list">${dlRow('dimensions', 'Dimensions')}${dlRow('product_sheet', 'Product sheet')}${dlRow('installation', 'Installation scheme')}${dlRow('maintenance', 'Maintenance manual')}${dlRow('lca', 'LCA certificate')}</ul>`)}
     ${field('3D files (restricted)', `<div class="adm-tags">${d3}</div>`, 'Files with "_r" in the name: gated in production via Nginx/Apache + authenticated PHP proxy (Annex 1.10)')}
     ${field('Related products', (p.related || []).map((id) => byId.get(id)).filter(Boolean).map((r) => `<span class="adm-tag">${esc(r.sku)}</span>`).join(' '), 'Search by SKU or name; no limit')}
-    ${hasVars ? `<div class="adm-field"><span class="adm-field__label">Variations preview (${p.variations.length} total)</span><details class="adm-details" data-var-details><summary>Variations preview (${p.variations.length} total) — click to expand</summary><div data-var-table-host></div></details></div>` : ''}
+    ${hasVars ? `<div class="adm-field"><span class="adm-field__label">Variations preview (${p.variations.length} total)</span><details class="adm-details" data-var-details><summary>Variations preview (${p.variations.length} total): click to expand</summary><div data-var-table-host></div></details></div>` : ''}
     <div class="adm-grid2">
       ${field('Focus keyphrase', esc(p.name.en), 'Annex 2.1 · SEO target phrase')}
       ${field('SEO title', esc(p.name.en + ' | Metalfabrik'))}
@@ -106,8 +106,8 @@ async function renderProductScreen() {
         <thead><tr><th>ID</th><th>Variation SKU</th><th>Price</th>${vKeys.map((k) => `<th>${esc(labelOf(k))}</th>`).join('')}<th>Weight / L×W×H</th></tr></thead>
         <tbody>${sample.map((v) => {
           const dm = v.dimensions || {};
-          const dimStr = [dm.length, dm.width, dm.height].some(Boolean) ? `${dm.length || '—'}×${dm.width || '—'}×${dm.height || '—'} cm` : '—';
-          return `<tr><td class="t-num">${esc(v.wc_id || '—')}</td><td><span class="code">${esc(v.sku)}</span></td><td class="t-num">${money(v.price_eur)}</td>${vKeys.map((k) => `<td>${esc((v.attrs || {})[k] || '—')}</td>`).join('')}<td class="t-small t-muted">${v.weight ? esc(v.weight) + ' kg · ' : ''}${esc(dimStr)}</td></tr>`;
+          const dimStr = [dm.length, dm.width, dm.height].some(Boolean) ? `${dm.length || '–'}×${dm.width || '–'}×${dm.height || '–'} cm` : '–';
+          return `<tr><td class="t-num">${esc(v.old_id || '–')}</td><td><span class="code">${esc(v.sku)}</span></td><td class="t-num">${money(v.price_eur)}</td>${vKeys.map((k) => `<td>${esc((v.attrs || {})[k] || '–')}</td>`).join('')}<td class="t-small t-muted">${v.weight ? esc(v.weight) + ' kg · ' : ''}${esc(dimStr)}</td></tr>`;
         }).join('')}</tbody></table></div>${p.variations.length > sample.length ? `<p class="adm-var-note">Showing first ${sample.length} of ${p.variations.length} variations. Full export in <a class="link" href="templates/variations.csv" download>variations.csv</a>.</p>` : ''}`;
     });
   }
@@ -577,7 +577,7 @@ async function ensureIndex() {
     skuIndex.set(p.sku, { kind: 'product', p });
     (p.variations || []).forEach((v) => { if (v.sku && !skuIndex.has(v.sku)) skuIndex.set(v.sku, { kind: 'variation', p, v }); });
   });
-  idIndex = new Map(FP.filter((p) => p.source && p.source.wc_id).map((p) => [String(p.source.wc_id), p]));
+  idIndex = new Map(FP.filter((p) => p.legacy && p.legacy.old_id).map((p) => [String(p.legacy.old_id), p]));
   knownAttrValues = new Set();
   const addKnown = (k, v) => { if (k && v) knownAttrValues.add((k + '=' + v).toLowerCase()); };
   FP.forEach((p) => {
@@ -704,14 +704,14 @@ function renderResult(res) {
       <div class="is-warn"><b class="t-num">${fmt(c.warn)}</b><span>warnings</span></div>
     </div>
     ${shown.length ? `<div class="adm-table-wrap" tabindex="0" role="region" aria-label="Import validation results"><table class="adm-table"><thead><tr><th>Row</th><th>SKU</th><th>Result</th><th>Details</th></tr></thead><tbody>
-      ${shown.map((r) => `<tr><td class="t-num">${r.line}</td><td><span class="code">${esc(r.sku) || '<span class="t-muted">—</span>'}</span><br><span class="t-micro t-muted">${esc(r.name)}</span></td>
+      ${shown.map((r) => `<tr><td class="t-num">${r.line}</td><td><span class="code">${esc(r.sku).replace(/\./g, '.<wbr>') || '<span class="t-muted">–</span>'}</span><br><span class="t-micro t-muted">${esc(r.name)}</span></td>
         <td><span class="imp-row-status imp-row-status--${r.status}">${r.status === 'error' ? 'Error' : r.status === 'update' ? 'Update' : 'Create'}</span></td>
         <td><ul class="imp-msgs">${r.msgs.map((m) => `<li class="${m[0]}">${m[0] === 'chg' ? m[1] : esc(m[1])}</li>`).join('') || '<li class="chg">No changes</li>'}</ul></td></tr>`).join('')}
     </tbody></table></div>` : ''}
     ${restNote ? `<p class="t-small t-muted">${restNote}</p>` : ''}
     <div class="imp-foot">
       <button class="btn btn--accent" type="button" data-imp-run${c.error ? ' aria-disabled="true"' : ''}>${c.error ? `Fix ${c.error} error${c.error > 1 ? 's' : ''} to import` : `Import ${fmt(c.update + c.create)} rows`}</button>
-      <span class="t-small t-muted">${c.error ? 'Rows with errors are never written. Download the report, fix the file, upload again.' : 'In WordPress this button runs the import. In the demo nothing changes.'}</span>
+      <span class="t-small t-muted">${c.error ? 'Rows with errors are never written. Download the report, fix the file, upload again.' : 'In the live admin this button runs the import. In the demo nothing changes.'}</span>
     </div>`;
   const run = $('[data-imp-run]');
   if (run) run.addEventListener('click', () => {

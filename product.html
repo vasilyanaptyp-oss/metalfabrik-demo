@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mf-lazy-search>
 <head><meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="assets/js/demo-overlay.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Product · Metalfabrik</title>
 <meta name="description" content="Street furniture by Metalfabrik: configurations, options, colours and downloads.">
 <meta property="og:type" content="product">
@@ -63,9 +64,8 @@
     function start() {
       if (started) return; started = true;
       ['assets/js/layout.js', 'assets/js/product.js'].forEach(function (u) { var e = document.createElement('script'); e.type = 'module'; e.src = u; document.body.appendChild(e); });
-      /* not needed for the first picture: drawer/login styles and the category list */
+      /* not needed for the first picture: drawer/login styles */
       var c = document.createElement('link'); c.rel = 'stylesheet'; c.href = 'assets/css/catalog.css'; document.head.appendChild(c);
-      var d = document.createElement('link'); d.rel = 'preload'; d.as = 'fetch'; d.crossOrigin = 'anonymous'; d.href = 'data/categories.json'; document.head.appendChild(d);
     }
     if (!window.__ppProduct) return start();
     setTimeout(start, 1500);

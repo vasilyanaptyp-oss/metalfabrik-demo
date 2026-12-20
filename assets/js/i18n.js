@@ -56,7 +56,7 @@ const dict = {
     'cat.fromLabel': 'From, excl. VAT',
     'cat.filter': 'Filter',
     'cat.filters': 'Filters',
-    'cat.material': 'Available in',
+    'cat.material': 'Materials',
     'cat.type': 'Also listed in',
     'cat.sort': 'Sort',
     'cat.sort.featured': 'Featured',
@@ -73,7 +73,7 @@ const dict = {
     'cat.allTitle': 'Street furniture',
     'cat.allLead': 'Every category in one place. Benches, bins, bike racks, planters and solar furniture of our own design, made in Latvia.',
     'cat.allMeta': 'All Metalfabrik street furniture categories: benches, bike racks, planters, trash bins, solar furniture and more, made in Latvia.',
-    'cat.metaFallback': '{name} — street furniture of our own design, made in Latvia. Prices excl. VAT, delivery to all European countries.',
+    'cat.metaFallback': '{name}: street furniture of our own design, made in Latvia. Prices excl. VAT, delivery to all European countries.',
     'cat.done': 'Show results',
     'cat.close': 'Close',
 
@@ -106,8 +106,11 @@ const dict = {
     'search.all': 'All',
     'search.type.product': 'Products',
     'search.type.category': 'Categories',
+    'search.type.categoryOne': 'Category',
     'search.type.blog': 'Blog',
+    'search.type.blogOne': 'Article',
     'search.type.page': 'Pages',
+    'search.type.pageOne': 'Page',
     'search.type.landing': 'Pages',
     'search.popular': 'Popular searches',
     'search.matchedCode': 'Code {code}',
@@ -142,7 +145,7 @@ const dict = {
     'cart.item1': '1 item',
     'cart.form.title': 'Your details',
     'cart.form.name': 'Full name',
-    'cart.form.company': 'Company or municipality',
+    'cart.form.company': 'Company or municipality (optional)',
     'cart.form.projectRef': 'Project name or tender ref. (optional)',
     'cart.form.projectRefPlaceholder': 'e.g. City park renewal, tender 2026/14',
     'cart.form.regNo': 'Reg. No. / VAT ID (optional)',
@@ -162,7 +165,7 @@ const dict = {
     'cart.form.errorSummary': 'Please check the highlighted fields:',
     'cart.done.title': 'Thank you',
     'cart.done.ref': 'Reference',
-    'cart.done.text': 'Your quote request for {n} is registered. Our team will reply by e-mail on working days, Mon–Fri 8:00–17:00 (EET).',
+    'cart.done.text': 'Your quote request for {n} is registered. Our team will reply by e-mail on working days, Mon–Fri 8:00–17:00.',
     'cart.done.projectRef': 'Project',
     'cart.done.print': 'Print / Save PDF',
     'cart.done.csv': 'Download CSV',
@@ -173,7 +176,7 @@ const dict = {
     'cart.done.unitPrice': 'Unit price',
     'cart.done.lineTotal': 'Line total',
     'cart.done.totalExVat': 'Total excl. VAT',
-    'cart.done.vatNote': 'EU VAT-registered buyers qualify for 0% reverse charge. Latvian orders add 21% VAT on the written offer.',
+    'cart.done.vatNote': 'Prices exclude VAT and delivery. Applicable VAT and delivery fees are confirmed in our written offer / Proforma Invoice.',
     'cart.done.vat21': 'VAT (21%)',
     'cart.done.totalIncVat': 'Total incl. VAT',
     'cart.done.regNoShort': 'VAT/Reg',
@@ -204,6 +207,8 @@ const dict = {
     'auth.pwShort': 'At least 6 characters.',
     'auth.forgot': 'Forgot password?',
     'auth.forgotNote': 'Password reset is disabled in this front-end demo. Enter any email and 6+ character password to unlock 3D files.',
+    'auth.demoHint': 'Demo preview: enter any e-mail and 6+ character password, or click below to preview unlocked 3D downloads.',
+    'auth.demoBtn': 'Preview as demo architect',
 
     'ui.close': 'Close',
     'ui.loading': 'Loading…',
@@ -248,8 +253,8 @@ const dict = {
     'cat.fromLabel': 'No, bez PVN',
     'cat.filter': 'Filtrēt',
     'cat.filters': 'Filtri',
-    'cat.material': 'Pieejams',
-    'cat.type': 'Pieejams arī',
+    'cat.material': 'Materiāls',
+    'cat.type': 'Arī kategorijās',
     'cat.sort': 'Kārtot',
     'cat.sort.featured': 'Ieteiktie',
     'cat.sort.priceAsc': 'Cena: no zemākās',
@@ -263,9 +268,9 @@ const dict = {
     'cat.explore': 'Skatīt',
     'cat.view': 'Skatīt produktu',
     'cat.allTitle': 'Ielu mēbeles',
-    'cat.allLead': 'Visas kategorijas vienuviet. Soli, atkritumu tvertnes, velonovietnes, augu kastes un solārās mēbeles pēc mūsu dizaina, ražoti Latvijā.',
+    'cat.allLead': 'Visas kategorijas vienuviet. Mūsu dizaina soli, atkritumu tvertnes, velonovietnes, augu kastes un solārās mēbeles, ražotas Latvijā.',
     'cat.allMeta': 'Visas Metalfabrik Latvijā ražoto ielu mēbeļu kategorijas: soli, velonovietnes, augu kastes, atkritumu tvertnes, solārās mēbeles un citas.',
-    'cat.metaFallback': '{name} — mūsu dizaina ielu mēbeles, ražotas Latvijā. Cenas bez PVN, piegāde uz visām Eiropas valstīm.',
+    'cat.metaFallback': '{name}: mūsu dizaina ielu mēbeles, ražotas Latvijā. Cenas bez PVN, piegāde uz visām Eiropas valstīm.',
     'cat.done': 'Rādīt rezultātus',
     'cat.close': 'Aizvērt',
 
@@ -298,8 +303,11 @@ const dict = {
     'search.all': 'Visi',
     'search.type.product': 'Produkti',
     'search.type.category': 'Kategorijas',
+    'search.type.categoryOne': 'Kategorija',
     'search.type.blog': 'Blogs',
+    'search.type.blogOne': 'Raksts',
     'search.type.page': 'Lapas',
+    'search.type.pageOne': 'Lapa',
     'search.type.landing': 'Lapas',
     'search.popular': 'Populāri meklējumi',
     'search.matchedCode': 'Kods {code}',
@@ -311,7 +319,7 @@ const dict = {
     'wish.title': 'Vēlmju saraksts',
     'wish.add': 'Pievienot vēlmju sarakstam',
     'wish.remove': 'Noņemt no vēlmju saraksta',
-    'wish.empty': 'Vēlmju saraksts ir tukšs. Pieskarieties sirsniņai pie produkta, lai to saglabātu.',
+    'wish.empty': 'Vēlmju saraksts ir tukšs. Atzīmējiet sirsniņu pie jebkura produkta, lai to saglabātu.',
     'wish.count': 'Saglabāti: {n}',
     'wish.added': 'Saglabāts vēlmju sarakstā',
     'wish.removed': 'Noņemts no vēlmju saraksta',
@@ -328,51 +336,51 @@ const dict = {
     'cart.qtyInc': 'Palielināt daudzumu',
     'cart.total': 'Orientējošā summa',
     'cart.totalExact': 'Kopā',
-    'cart.unit': 'gab.',
+    'cart.unit': '/ gab.',
     'cart.note': 'Cenas bez PVN. Tiešsaistes maksājumu nav: galīgo cenu, piegādi un izgatavošanas laiku apstiprinām rakstiskā piedāvājumā.',
     'cart.items': '{n} produkti',
     'cart.item1': '{n} produkts',
     'cart.form.title': 'Jūsu dati',
     'cart.form.name': 'Vārds, uzvārds',
-    'cart.form.company': 'Uzņēmums vai pašvaldība',
+    'cart.form.company': 'Uzņēmums vai pašvaldība (neobligāti)',
     'cart.form.projectRef': 'Projekta vai iepirkuma nosaukums (neobligāti)',
-    'cart.form.projectRefPlaceholder': 'piem., pilsētas parka atjaunošana, iepirkums 2026/14',
-    'cart.form.regNo': 'Reģ. Nr. / PVN Nr. (nav obligāts)',
+    'cart.form.projectRefPlaceholder': 'piem., pilsētas parks, 2026/14',
+    'cart.form.regNo': 'Reģ. Nr. / PVN Nr. (neobligāti)',
     'cart.form.email': 'E-pasts',
     'cart.form.delivery': 'Piegādes veids',
     'cart.form.deliveryShip': 'Piegāde',
     'cart.form.deliveryPickup': 'Saņemšana Olaines noliktavā',
     'cart.form.country': 'Piegādes valsts',
-    'cart.form.cityPostal': 'Pilsēta / pasta indekss (nav obligāts)',
-    'cart.form.phone': 'Tālrunis (nav obligāts)',
-    'cart.form.message': 'Piezīmes par projektu (nav obligātas)',
+    'cart.form.cityPostal': 'Pilsēta / pasta indekss (neobligāti)',
+    'cart.form.phone': 'Tālrunis (neobligāti)',
+    'cart.form.message': 'Piezīmes par projektu (neobligāti)',
     'cart.form.messagePlaceholder': 'RAL krāsa, koka tonis, stiprinājuma veids, vēlamais piegādes termiņš…',
     'cart.form.send': 'Nosūtīt pieprasījumu',
-    'cart.form.back': 'Atpakaļ uz pieprasījuma grozu',
+    'cart.form.back': 'Atpakaļ uz grozu',
     'cart.form.required': 'Lūdzu, aizpildiet šo lauku.',
     'cart.form.emailInvalid': 'Lūdzu, ievadiet derīgu e-pasta adresi.',
     'cart.form.errorSummary': 'Lūdzu, pārbaudiet iezīmētos laukus:',
     'cart.done.title': 'Paldies',
     'cart.done.ref': 'Atsauces Nr.',
-    'cart.done.text': 'Jūsu cenu pieprasījums ({n}) ir reģistrēts. Atbildēsim pa e-pastu darba dienās, P–Pk 8:00–17:00 (EET).',
+    'cart.done.text': 'Jūsu cenu pieprasījums ({n}) ir reģistrēts. Atbildēsim pa e-pastu darba dienās, P–Pk 8:00–17:00.',
     'cart.done.projectRef': 'Projekts',
-    'cart.done.print': 'Drukāt / Saglabāt PDF',
+    'cart.done.print': 'Drukāt / saglabāt PDF',
     'cart.done.csv': 'Lejupielādēt CSV',
     'cart.done.sku': 'Kods',
     'cart.done.product': 'Produkts',
-    'cart.done.options': 'Opcijas',
+    'cart.done.options': 'Parametri',
     'cart.done.qty': 'Daudz.',
     'cart.done.unitPrice': 'Cena / gab.',
     'cart.done.lineTotal': 'Summa',
     'cart.done.totalExVat': 'Kopā bez PVN',
-    'cart.done.vatNote': 'ES PVN reģistrētiem pircējiem tiek piemērota 0% apgrieztā PVN kārtība. Pasūtījumiem Latvijā rakstiskajā piedāvājumā tiks pievienots 21% PVN.',
+    'cart.done.vatNote': 'Cenas norādītas bez PVN un piegādes. Piemērojamais PVN un piegādes izmaksas tiks apstiprinātas rakstiskā piedāvājumā / priekšapmaksas rēķinā.',
     'cart.done.vat21': 'PVN (21%)',
     'cart.done.totalIncVat': 'Kopā ar PVN',
-    'cart.done.regNoShort': 'Reģ./PVN',
+    'cart.done.regNoShort': 'Reģ. / PVN Nr.',
     'cart.done.onRequest': 'Pēc pieprasījuma',
     'cart.done.close': 'Atpakaļ uz katalogu',
-    'cart.status.added': 'Pievienots grozam: {name}.',
-    'cart.status.removed': 'Noņemts no groza: {name}.',
+    'cart.status.added': 'Pievienots pieprasījuma grozam: {name}.',
+    'cart.status.removed': 'Noņemts no pieprasījuma groza: {name}.',
     'cart.status.qty': 'Atjaunināts daudzums produktam {name}: {qty}.',
 
     'auth.login': 'Pieslēgties',
@@ -396,6 +404,8 @@ const dict = {
     'auth.pwShort': 'Vismaz 6 rakstzīmes.',
     'auth.forgot': 'Aizmirsāt paroli?',
     'auth.forgotNote': 'Paroles atiestatīšana šajā demo versijā ir atspējota. Ievadiet jebkuru e-pastu un vismaz 6 rakstzīmju paroli, lai atbloķētu 3D failus.',
+    'auth.demoHint': 'Demo priekšskatījums: ievadiet jebkuru e-pastu un paroli (6+ rakstzīmes) vai izmantojiet pogu zemāk, lai izmēģinātu 3D failu piekļuvi.',
+    'auth.demoBtn': 'Izmēģināt kā demo lietotājs',
 
     'ui.close': 'Aizvērt',
     'ui.loading': 'Ielādē…',
@@ -483,20 +493,15 @@ export function setLang(l) {
 
 export function onLang(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
-const nf = {};
 export function price(n) {
   if (n == null || isNaN(n)) return '';
+  const num = Number(n);
+  const whole = Math.round(num * 100) % 100 === 0;
+  const [i, d] = Math.abs(num).toFixed(whole ? 0 : 2).split('.');
   if (current === 'lv') {
-    // one LV format everywhere: "2 115 €" (Intl lv-LV leaves 4-digit numbers ungrouped)
-    const whole = Math.round(n * 100) % 100 === 0;
-    const [i, d] = Math.abs(n).toFixed(whole ? 0 : 2).split('.');
-    return (n < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (d ? ',' + d : '') + '\u00a0€';
+    return (num < 0 ? '−' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0') + (d ? ',' + d : '') + '\u00a0€';
   }
-  const loc = current === 'lv' ? 'lv-LV' : 'en-IE';
-  const whole = Math.round(n * 100) % 100 === 0;
-  const key = loc + (whole ? '0' : '2');
-  nf[key] = nf[key] || new Intl.NumberFormat(loc, { style: 'currency', currency: 'EUR', minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: whole ? 0 : 2 });
-  return nf[key].format(n);
+  return (num < 0 ? '-' : '') + '€' + i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (d ? '.' + d : '');
 }
 
 export function siteUrl(path) { return new URL(path || '', SITE_ROOT).href; }

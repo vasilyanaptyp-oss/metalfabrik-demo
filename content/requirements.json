@@ -1,5 +1,6 @@
 {
 "generated": "",
+"migration_note": "Each product keeps its current address on metalfabrik.eu, so the new site answers every old link with a 301 redirect and keeps the Google positions.",
 "sections": [
 {
 "num": "0",
@@ -93,7 +94,7 @@
 "id": "1.1.2",
 "text": "Publish / Hide switch for each announcement",
 "status": "sim",
-"how": "Each slide in the data has a \"published\" flag; hidden slides are not rendered. In WordPress it is the post status of each slide.",
+"how": "Each slide in the data has a \"published\" flag; hidden slides are not rendered. In production it is the Publish / Hide switch of each slide in the admin.",
 "links": [
 {
 "label": "Home hero",
@@ -153,7 +154,7 @@
 "id": "1.1.6",
 "text": "Admin can add, edit, reorder and publish / hide categories in this block",
 "status": "sim",
-"how": "Driven by the category data (order, highlighted). In WordPress: product categories with a \"Show on home\" switch and drag-and-drop order.",
+"how": "Driven by the category data (order, highlighted). In production: categories in the admin with a \"Show on home\" switch and drag-and-drop order.",
 "links": [
 {
 "label": "Admin demo: categories",
@@ -250,7 +251,7 @@
 "id": "1.1.13",
 "text": "Log in / Sign in: no changes",
 "status": "demo",
-"how": "Login and registration dialog (mock: any e-mail and a 6-character password work, nothing is sent). In production: the WooCommerce account, as now.",
+"how": "Login and registration dialog (mock: any e-mail and a 6-character password work, nothing is sent). In production: customer accounts in the new site, managed in the admin.",
 "links": [
 {
 "label": "Header: Log in",
@@ -491,7 +492,7 @@
 "id": "1.2.1",
 "text": "Structure: Street Furniture dropdown → Category → Product page (no family page)",
 "status": "demo",
-"how": "Category pages group each product family under its default configuration card (e.g. 10 family cards for 62 bench products) and open the product page directly; the other configurations sit in the carousel on the product page. In WordPress, a pre_get_posts archive filter hides non-default configs from category pages while keeping them searchable and in XML sitemaps.",
+"how": "Category pages group each product family under its default configuration card (e.g. 10 family cards for 62 bench products) and open the product page directly; the other configurations sit in the carousel on the product page. In production, category pages list only the default configuration of each family, while every configuration stays searchable and in the XML sitemap.",
 "links": [
 {
 "label": "Benches",
@@ -721,7 +722,7 @@
 "id": "1.3.9",
 "text": "3D files behind an authentication wall",
 "status": "sim",
-"how": "Mock auth wall in this static prototype: 3D files are locked for guests and logging in reveals demo download buttons (no real CAD binaries are shipped; full WP source URLs are in products.csv). In WordPress: Nginx/Apache blocks direct access to protected uploads, an authenticated PHP proxy gates downloads by approved B2B capability/role (Annex 1.10), and 4 legacy CAD filenames missing \"_r\" are normalized before migration.",
+"how": "Mock auth wall in this static prototype: 3D files are locked for guests and logging in reveals demo download buttons (no real CAD binaries are shipped; the file names are in products.csv). In production, protected files are stored outside the public folder and downloads go through the application, which checks the signed-in account and its approved B2B access to 3D files (Annex 1.10), and 4 legacy CAD filenames missing \"_r\" are normalized before migration.",
 "links": [
 {
 "label": "3D files",
@@ -857,7 +858,7 @@
 "id": "1.3.17",
 "text": "Projects gallery: carousel of 3-4 horizontal images",
 "status": "demo",
-"how": "Carousel of horizontal (4:3) photos: 3-4 per view on desktop, 2 on tablets, swipe on phones; click to zoom. Your current site has no separate project field, so the demo uses only photos of the product in real places from your galleries (35 products have none, so their page has no Projects block); in WordPress a Project gallery field holds 3-4 photos per product.",
+"how": "Carousel of horizontal (4:3) photos: 3-4 per view on desktop, 2 on tablets, swipe on phones; click to zoom. Your current site has no separate project field, so the demo uses only photos of the product in real places from your galleries (35 products have none, so their page has no Projects block); in production a Project photos section of the product holds 3-4 photos per product.",
 "links": [
 {
 "label": "Projects",
@@ -1051,7 +1052,7 @@
 "id": "2.4",
 "text": "Automated translation tool: easy to edit, AI supported, trainable on industry and brand terms",
 "status": "wp",
-"how": "The demo has a working EN / LV switch on the same data model. Production adds an AI translation layer with an editable glossary on top of the language plugin.",
+"how": "The demo has a working EN / LV switch on the same data model. Production adds machine translation through DeepL with an editable glossary of your terms; drafts are reviewed in the admin before publishing.",
 "links": [
 {
 "label": "Home in LV",
@@ -1204,7 +1205,7 @@
 "id": "2.6.4",
 "text": "3D files: register or log in, then access restricted downloads on the product page",
 "status": "sim",
-"how": "See 1.3.9 (mock auth wall in static prototype; real Nginx/Apache block + authenticated PHP proxy + B2B access approval in WordPress).",
+"how": "See 1.3.9 (mock auth wall in the static prototype; in production, protected storage and downloads through the application for signed-in accounts with approved B2B access).",
 "links": [
 {
 "label": "3D files",
@@ -1225,13 +1226,13 @@
 {
 "num": "3",
 "title": "Content and data administration",
-"intro": "Admin features live in WordPress; the admin demo shows the data model, templates and flows on the real catalogue.",
+"intro": "Admin features are part of our own admin panel. The working admin demo lets you try them on the real catalogue; the admin explanation page shows the data model and templates.",
 "items": [
 {
 "id": "3.1.1",
 "text": "Manual entry with draft and publish workflow",
 "status": "wp",
-"how": "Standard WordPress statuses: draft, pending, scheduled, published.",
+"how": "Draft and published status on products, posts, pages and slides, with preview before publishing.",
 "links": [
 {
 "label": "Admin demo: workflow",
@@ -1362,7 +1363,7 @@
 "id": "3.1.10",
 "text": "No duplicate file names (automatic suffix)",
 "status": "wp",
-"how": "WordPress adds a numeric suffix to a repeated file name.",
+"how": "The admin adds a numeric suffix to a repeated file name.",
 "links": [
 {
 "label": "Admin demo: media",
@@ -1388,14 +1389,14 @@
 "id": "3.1.12",
 "text": "Media Library filter by product (\"Uploaded to\")",
 "status": "wp",
-"how": "WordPress native \"Uploaded to\" (post_parent) only supports one parent per file, whereas Metalfabrik shares manuals and project photos across multiple products. Production uses a custom media-to-product multi-relation index for filtering.",
+"how": "One file can belong to many products (Metalfabrik shares manuals and project photos across products), so production stores a media-to-product relation and the media library filters by the product that uses a file.",
 "links": [
 {
 "label": "Admin demo: media",
 "href": "admin-demo/index.html#media"
 },
 {
-"label": "WordPress architecture",
+"label": "Production architecture",
 "href": "admin-demo/index.html#architecture"
 }
 ],
@@ -1405,14 +1406,14 @@
 "id": "3.2",
 "text": "Synchronised fields across languages and variations: ID, description, SKU, price, attributes, images, related, palettes, downloads, SEO",
 "status": "sim",
-"how": "The static demo stores each product once with EN / LV text objects. In WordPress, WPML Multilingual CMS + WooCommerce Multilingual links one post per language by translation group (trid) and synchronises locked shared meta (SKU, price, images, attributes, downloads, related products) across all linked language posts.",
+"how": "Each product is stored once, with one field per language for the translated texts. Shared data (SKU, price, images, attributes, downloads, related products) exists only once, so it is always the same in every language.",
 "links": [
 {
 "label": "Admin demo: synchronisation",
 "href": "admin-demo/index.html#sync"
 },
 {
-"label": "WordPress architecture",
+"label": "Production architecture",
 "href": "admin-demo/index.html#architecture"
 }
 ],
@@ -1422,7 +1423,7 @@
 "id": "3.3",
 "text": "System-generated: product ID, variation ID, permalink (editable), relationships, variation combinations, image alt text (editable)",
 "status": "wp",
-"how": "Generated by WordPress / WooCommerce; the export template shows IDs and permalinks read-only.",
+"how": "Generated by the system; the export template shows IDs and permalinks read-only.",
 "links": [
 {
 "label": "Admin demo: generated fields",
@@ -1532,14 +1533,14 @@
 "id": "3.4.8",
 "text": "Import: translations are not treated as duplicate products",
 "status": "sim",
-"how": "The demo products.csv puts EN and LV side by side on one row for readability. Because WPML links separate trid-grouped posts per language in WordPress, production imports use WP All Import Pro + WPML Add-On (_wpml_import_translation_group) or a custom WP-CLI sheet ETL that splits language columns into linked posts without creating duplicates.",
+"how": "products.csv puts EN and LV side by side on one row. On import, each language column fills that language's field of the same product record, so translations never create duplicate products.",
 "links": [
 {
 "label": "Product template",
 "href": "admin-demo/templates/products.csv"
 },
 {
-"label": "WordPress architecture",
+"label": "Production architecture",
 "href": "admin-demo/index.html#architecture"
 }
 ],
@@ -1671,7 +1672,7 @@
 "id": "4.1.3",
 "text": "A configuration can belong to more than one family",
 "status": "sim",
-"how": "Many-to-many schema is now present in products.json (families: [{id, order, is_default}]) and exported in its own families.csv template (independent sort order and default flag per family). Zero live products currently sit in 2+ families; the WordPress product_family CPT + ordered ACF Relationship/Repeater UI will manage multi-family links directly.",
+"how": "Many-to-many schema is present in products.json (families: [{id, order, is_default}]) and exported in its own families.csv template (independent sort order and default flag per family). Zero live products currently sit in 2+ families; in production a families table with an ordered link table manages multi-family links on the product screen.",
 "links": [
 {
 "label": "Admin demo: families",
@@ -1775,7 +1776,7 @@
 "id": "4.2.6",
 "text": "Added hyperlinks open in a new tab by default",
 "status": "sim",
-"how": "External links in demo pages and blog posts open in a new tab (product descriptions from the live site currently contain 0 hyperlinks). In WordPress, the editor link dialog defaults added hyperlinks to open in a new tab.",
+"how": "External links in demo pages and blog posts open in a new tab (in this static prototype, product descriptions are rendered as plain text from the JSON extract; live descriptions contain internal links). In production, the link dialog of the admin editor opens added links in a new tab by default.",
 "links": [
 {
 "label": "Solar furniture landing",
@@ -1837,7 +1838,7 @@
 "id": "4.3.1",
 "text": "Attributes managed as now (global and per product)",
 "status": "wp",
-"how": "WooCommerce attributes, translated.",
+"how": "Product attributes with a name and values per language.",
 "links": [
 {
 "label": "Admin demo: attributes",
@@ -1864,14 +1865,14 @@
 "id": "4.4.1",
 "text": "Translation without duplication; EN default, LV now, more languages later",
 "status": "sim",
-"how": "EN / LV live in one demo data model. In WordPress, WPML Multilingual CMS + WooCommerce Multilingual + WPML Media Translation links trid-grouped language posts with shared media (zero duplicated image files) and synchronised product meta, ready for DE / NL / Scandinavian languages.",
+"how": "EN / LV live in one data model. In production each text has one field per language on the same record, media is shared (zero duplicated image files) and product data is synchronised, ready for DE / NL / Scandinavian languages.",
 "links": [
 {
 "label": "Admin demo: translation",
 "href": "admin-demo/index.html#translation"
 },
 {
-"label": "WordPress architecture",
+"label": "Production architecture",
 "href": "admin-demo/index.html#architecture"
 }
 ],
@@ -1977,7 +1978,7 @@
 "id": "A1.4",
 "text": "Description editor: HTML and visual editing, toolbar, link search across products, \"open in new tab\" checkbox",
 "status": "wp",
-"how": "Standard WordPress editor with internal link search.",
+"how": "Admin text editor with internal link search.",
 "links": [
 {
 "label": "Admin demo: product",
@@ -2008,7 +2009,7 @@
 "id": "A1.6",
 "text": "Attributes: add / remove, new values from the product screen, \"used for variations\", \"visible on product page\", drag and drop",
 "status": "wp",
-"how": "WooCommerce attribute panel; the CSV template carries the same flags.",
+"how": "Attribute panel on the product screen; the CSV template carries the same flags.",
 "links": [
 {
 "label": "Admin demo: attributes",
@@ -2053,7 +2054,7 @@
 "id": "A1.9",
 "text": "Product tags: choose or create; a tag can show a specific menu bar",
 "status": "wp",
-"how": "Tags are in the data and searchable. Migration question for Metalfabrik: 136 live products carry ui_tags (specific-type-steel-color = 94, specific-type-galavanized-color = 42) — confirm whether to retire them in favour of material-driven colour palettes or retain tag-triggered bars.",
+"how": "Tags are in the data and searchable. Migration question for Metalfabrik: 134 live products carry ui_tags (136 tag assignments: specific-type-steel-color = 94, specific-type-galavanized-color = 42; 2 products carry both); confirm whether to retire them in favour of material-driven colour palettes or retain tag-triggered bars.",
 "links": [
 {
 "label": "Admin demo: product",
@@ -2098,7 +2099,7 @@
 "id": "A1.12",
 "text": "New product: unique ID, automatic editable permalink, draft status, preview before publishing",
 "status": "wp",
-"how": "Standard WordPress behaviour.",
+"how": "Draft, preview and publish in the admin.",
 "links": [
 {
 "label": "Admin demo: workflow",
@@ -2133,7 +2134,7 @@
 "findings": [
 {
 "title": "SKUs: missing, repeated or with another model code",
-"detail": "19 variations have no SKU of their own (WooCommerce repeats the parent SKU, e.g. 11210.SOLAR, 13101.1, 13301.12, 16102, root guards 17101-17205). Round Table 11210.TABLE.D30 and Double-sided Bike Rack 13301 have an empty SKU, Bench 11209 has \"Bench 11209\" in the SKU field. On 9 products the code in the name differs from the SKU (e.g. Trash Bin 12206.LID = SKU 12206.L), and on 22 products variation SKUs carry another model code, some of them typos (\"25180.W-CHAIR\" for 25108, \"4202.13.2\" for 14202.13.2, \"11209. SEAT\" with a space).",
+"detail": "19 variations have no SKU of their own (the current shop repeats the parent SKU, e.g. 11210.SOLAR, 13101.1, 13301.12, 16102, root guards 17101-17205). Round Table 11210.TABLE.D30 and Double-sided Bike Rack 13301 have an empty SKU, Bench 11209 has \"Bench 11209\" in the SKU field. On 9 products the code in the name differs from the SKU (e.g. Trash Bin 12206.LID = SKU 12206.L), and on 22 products variation SKUs carry another model code, some of them typos (\"25180.W-CHAIR\" for 25108, \"4202.13.2\" for 14202.13.2, \"11209. SEAT\" with a space).",
 "action": "The import validation stops these cases (Annex 1.1). Try \"Check today's catalogue\" in the admin demo.",
 "links": [
 {
@@ -2159,7 +2160,7 @@
 },
 {
 "title": "Warranty: 5 years or 24 months?",
-"detail": "The Warranty page says 5 years for all products and 6 months for electronic components. Bench 11210.SOLAR and 11210.SOLAR.BENCH say \"Warranty 24 months, battery warranty 12 months\".",
+"detail": "The Warranty page says 5 years for all products and 6 months for electronic components. All four solar products (11210.SOLAR, 11210.SOLAR.BENCH, 25206.SOLAR and 25106.WORKSTATION) say \"Warranty 24 months, battery warranty 12 months\".",
 "action": "Please confirm which applies to the solar benches; the demo keeps both texts as they are on the site.",
 "links": [
 {
@@ -2186,7 +2187,7 @@
 {
 "title": "Six download links are broken",
 "detail": "These links return \"not found\" on the live site: the dimension drawings of 13217.2 and 25108.SET, the mounting-method image of 13217.1, and the maintenance manual of 25108.JUNIOR, 25108.W-CHAIR and 25108.SET (they point to a file in the uploads root). The demo hides them instead of showing a broken link.",
-"action": "The maintenance manual exists live at /wp-content/uploads/2021/08/Street-furniture-maintenance-manual.docx (the BASIC table uses it): point the three slots there and re-upload the three images.",
+"action": "The maintenance manual exists on the current site (Street-furniture-maintenance-manual.docx) (the BASIC table uses it): point the three slots there and re-upload the three images.",
 "links": []
 },
 {
@@ -2225,6 +2226,27 @@
 {
 "label": "Admin demo: project gallery",
 "href": "admin-demo/index.html#projects"
+}
+]
+},
+{
+"title": "Specification and SKU mismatches between EN and LV product pages",
+"detail": "Verified live-site conflicts for client confirmation: 12213.RECYCLE.70 lists 1000 (H) cm; 22101.LITE and 22101.PROTECT list 1480(L) cm; 22102 lists LV 149/187 kg vs EN 15/19 kg; 25108.BASIC and 25108.SET differ on EN vs LV dims/weights; 11101 (80 vs 65 kg); 11206.BENCH.65 has a 3-way conflict (28/49/43 kg); 11205.BASIC (43 vs 25 kg); 25104.STAND (61 vs 45 kg); 13208 (13 vs 31 kg); 12202 (60 vs 65 L); 13217.1/.2 cite 13215.* SKUs and 200/400 cm depths. Wrong codes also appear in copy/specs: 13211 (13221), 14101 (14203.*), 18101 (1801.1), 12208.L (11208.L, fixed in demo), 12206.L (12206), 25206.SOLAR (25206.SOLAR.HR), 25106.WORKSTATION (25106.SOLAR), 11209.SEAT (11276.SEAT / 92×190×65 cm, fixed in demo to match its drawing PNG 76×65×92 cm) and 11209 (11276). In addition, 13217.1 shows a black hero render on its .HDG default, and 12208 mentions stainless steel in text while its configurator offers carbon steel only.",
+"action": "Demo carries live specs faithfully except where the client's own drawing resolves it (11209.SEAT); confirm true values before the import into the new site.",
+"links": []
+},
+{
+"title": "Company & technical copy differences to confirm",
+"detail": "Four differences across live EN and LV pages: LTRK membership year (2025 on EN About vs 2023 on LV About); warranty exclusions for cast iron and softwood (EN 12-month limit if maintenance is not followed vs LV blanket exclusion); stainless brushing grit (G300 on Materials vs G320 on Maintenance); and RAL chart labels (RAL 7016/7024 swapped and RAL 5009 labeled Mint Turquoise vs official RAL Classic).",
+"action": "Confirm canonical values with Metalfabrik before launch.",
+"links": [
+{
+"label": "About",
+"href": "page.html?p=about"
+},
+{
+"label": "Warranty",
+"href": "page.html?p=warranty"
 }
 ]
 }

@@ -19,7 +19,9 @@
       "11221-arena"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11221/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11221/"
+    }
   },
   {
     "id": "bench-11209",
@@ -34,7 +36,9 @@
       "bench-11209"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11209/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11209/"
+    }
   },
   {
     "id": "planter-14204",
@@ -50,7 +54,9 @@
       "planter-14204-tri"
     ],
     "category": "planters",
-    "source": "https://metalfabrik.eu/category/planters/planter-14204/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/planters/planter-14204/"
+    }
   },
   {
     "id": "bench-11222",
@@ -74,7 +80,9 @@
       "bench-11222-43"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11222/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11222/"
+    }
   },
   {
     "id": "11205-benches",
@@ -98,7 +106,9 @@
       "seating-11205-top-steel"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/11205-benches/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/11205-benches/"
+    }
   },
   {
     "id": "single-bike-rack-13218",
@@ -126,7 +136,9 @@
       "double-sided-bike-rack-13217-2"
     ],
     "category": "bike-racks",
-    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13217/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/bike-racks/bike-rack-13217/"
+    }
   },
   {
     "id": "table-25108",
@@ -143,7 +155,9 @@
       "table-set-25108-w-chair-access"
     ],
     "category": "picnic-tables",
-    "source": "https://metalfabrik.eu/category/picnic-tables/table-25108/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/picnic-tables/table-25108/"
+    }
   },
   {
     "id": "single-25106-workstation",
@@ -193,7 +207,9 @@
       "round-table-11210-table-d30"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11210/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11210/"
+    }
   },
   {
     "id": "bench-11208",
@@ -210,7 +226,9 @@
       "11208-seat"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11208/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11208/"
+    }
   },
   {
     "id": "trash-bin-12213",
@@ -227,7 +245,9 @@
       "wall-mounted-trash-bin-12213-w"
     ],
     "category": "trash-bins",
-    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12213/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/trash-bins/trash-bin-12213/"
+    }
   },
   {
     "id": "table-25106",
@@ -242,13 +262,15 @@
       "table-25106-150"
     ],
     "category": "picnic-tables",
-    "source": "https://metalfabrik.eu/category/picnic-tables/table-25106/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/picnic-tables/table-25106/"
+    }
   },
   {
     "id": "table-25104",
     "name": {
       "en": "Table 25104",
-      "lv": "Galdi 25104"
+      "lv": "Galds 25104"
     },
     "code": "25104",
     "default_product_id": "table-25104",
@@ -259,7 +281,9 @@
       "table-25104-stand-60"
     ],
     "category": "picnic-tables",
-    "source": "https://metalfabrik.eu/category/picnic-tables/table-25104/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/picnic-tables/table-25104/"
+    }
   },
   {
     "id": "trunk-guards",
@@ -274,7 +298,9 @@
       "trunk-guard-18102"
     ],
     "category": "tree-guards",
-    "source": "https://metalfabrik.eu/category/tree-guards/trunk-guards/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/tree-guards/trunk-guards/"
+    }
   },
   {
     "id": "single-modular-barrier-22102",
@@ -302,7 +328,9 @@
       "13208-uni-scooter-bike-rack"
     ],
     "category": "bike-racks",
-    "source": "https://metalfabrik.eu/category/bike-racks/scooter-bike-rack-13208/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/bike-racks/scooter-bike-rack-13208/"
+    }
   },
   {
     "id": "compact-bike-rack-13301",
@@ -318,7 +346,9 @@
       "wall-mounted-bike-rack-13301-w"
     ],
     "category": "bike-racks",
-    "source": "https://metalfabrik.eu/category/bike-racks/compact-bike-rack-13301/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/bike-racks/compact-bike-rack-13301/"
+    }
   },
   {
     "id": "square-planters",
@@ -341,7 +371,9 @@
       "planter-14202-14-1"
     ],
     "category": "planters",
-    "source": "https://metalfabrik.eu/category/planters/planters-14202/square-planters/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/planters/planters-14202/square-planters/"
+    }
   },
   {
     "id": "rectangular-planters",
@@ -358,7 +390,9 @@
       "planter-14202-22-2"
     ],
     "category": "planters",
-    "source": "https://metalfabrik.eu/category/planters/planters-14202/rectangular-planters/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/planters/planters-14202/rectangular-planters/"
+    }
   },
   {
     "id": "single-planter-14101",
@@ -438,7 +472,9 @@
       "barrier-22101-protect"
     ],
     "category": "barriers",
-    "source": "https://metalfabrik.eu/category/barriers/barrier-22101/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/barriers/barrier-22101/"
+    }
   },
   {
     "id": "info-stands-23110",
@@ -454,7 +490,9 @@
       "info-stand-23110-3"
     ],
     "category": "info-stands",
-    "source": "https://metalfabrik.eu/category/info-stands/info-stands-23110/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/info-stands/info-stands-23110/"
+    }
   },
   {
     "id": "single-shelter-16102",
@@ -491,7 +529,9 @@
       "root-guard-17206"
     ],
     "category": "tree-guards",
-    "source": "https://metalfabrik.eu/category/tree-guards/root-guards/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/tree-guards/root-guards/"
+    }
   },
   {
     "id": "bench-11206",
@@ -508,7 +548,9 @@
       "bench-11206-seat"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11206/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11206/"
+    }
   },
   {
     "id": "single-13204-bike-rack",
@@ -552,7 +594,9 @@
       "bench-11214-wave"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11214/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11214/"
+    }
   },
   {
     "id": "trash-bin-12208",
@@ -567,7 +611,9 @@
       "trash-bin-12208-l"
     ],
     "category": "trash-bins",
-    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12208/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/trash-bins/trash-bin-12208/"
+    }
   },
   {
     "id": "trash-bin-12206",
@@ -582,7 +628,9 @@
       "trash-bin-12206-lid"
     ],
     "category": "trash-bins",
-    "source": "https://metalfabrik.eu/category/trash-bins/trash-bin-12206/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/trash-bins/trash-bin-12206/"
+    }
   },
   {
     "id": "round-planters",
@@ -605,7 +653,9 @@
       "planter-14202-4-1"
     ],
     "category": "planters",
-    "source": "https://metalfabrik.eu/category/planters/planters-14202/round-planters/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/planters/planters-14202/round-planters/"
+    }
   },
   {
     "id": "single-bike-rack-13211",
@@ -673,7 +723,9 @@
       "bike-rack-13215-70-b"
     ],
     "category": "bike-racks",
-    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13215/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/bike-racks/bike-rack-13215/"
+    }
   },
   {
     "id": "bike-rack-13101",
@@ -689,7 +741,9 @@
       "single-sided-bike-rack-1310-1"
     ],
     "category": "bike-racks",
-    "source": "https://metalfabrik.eu/category/bike-racks/bike-rack-13101/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/bike-racks/bike-rack-13101/"
+    }
   },
   {
     "id": "table-25101",
@@ -704,7 +758,9 @@
       "table-25101-w"
     ],
     "category": "picnic-tables",
-    "source": "https://metalfabrik.eu/category/picnic-tables/table-25101/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/picnic-tables/table-25101/"
+    }
   },
   {
     "id": "single-lounger-19101-steel",
@@ -734,7 +790,9 @@
       "bench-11220-w"
     ],
     "category": "benches",
-    "source": "https://metalfabrik.eu/category/benches/bench-11220/"
+    "legacy": {
+      "old_url": "https://metalfabrik.eu/category/benches/bench-11220/"
+    }
   },
   {
     "id": "single-lounger-19101",
