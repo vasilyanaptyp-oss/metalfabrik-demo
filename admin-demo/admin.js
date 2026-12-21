@@ -101,7 +101,7 @@ async function renderProductScreen() {
       const thost = $('[data-var-table-host]', det);
       const sample = p.variations.slice(0, 6);
       const vKeys = Array.from(new Set(sample.flatMap((v) => Object.keys(v.attrs || {}))));
-      const labelOf = (k) => k.replace(/^pa_/, '').replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+      const labelOf = (k) => k.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
       thost.innerHTML = `<div class="adm-table-wrap" tabindex="0" role="region" aria-label="Variations preview"><table class="adm-table">
         <thead><tr><th>ID</th><th>Variation SKU</th><th>Price</th>${vKeys.map((k) => `<th>${esc(labelOf(k))}</th>`).join('')}<th>Weight / L×W×H</th></tr></thead>
         <tbody>${sample.map((v) => {
@@ -594,7 +594,7 @@ async function ensureIndex() {
     });
     (p.variations || []).forEach((v) => {
       Object.entries(v.attrs || {}).forEach(([k, val]) => {
-        const cleanK = k.replace(/^pa_/, '').replace(/-/g, ' ');
+        const cleanK = k.replace(/-/g, ' ');
         const cleanV = String(val || '').replace(/-/g, ' ');
         addKnown(cleanK, cleanV);
       });

@@ -21,7 +21,7 @@
 .req-dot { display: inline-block; width: .5rem; height: .5rem; border-radius: var(--r-round); flex: none; }
 .req-dot--demo { background: var(--c-accent-ink); }
 .req-dot--sim { background: transparent; box-shadow: inset 0 0 0 2px var(--c-accent-ink); }
-.req-dot--wp { background: var(--c-muted); }
+.req-dot--production { background: var(--c-muted); }
 
 .req-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); padding-block: var(--s-7) var(--section-y); }
 .req-toc { display: none; }

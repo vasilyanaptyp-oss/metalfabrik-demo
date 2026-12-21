@@ -86,7 +86,7 @@ function productCard(d, p, from) {
 const STATUS = {
   demo: { label: 'Working in demo', cls: 'demo' },
   sim: { label: 'Shown in admin demo', cls: 'sim' },
-  wp: { label: 'In the production build', cls: 'wp' },
+  production: { label: 'In the production build', cls: 'production' },
 };
 
 function pickers(d) {
@@ -145,7 +145,7 @@ async function renderRequirements() {
   const [req, qa] = await Promise.all([getJSON('content/requirements'), getJSON('content/qa-results')]);
   if (!req) { list.innerHTML = '<p class="t-muted">The checklist could not be loaded.</p>'; return; }
   const checks = (qa && qa.pages_checked && qa.checks) || {};
-  const counts = { all: 0, demo: 0, sim: 0, wp: 0 };
+  const counts = { all: 0, demo: 0, sim: 0, production: 0 };
   const toc = [];
   const secHtml = req.sections.map((s) => {
     const sid = 's-' + s.num.replace(/\./g, '-');

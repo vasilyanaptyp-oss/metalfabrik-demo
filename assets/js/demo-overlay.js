@@ -67,23 +67,53 @@
       var r = indexedDB.open('mfdemo', 1);
       r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('blobs')) r.result.createObjectStore('blobs'); };
       r.onsuccess = function () { res(r.result); };
-      r.onerror = function () { rej(r.error); };
+      r.onerror = r.onblocked = function () { rej(storeError(r.error)); };
     });
+    dbp.catch(function () { dbp = null; });   /* a failed open is not remembered: the next upload tries again */
     return dbp;
+  }
+  /* Every storage failure leaves here as a real Error with a sentence a person can read. The browser may give no error
+     object at all: WebKit aborts the transaction with transaction.error = null and keeps the reason on the request. */
+  function storeError(e) {
+    var name = (e && e.name) || '', detail = (e && e.message) || '';
+    var err = new Error(name === 'QuotaExceededError'
+      ? 'the storage of this browser is full. “Reset demo” in the user menu frees it (all demo changes are cleared), then upload again.'
+      : 'this browser refused to store the file. Try again, or open the admin in another browser.');
+    err.name = name || 'StorageError';
+    err.detail = detail;   /* the browser's own wording, for whoever debugs; not shown */
+    return err;
   }
   function tx(mode, fn) {
     return db().then(function (d) {
       return new Promise(function (res, rej) {
-        var t = d.transaction('blobs', mode), s = t.objectStore('blobs'), out;
-        var r = fn(s);
-        if (r) r.onsuccess = function () { out = r.result; };
+        var t, r, out, why = null;
+        try { t = d.transaction('blobs', mode); r = fn(t.objectStore('blobs')); } catch (e) { return rej(storeError(e)); }
+        if (r) { r.onsuccess = function () { out = r.result; }; r.onerror = function () { why = r.error; }; }
         t.oncomplete = function () { res(out); };
-        t.onerror = t.onabort = function () { rej(t.error); };
+        t.onerror = t.onabort = function () { rej(storeError(t.error || why)); };
       });
     });
   }
-  function putBlob(id, blob) { return tx('readwrite', function (s) { return s.put(blob, id); }); }
-  function getBlob(id) { return tx('readonly', function (s) { return s.get(id); }).catch(function () { return null; }); }
+  /* Some browsers cannot keep a Blob in IndexedDB (WebKit in a private window answers "Error preparing Blob/File data to be
+     stored in object store"). Their uploads are stored as plain bytes with the type next to them; getBlob gives back a Blob either way. */
+  var bytesOnly = false;
+  function putBytes(id, blob) {
+    return new Promise(function (res, rej) {
+      var fr = new FileReader();
+      fr.onload = function () { res(fr.result); };
+      fr.onerror = function () { rej(storeError(fr.error)); };
+      fr.readAsArrayBuffer(blob);
+    }).then(function (buf) { return tx('readwrite', function (s) { return s.put({ type: blob.type || '', buf: buf }, id); }); });
+  }
+  function putBlob(id, blob) {
+    if (bytesOnly) return putBytes(id, blob);
+    return tx('readwrite', function (s) { return s.put(blob, id); }).catch(function (e) {
+      if (e && e.name === 'QuotaExceededError') throw e;
+      return putBytes(id, blob).then(function (r) { bytesOnly = true; return r; });   /* fails too: that error is the one reported */
+    });
+  }
+  function asBlob(v) { return v && !(v instanceof Blob) && v.buf ? new Blob([v.buf], { type: v.type || '' }) : v; }
+  function getBlob(id) { return tx('readonly', function (s) { return s.get(id); }).then(asBlob).catch(function () { return null; }); }
   function delBlob(id) { return tx('readwrite', function (s) { return s.delete(id); }); }
   var urls = {};
   function mediaURL(ref) {

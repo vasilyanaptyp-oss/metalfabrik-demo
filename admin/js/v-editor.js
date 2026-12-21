@@ -424,6 +424,18 @@ export async function render(view, { parts, q, go }) {
 
   /* ---------------------------------------------------------- OPTIONS (attributes) */
   const usedKeys = () => { const s = new Set(); P.variations.forEach((v) => Object.keys(v.attrs || {}).forEach((k) => s.add(k))); return s; };
+  /* Option key: the id of an option inside this product; variations refer to it. A new option gets the slug of its EN name
+     (made unique in the product, never the key of an option that variations already use). Once saved, a key never changes. */
+  const freshOpts = new WeakSet();
+  const optionKey = (a) => {
+    const taken = usedKeys();
+    P.attributes.forEach((x) => { if (x === a) return; if (x.key) taken.add(x.key); (x.values || []).forEach((v) => { if (v.attr) taken.add(v.attr); }); });
+    const base = slugify(LE(a.name)) || 'option';
+    let k = base;
+    for (let n = 2; taken.has(k); n++) k = `${base}-${n}`;
+    return k;
+  };
+  const fixOptionKeys = () => P.attributes.forEach((a) => { if (!a.key || freshOpts.has(a)) a.key = optionKey(a); freshOpts.delete(a); });
   function drawOptions() {
     const el = sec('options');
     const used = usedKeys();
@@ -456,7 +468,7 @@ export async function render(view, { parts, q, go }) {
     hydrate(el);
     $$('.attr', el).forEach((box) => {
       const a = P.attributes[Number(box.dataset.ai)], ai = Number(box.dataset.ai);
-      $('[data-aname]', box).addEventListener('input', (e) => { a.name = a.name || {}; a.name[lang] = e.target.value; trMarked.delete('a' + ai); e.target.classList.remove('tr-placeholder'); changed(); });
+      $('[data-aname]', box).addEventListener('input', (e) => { a.name = a.name || {}; a.name[lang] = e.target.value; if (freshOpts.has(a)) a.key = optionKey(a); trMarked.delete('a' + ai); e.target.classList.remove('tr-placeholder'); changed(); });
       $$('tr[data-vi]', box).forEach((tr) => {
         const vi = Number(tr.dataset.vi), v = a.values[vi];
         $('[data-vlabel]', tr).addEventListener('input', (e) => { v.label = v.label || {}; v.label[lang] = e.target.value; if (lang === 'en' && !v.value) v.value = slugify(e.target.value); trMarked.delete(`a${ai}v${vi}`); e.target.classList.remove('tr-placeholder'); changed(); });
@@ -482,7 +494,7 @@ export async function render(view, { parts, q, go }) {
     });
     if (!locked()) {
       sortable($('[data-attrs]', el), { items: '.attr', onSort: (_, from, to) => { moveInArray(P.attributes, from, to); drawOptions(); changed(); } });
-      $('[data-aadd]', el).onclick = () => { P.attributes.push({ key: 'pa_new-' + uid('').slice(-4), name: { en: '', lv: '' }, display: 'text', select: 'single', values: [{ value: '', label: { en: '', lv: '' }, default: true }, { value: '', label: { en: '', lv: '' } }] }); drawOptions(); changed(); const n = $$('[data-aname]', el); n[n.length - 1].focus(); };
+      $('[data-aadd]', el).onclick = () => { const na = { key: '', name: { en: '', lv: '' }, display: 'text', select: 'single', values: [{ value: '', label: { en: '', lv: '' }, default: true }, { value: '', label: { en: '', lv: '' } }] }; freshOpts.add(na); P.attributes.push(na); na.key = optionKey(na); drawOptions(); changed(); const n = $$('[data-aname]', el); n[n.length - 1].focus(); };
     }
   }
 
@@ -742,6 +754,7 @@ export async function render(view, { parts, q, go }) {
     if (guard.stale() && !(await confirmDialog({ title: 'This product was changed in another tab', body: 'It was saved in another tab or window after you opened it here. If you save now, your version replaces that one.', ok: 'Replace with my version', cancel: 'Cancel', danger: true }))) return false;
     /* a published product without photos shows a placeholder tile on the site: say so before it goes live */
     if (P.status === 'published' && !P.images.length && (orig.images || []).length && !(await confirmDialog({ title: 'Save without photos?', body: `${esc(LE(P.name))} is published and has no photo now. The site will show a grey tile with the product code instead of a picture, on the product page and in the category.`, ok: 'Save without photos', cancel: 'Back to the photos' }))) { sec('photos').scrollIntoView({ behavior: 'smooth', block: 'start' }); return false; }
+    fixOptionKeys();
     const st0 = store.get();
     let famId = P.family_id;
     const famBefore = orig.family_id;

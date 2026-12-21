@@ -2,6 +2,7 @@
 import { $, $$, esc, icon, img, hydrate, load, ingest, isImageFile, kb, L, LE, thumbOf, store, isRef } from './core.js';
 
 /* ------------------------------------------------------------ toasts */
+const PHONE = window.matchMedia('(max-width: 640px)');   /* the phone layout of admin.css */
 export function toast(msg, { type = 'ok', action = null, link = null, ms = 6000 } = {}) {
   const host = document.getElementById('toasts');
   const el = document.createElement('div');
@@ -14,6 +15,12 @@ export function toast(msg, { type = 'ok', action = null, link = null, ms = 6000 
   /* the same message twice (pressing Save again on the same error) replaces the first one instead of stacking */
   [...host.children].forEach((o) => { if (o.dataset.msg === String(msg)) o.remove(); });
   el.dataset.msg = String(msg);
+  /* One confirmation and one error at a time, the newest: stacked "Saved", "uploaded", "uploaded" took a quarter of a phone
+     screen and lay over the buttons above the save bar. A message with Undo is never replaced by a newer message: it stays
+     until it closes, or until it is the oldest of more than the screen holds (2 on a phone, 3 on a desktop). */
+  const kind = type === 'err' ? 'err' : action ? 'undo' : 'ok';
+  el.dataset.kind = kind;
+  if (kind !== 'undo') [...host.children].forEach((o) => { if (o.dataset.kind === kind) o.remove(); });
   host.appendChild(el);
   const close = () => { el.classList.add('is-out'); setTimeout(() => el.remove(), 220); };
   el.querySelector('[data-t-x]').onclick = close;
@@ -21,7 +28,9 @@ export function toast(msg, { type = 'ok', action = null, link = null, ms = 6000 
   let t = setTimeout(close, action ? Math.max(ms, 9000) : ms);
   el.addEventListener('pointerenter', () => clearTimeout(t));
   el.addEventListener('pointerleave', () => { t = setTimeout(close, 2500); });
-  while (host.children.length > 3) host.firstElementChild.remove();
+  /* the "Processing" message is not counted and never pushed out */
+  const open = () => [...host.children].filter((o) => o.dataset.kind);
+  while (open().length > (PHONE.matches ? 2 : 3)) open()[0].remove();
   return close;
 }
 
@@ -235,13 +244,15 @@ export async function uploadFiles(files, { imagesOnly = true } = {}) {
   }
   /* visible from the first moment: large photos take a few seconds to convert */
   const busy = todo.length ? busyToast('') : null;
-  for (let i = 0; i < todo.length; i++) {
-    const f = todo[i];
-    busy.set(`${isImageFile(f) ? 'Processing' : 'Uploading'} ${todo.length > 1 ? `${i + 1} of ${todo.length}: ` : ''}${f.name} (${kb(f.size)})`);
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   /* let the message paint before the conversion starts */
-    try { ok.push(await ingest(f)); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
-  }
-  if (busy) busy.close();
+  try {
+    for (let i = 0; i < todo.length; i++) {
+      const f = todo[i];
+      busy.set(`${isImageFile(f) ? 'Processing' : 'Uploading'} ${todo.length > 1 ? `${i + 1} of ${todo.length}: ` : ''}${f.name} (${kb(f.size)})`);
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));   /* let the message paint before the conversion starts */
+      /* whatever goes wrong with one file (also a rejection without an error object), the loop goes on and the message names the file */
+      try { ok.push(await ingest(f)); } catch (e) { bad.push(`${f.name}: ${(e && e.message) || (typeof e === 'string' && e) || 'could not be saved in this browser.'}`); }
+    }
+  } finally { if (busy) busy.close(); }   /* the "Processing" message never outlives the work */
   if (ok.length) {
     const conv = ok.filter((m) => m.converted);
     const saved = conv.reduce((s, m) => s + (m.orig.size - m.size), 0);

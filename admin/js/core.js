@@ -243,7 +243,8 @@ export async function ingest(file, { usedFor = '' } = {}) {
   const baseName = (file.name || 'file').replace(/\s+/g, '-');
   const name = uniqueName(isImg ? baseName.replace(/\.[^.]+$/, '') + '.webp' : baseName, names);
   const id = uid('m');
-  await MF.putBlob(id, blob);
+  /* nothing is recorded for a file the browser did not store; the reason goes to the person in plain words */
+  try { await MF.putBlob(id, blob); } catch (e) { throw new Error(`could not be saved, ${(e && e.message) || 'this browser refused to store the file.'}`); }
   const meta = { id, name, type: blob.type || file.type || 'application/octet-stream', size: blob.size, kind: isImg ? 'image' : 'file', w, h,
     orig: { name: file.name, size: file.size, type: file.type }, converted, created: new Date().toISOString(), usedFor };
   store.save(null, (st) => { st.media = st.media || {}; st.media[id] = meta; });
