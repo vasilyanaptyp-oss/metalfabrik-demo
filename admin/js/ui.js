@@ -72,7 +72,7 @@ export function markInvalid(root, items) {
     let s = document.getElementById(id);
     if (!s) {
       s = document.createElement('span'); s.className = 'field__err'; s.id = id; s.dataset.ferr = el.id;
-      let host = el; while (host.parentElement && !host.parentElement.matches('.field, td, .sec__body')) host = host.parentElement;
+      let host = el; while (host.parentElement && !host.parentElement.matches('.field, td, .palrow, .sec__body')) host = host.parentElement;
       host.after(s);
     }
     if (s.textContent !== text) s.textContent = text;
@@ -108,11 +108,12 @@ export function modal({ title = '', body = '', foot = '', size = '', onClose = n
   document.body.appendChild(wrap);
   openModals++;
   document.documentElement.style.overflow = 'hidden';
+  const page = document.getElementById('app'); if (page) page.inert = true;   /* nothing behind the dialog can be reached */
   let closed = false;
   const close = (v) => {
     if (closed) return; closed = true;
     wrap.remove(); openModals--;
-    if (!openModals) document.documentElement.style.overflow = '';
+    if (!openModals) { document.documentElement.style.overflow = ''; if (page) page.inert = false; }
     document.removeEventListener('keydown', onKey, true);
     if (prev && prev.focus) prev.focus();
     if (onClose) onClose(v);
@@ -294,13 +295,28 @@ export async function clientLibrary() {
   return libCache;
 }
 export function resetLibrary() { libCache = null; }
+/* the files of the catalogue: documents and 3D files of all products, each file once, with the products that use it */
+export async function clientFiles() {
+  const out = new Map();
+  const add = (f, kind, p) => {
+    if (!f || !f.file || isRef(f.local || f.url || '')) return;
+    const key = kind + '|' + f.file;
+    if (!out.has(key)) out.set(key, { src: `file:${key}`, name: f.file, kind: 'file', group: kind, size: f.size_kb ? f.size_kb * 1024 : null, entry: f, used: new Set() });
+    out.get(key).used.add(LE(p.name));
+  };
+  (await load('products')).filter((p) => !p._deleted).forEach((p) => { const d = p.downloads || {}; ['dimensions', 'product_sheet', 'installation', 'maintenance', 'lca'].forEach((k) => add(d[k], 'doc', p)); (d.files_3d || []).forEach((f) => add(f, '3d', p)); });
+  /* files that serve many products (the maintenance manual) come first */
+  return [...out.values()].sort((a, b) => b.used.size - a.used.size || a.name.localeCompare(b.name, 'en', { numeric: true }));
+}
+const IS_3D = /\.(dwg|sat|step|stp|ifc|dxf|igs|skp)$/i;
 
 /* ------------------------------------------------------------ media picker */
+/* kind: 'image', 'file' (documents) or '3d'; a chosen catalogue file comes back with its original record in .entry */
 export function mediaPicker({ title = 'Choose a photo', multiple = false, kind = 'image', note = '' } = {}) {
   return new Promise(async (res) => {
-    const lib = kind === 'image' ? await clientLibrary() : [];
+    const lib = kind === 'image' ? await clientLibrary() : (await clientFiles()).filter((x) => x.group === (kind === '3d' ? '3d' : 'doc'));
     const st = store.get();
-    const own = Object.values(st.media || {}).filter((m) => !m._deleted && (kind === 'image' ? m.kind === 'image' : true)).sort((a, b) => b.created.localeCompare(a.created));
+    const own = Object.values(st.media || {}).filter((m) => !m._deleted && (kind === 'image' ? m.kind === 'image' : kind === '3d' ? IS_3D.test(m.name) : !IS_3D.test(m.name))).sort((a, b) => b.created.localeCompare(a.created));
     const picked = new Map();
     const body = document.createElement('div');
     body.className = 'stack';
@@ -308,10 +324,10 @@ export function mediaPicker({ title = 'Choose a photo', multiple = false, kind =
       <div class="drop" data-drop><span class="drop__ic">${icon('upload')}</span><span class="drop__txt"><b>Upload from your computer</b>${kind === 'image' ? 'PNG, JPG, JPEG or WEBP · converted to WebP automatically · over 500 KB compressed' : 'Any file (PDF, PNG, DWG, SAT …)'}</span><button class="btn" type="button" data-up>${icon('upload')} Choose files</button></div>
       ${note ? `<p class="small muted">${esc(note)}</p>` : ''}
       <div class="row"><div class="search-in grow">${icon('search')}<input class="input" type="search" placeholder="Search by file or product name" aria-label="Search by file or product name" data-q></div>
-        ${kind === 'image' ? `<select class="select" data-g style="width:auto"><option value="">All client photos</option><option value="own">Uploaded in this demo</option><option value="site">Site photos</option><option value="project">Project photos</option><option value="product">Product photos</option><option value="blog">Blog images</option></select>` : ''}</div>
-      <div class="mgrid" data-grid style="padding:0"></div>
+        ${kind === 'image' ? `<select class="select" data-g style="width:auto"><option value="">All client photos</option><option value="own">Uploaded in this demo</option><option value="site">Site photos</option><option value="project">Project photos</option><option value="product">Product photos</option><option value="blog">Blog images</option></select>` : '<select class="select" data-g aria-label="Source" style="width:auto"><option value="">All files</option><option value="own">Uploaded in this demo</option></select>'}</div>
+      <div class="mgrid ${kind === 'image' ? '' : 'mgrid--files'}" data-grid style="padding:0"></div>
       <div class="more" data-more style="border:0"><button class="btn" type="button">Show more</button></div>`;
-    const md = modal({ title, body, size: 'wide', foot: `<span class="muted small grow" data-sel>Nothing selected</span><button class="btn" type="button" data-cancel>Cancel</button><button class="btn btn--primary" type="button" data-ok disabled>${multiple ? 'Add selected' : 'Use this photo'}</button>`, onClose: (v) => res(v || null) });
+    const md = modal({ title, body, size: 'wide', foot: `<span class="muted small grow" data-sel>Nothing selected</span><button class="btn" type="button" data-cancel>Cancel</button><button class="btn btn--primary" type="button" data-ok disabled>${multiple ? 'Add selected' : kind === 'image' ? 'Use this photo' : 'Use this file'}</button>`, onClose: (v) => res(v || null) });
     const grid = body.querySelector('[data-grid]');
     let limit = 48;
     const items = () => {
@@ -326,7 +342,7 @@ export function mediaPicker({ title = 'Choose a photo', multiple = false, kind =
       const list = items();
       grid.innerHTML = list.slice(0, limit).map((x) => `<button class="mtile is-pick${x.group === 'own' ? ' is-new' : ''}" type="button" data-src="${esc(x.src)}" aria-pressed="${picked.has(x.src)}">
         <span class="mtile__img">${x.kind === 'file' ? `<span class="dl__ext">${esc(x.name.split('.').pop())}</span>` : img(x.thumb, { cls: '', w: 240, h: 180 })}</span>
-        <span class="mtile__body"><span class="mtile__name">${esc(x.name)}</span><span class="mtile__used">${x.group === 'own' ? 'Uploaded in this demo' : esc([...x.used].slice(0, 2).join(', ') || 'Not used yet')}</span></span></button>`).join('') || `<div class="empty" style="grid-column:1/-1"><b>No files match</b>Try another word or upload a file.</div>`;
+        <span class="mtile__body"><span class="mtile__name" title="${esc(x.name)}">${esc(x.name)}</span><span class="mtile__used">${x.group === 'own' ? 'Uploaded in this demo' : kind === 'image' ? esc([...x.used].slice(0, 2).join(', ') || 'Not used yet') : `Used by ${x.used.size > 1 ? `${x.used.size} products` : esc([...x.used][0])}`}</span></span></button>`).join('') || `<div class="empty" style="grid-column:1/-1"><b>No files match</b>Try another word or upload a file.</div>`;
       body.querySelector('[data-more]').hidden = list.length <= limit;
       hydrate(grid);
     };

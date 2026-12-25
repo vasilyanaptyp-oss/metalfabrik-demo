@@ -29,3 +29,5 @@ export function col(head, ...names) {
   for (const n of names) { const i = h.findIndex((x) => x === n || x.startsWith(n)); if (i >= 0) return i; }
   return -1;
 }
+/* a text typed by a visitor that starts like a formula gets an apostrophe, so Excel shows it instead of running it (phone numbers stay as they are) */
+export const safeCell = (v) => { const s = v == null ? '' : String(v); return /^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d ().-]+$/.test(s) ? "'" + s : s; };

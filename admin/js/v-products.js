@@ -1,6 +1,7 @@
 /* Products: the admin's start screen (spec 4.5): quick actions, list with search and filters, items needing attention, recent changes. */
-import { $, $$, esc, icon, img, hydrate, load, LE, money, store, thumbOf, ago, plural } from './core.js';
+import { $, $$, esc, icon, img, hydrate, load, LE, money, store, thumbOf, ago, plural, can, keepHash } from './core.js';
 import { modal, productSearch, statusBadge } from './ui.js';
+import { inFamily } from './catalog.js';
 
 export async function render(view, { q, go }) {
   view.innerHTML = `
@@ -9,10 +10,10 @@ export async function render(view, { q, go }) {
       </div>
     <nav class="quick" aria-label="Quick actions">
       <a class="btn btn--primary" href="#/product/new" title="New product or configuration">Add product ${icon('plus')}</a>
-      <a class="btn" href="#/prices" title="By percentage, by category or with a CSV file">${icon('percent')} Update prices</a>
+      ${can('prices') ? `<a class="btn" href="#/prices" title="By percentage, by category or with a price file">${icon('percent')} Update prices</a>` : ''}
       <a class="btn" href="#/blog/new" title="Write and publish">${icon('news')} New blog post</a>
       <button class="btn" type="button" data-projects title="Photos of real installations, in a product's gallery">${icon('images')} Add project photos</button>
-      <a class="btn" href="#/import" title="CSV templates">${icon('swap')} Import / export</a>
+      ${can('import') ? `<a class="btn" href="#/import" title="XLSX and CSV">${icon('swap')} Import / export</a>` : ''}
     </nav>
     <div class="split">
       <section class="panel" aria-label="Product list">
@@ -30,7 +31,7 @@ export async function render(view, { q, go }) {
       </section>
       <aside class="rail">
         <section class="panel"><div class="panel__head"><h2 class="panel__title">Needs attention</h2></div><div class="attn" data-attn><p class="muted small">Checking the catalogue…</p></div></section>
-        <section class="panel"><div class="panel__head"><h2 class="panel__title">Recent changes</h2></div><ul class="log" data-log></ul></section>
+        <section class="panel"><div class="panel__head"><h2 class="panel__title">Recent changes</h2>${can('log') ? '<a class="small" href="#/log" style="margin-left:auto">All changes</a>' : ''}</div><ul class="log" data-log></ul></section>
       </aside>
     </div>`;
 
@@ -50,14 +51,14 @@ export async function render(view, { q, go }) {
     const p = new URLSearchParams();
     if (state.q) p.set('q', state.q); if (state.cat) p.set('cat', state.cat); if (state.fam) p.set('fam', state.fam); if (state.st) p.set('status', state.st); if (state.attn) p.set('attn', state.attn);
     const h = '#/products' + (p.toString() ? '?' + p : '');
-    if (location.hash !== h) history.replaceState(null, '', h);
+    keepHash(h);
   };
   const filtered = () => {
     const s = state.q.trim().toLowerCase();
     return list.filter((p) => {
       if (s && !((p.sku || '').toLowerCase().includes(s) || LE(p.name).toLowerCase().includes(s) || LE(p.name, 'lv').toLowerCase().includes(s) || (p.variation_skus || []).some((v) => v.toLowerCase().includes(s)))) return false;
       if (state.cat && !(p.categories || []).includes(state.cat)) return false;
-      if (state.fam && p.family_id !== state.fam) return false;
+      if (state.fam && !inFamily(p, state.fam)) return false;
       const status = p.status === 'draft' ? 'draft' : 'published';
       if (state.st && status !== state.st) return false;
       if (state.attn && attnSets && attnSets[state.attn] && !attnSets[state.attn].ids.has(p.id)) return false;
@@ -72,7 +73,7 @@ export async function render(view, { q, go }) {
       tr: `<tr class="is-link" data-href="${href}"><td class="thumb">${img(th, { w: 88, h: 88 })}</td>
         <td><a class="pname" href="${href}">${esc(LE(p.name) || '(no name)')}</a><span class="psku">${esc(p.sku || 'no SKU')}</span></td>
         <td>${cs.length ? esc(catName.get(cs[0]) || cs[0]) + (cs.length > 1 ? ` <span class="muted small">+${cs.length - 1}</span>` : '') : '<span class="badge badge--err">None</span>'}</td>
-        <td>${p.family_id ? esc(famName.get(p.family_id) || p.family_id) : '<span class="badge badge--err">None</span>'}</td>
+        <td>${p.family_id ? esc(famName.get(p.family_id) || p.family_id) + ((p.families || []).length > 1 ? ` <span class="muted small">+${p.families.length - 1}</span>` : '') : '<span class="badge badge--err">None</span>'}</td>
         <td class="num">${money(p.price_from_eur)}</td><td>${statusBadge(p.status)}</td></tr>`,
       card: `<a class="pcard" href="${href}">${img(th, { w: 96, h: 96 })}<span class="pcard__main"><b>${esc(LE(p.name) || '(no name)')}</b><span class="psku">${esc(p.sku || 'no SKU')}</span><span class="small muted">${esc(catName.get(cs[0]) || '')}</span></span><span class="pcard__side"><b class="nowrap">${money(p.price_from_eur)}</b>${statusBadge(p.status)}</span></a>`,
     };
@@ -114,7 +115,7 @@ export async function render(view, { q, go }) {
   const st = store.get();
   const log = st.log || [];
   $('[data-log]', view).innerHTML = log.length
-    ? log.slice(0, 8).map((l) => `<li><span>${l.href ? `<a href="${esc(l.href)}">${esc(l.text)}</a>` : esc(l.text)}</span><time datetime="${esc(l.t)}">${esc(ago(l.t))}${l.site ? ` · <a href="${esc(l.site)}" target="_blank" rel="noopener">View on site</a>` : ''}</time></li>`).join('')
+    ? log.slice(0, 8).map((l) => `<li><span>${l.href ? `<a href="${esc(l.href)}">${esc(l.text)}</a>` : esc(l.text)}</span><time datetime="${esc(l.t)}">${l.by ? `${esc(l.by)} · ` : ''}${esc(ago(l.t))}${l.pid ? ` · <a href="#/history/${encodeURIComponent(l.pid)}?v=${l.n}">Compare</a>` : ''}${l.site ? ` · <a href="${esc(l.site)}" target="_blank" rel="noopener">View on site</a>` : ''}</time></li>`).join('')
     : '<li class="muted">No changes yet. Everything you save appears here.</li>';
 
   /* items needing attention: real counts from the full catalogue */

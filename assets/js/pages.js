@@ -2,7 +2,7 @@
  * Renders requirements.html, page.html (?p=<slug>, footer pages + landing) and blog.html (list / ?p=<slug>).
  * Content: site/content/pages.json, blog.json, requirements.json (+ qa-results.json written by the QA run).
  */
-import { getJSON, getProducts, tr, lang, onLang, siteUrl, price } from './i18n.js';
+import { getJSON, getProducts, tr, lang, onLang, siteUrl, price, socialMeta } from './i18n.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -317,6 +317,7 @@ async function renderPage() {
   const isFallbackEn = lang() === 'lv' && !pg.body.lv;
   const body = useLv ? pg.body.lv : pg.body.en;
   setMetaDesc(isFallbackEn ? `${shownTitle}: lapa pašlaik pieejama angļu valodā.` : body);
+  socialMeta('');
   const fallbackNote = isFallbackEn
     ? `<p class="pg-note">${icon('globe-simple')}<span>Šī lapa pašlaik ir pieejama tikai angļu valodā.</span></p>` : '';
   const c = crumbs();
@@ -341,7 +342,7 @@ async function renderPage() {
     if (sum.querySelector('.faq-toggle')) return;
     sum.insertAdjacentHTML('beforeend', `<span class="faq-toggle" aria-hidden="true">${icon('plus', 'icon icon--sm faq-ico faq-ico--plus')}${icon('minus', 'icon icon--sm faq-ico faq-ico--minus')}</span>`);
   });
-  if (slug === 'contacts') mountContactForm($('.pg-article', host));
+  if ((pg.key || slug) === 'contacts') mountContactForm($('.pg-article', host));
   fixLinks(host);
 }
 
@@ -478,7 +479,7 @@ async function renderLanding(host, pg, title, body, note, isFallbackEn = false) 
   } else {
     host.innerHTML = `<section class="lp-hero">${heroTextHtml}${LP_FIGURE()}</section>${afterHeroHtml}`;
   }
-  fixLinks(host, pg.slug === 'solar-furniture' ? 'solar-furniture' : '');
+  fixLinks(host, (pg.key || pg.slug) === 'solar-furniture' ? 'solar-furniture' : '');
   const sec = $('[data-lp-products]', host);
   if (!sec) return;
   const fillProducts = async () => {
@@ -626,6 +627,7 @@ async function renderBlog() {
   const t = title(p);
   document.title = `${t} · Metalfabrik`;
   setMetaDesc(lang() === 'lv' && !p.has_lv ? `${t}: raksts pašlaik pieejams angļu valodā.` : (tr(p.excerpt) || p.excerpt.en || (p.body && (p.body.lv || p.body.en))));
+  socialMeta(p.image);
   try {
     let ldEl = document.getElementById('mf-article-ld');
     if (!ldEl) { ldEl = document.createElement('script'); ldEl.type = 'application/ld+json'; ldEl.id = 'mf-article-ld'; document.head.appendChild(ldEl); }

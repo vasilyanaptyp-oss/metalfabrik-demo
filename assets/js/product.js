@@ -71,6 +71,7 @@ const UI = {
     printSheet: 'Print / Save Product Sheet (PDF)',
     printMeta: 'Specification sheet · metalfabrik.eu · Prices excl. VAT',
     unlocked: 'Unlocked for your account.',
+    no3d: 'Your account has no 3D access yet. Write to us and we will switch it on.',
     snapped: (changes) => `Adjusted ${changes} to match available configuration.`,
     colours: 'Colours',
     coloursLead: {
@@ -168,6 +169,7 @@ const UI = {
     printSheet: 'Drukāt / saglabāt produkta lapu (PDF)',
     printMeta: 'Tehniskā lapa · metalfabrik.eu · Cenas bez PVN',
     unlocked: 'Pieejami Jūsu kontam.',
+    no3d: 'Jūsu kontam vēl nav piekļuves 3D failiem. Rakstiet mums, un mēs to ieslēgsim.',
     snapped: (changes) => `Pielāgots (${changes}) atbilstoši pieejamajai konfigurācijai.`,
     colours: 'Krāsas',
     coloursLead: {
@@ -392,7 +394,7 @@ root.addEventListener('click', (e) => {
     else state.palChoice[mat] = val;
     syncPalettesUI();
     updateBuy(false);
-    const label = UI[lang].palette[mat] || mat;
+    const label = palTitle(mat);
     const resolved = hasPalVal(state.palChoice[mat]) ? resolvePalValue(mat, state.palChoice[mat], lang) : '';
     announceStatus(resolved ? `${label}: ${resolved}` : `${label}: ${t('clear')}`);
     return;
@@ -961,17 +963,21 @@ function optionHTML(a, i) {
 }
 
 /* configurations */
+/* a product can belong to several families: one row of configurations for each of them */
 function configsHTML() {
-  const { configs, product, family } = state;
   if (!DB.full) return '';
-  if (!configs || configs.length < 2) return '';
+  return [{ family: state.family, configs: state.configs }, ...(state.moreFamilies || [])].filter((x) => x.configs && x.configs.length > 1).map(configsRowHTML).join('');
+}
+function configsRowHTML({ family, configs }, row) {
+  const { product } = state;
+  const no = row ? `-${row + 1}` : '';
   const famName = family?.name ? L(family.name) : L(product.name);
   const from = state.category?.slug;
   return `
-  <section class="pp-sec pp-configs" id="configurations" data-pp-reveal aria-labelledby="pp-configs-h">
+  <section class="pp-sec pp-configs" id="configurations${no}" data-pp-reveal aria-labelledby="pp-configs-h${no}">
     <header class="pp-sec__head">
       <div>
-        <h2 class="pp-h2" id="pp-configs-h">${esc(t('configurations'))} <sup>${configs.length}</sup></h2>
+        <h2 class="pp-h2" id="pp-configs-h${no}">${row ? `${esc(famName)}: ${esc(t('configurations').toLowerCase())}` : esc(t('configurations'))} <sup>${configs.length}</sup></h2>
         <p class="pp-lead">${esc(UI[lang].configsLead(configs.length, famName))}</p>
       </div>
       ${navHTML()}
@@ -1239,7 +1245,7 @@ function downloadsHTML(p) {
   });
   const files3d = (d.files_3d || []).map(fileOf).filter(Boolean);
   const cadGroups = groupCadFiles(files3d);
-  const authed = !!shop.auth.user();
+  const signed = !!shop.auth.user(), authed = shop.auth.has3d();
   return `
   <aside class="pp-dl" id="downloads" aria-labelledby="pp-dl-h" data-downloads>
     <h2 class="pp-h2" id="pp-dl-h">${esc(t('downloads'))}</h2>
@@ -1270,8 +1276,8 @@ function downloadsHTML(p) {
       cadGroups.length
         ? `<div class="pp-3d${authed ? ' is-unlocked' : ''}" data-3d>
       <h3 class="pp-h3">${esc(t('files3d'))}</h3>
-      <p class="pp-lead" data-3d-lead aria-live="polite">${esc(authed ? t('unlocked') : t('files3dLead'))}</p>
-      <p class="pp-3d__user" data-3d-user ${authed ? '' : 'hidden'}><span>${esc(t('loggedAs'))} <b data-3d-name></b></span><button class="pp-3d__out" type="button" data-3d-logout>${esc(t('logout'))}</button></p>
+      <p class="pp-lead" data-3d-lead aria-live="polite">${esc(authed ? t('unlocked') : signed ? t('no3d') : t('files3dLead'))}</p>
+      <p class="pp-3d__user" data-3d-user ${signed ? '' : 'hidden'}><span>${esc(t('loggedAs'))} <b data-3d-name></b></span><button class="pp-3d__out" type="button" data-3d-logout>${esc(t('logout'))}</button></p>
       <ul class="pp-files">
         ${cadGroups
           .map((g) => {
@@ -1337,6 +1343,14 @@ function palGroupLabel(raw) {
   if (UI[lang].palGroup?.[key]) return UI[lang].palGroup[key];
   return s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : '';
 }
+/* the title and the finishes set in the admin (Colour palettes) come first, then the texts of this page */
+function palTitle(mat, l = lang) {
+  return LAt(DB?.palettes?.[mat]?.title, l) || UI[l]?.palette[mat] || UI.en.palette[mat] || L(DB?.palettes?.[mat]?.name) || mat;
+}
+function tropTags(l = lang) {
+  const f = DB?.palettes?.tropical?.finishes;
+  return Array.isArray(f) ? f.map((x) => LAt(x.name, l)) : UI[l]?.tropicalTags || UI.en.tropicalTags;
+}
 function resolvePalValue(mat, id, l = lang) {
   if (!hasPalVal(id)) return '';
   if (mat === 'steel') {
@@ -1362,7 +1376,7 @@ function resolvePalValue(mat, id, l = lang) {
     return String(id);
   }
   if (mat === 'tropical') {
-    const tags = UI[l]?.tropicalTags || UI.en.tropicalTags;
+    const tags = tropTags(l);
     const idx = Number(id);
     if (Number.isInteger(idx) && tags[idx] != null) return tags[idx];
     return String(id);
@@ -1473,7 +1487,7 @@ function palettesHTML(p) {
   };
   const cards = imgKeys.map((m) => {
     const pal = DB.palettes[m];
-    const title = UI[lang].palette[m] || L(pal.name) || m;
+    const title = palTitle(m);
     const im = imgOf(pal.image, pal.image_meta, title);
     const alt = L(pal.image_meta?.alt) || `${title} ${lang === 'lv' ? 'palete' : 'palette'}`;
     const groups = (pal.groups || []).filter((g) => g.colors?.length);
@@ -1514,7 +1528,7 @@ function palettesHTML(p) {
         }).join('')}</div>`
       : '';
     const tropHTML = m === 'tropical'
-      ? `<div class="pp-pal__tags">${UI[lang].tropicalTags.map((tg, idx) => {
+      ? `<div class="pp-pal__tags">${tropTags(lang).map((tg, idx) => {
           const on = hasPalVal(choices.tropical) && Number(choices.tropical) === idx;
           return `<button type="button" class="pp-pal__tag" data-pal-pick="tropical" data-pal-val="${idx}" aria-pressed="${on}">${esc(tg)}</button>`;
         }).join('')}</div>`
@@ -1615,7 +1629,7 @@ function projectsHTML(p) {
 
 /* related */
 function relatedHTML(p) {
-  const fam = new Set((state.configs || []).map((c) => String(c.id)));
+  const fam = new Set([state.configs || [], ...(state.moreFamilies || []).map((x) => x.configs)].flat().map((c) => String(c.id)));
   const list = (p.related || []).map(byId).filter((r) => r && r.id !== p.id && !fam.has(String(r.id)));
   if (!list.length) return '';
   const sizes = CARD_SIZES;
@@ -1882,7 +1896,7 @@ function updateBuy(userAction = true, extraNotice = '') {
     });
     palEntries.forEach(([mat, id]) => {
       const resolved = resolvePalValue(mat, id, lang);
-      if (resolved) parts.push(`${UI[lang].palette[mat] || mat}: ${resolved}`);
+      if (resolved) parts.push(`${palTitle(mat)}: ${resolved}`);
     });
     sEl.innerHTML = parts.length
       ? `<span class="pp-summary__k">${esc(t('summary'))}</span><span class="pp-summary__v">${parts.map((txt) => `<span>${esc(txt)}</span>`).join('')}</span>`
@@ -1928,7 +1942,7 @@ function currentOptionsForQuote() {
   Object.entries(state.palChoice || {}).forEach(([mat, id]) => {
     if (!hasPalVal(id)) return;
     options.push({
-      name: { en: UI.en.palette[mat] || mat, lv: UI.lv.palette[mat] || mat },
+      name: { en: palTitle(mat, 'en'), lv: palTitle(mat, 'lv') },
       value: { en: resolvePalValue(mat, id, 'en'), lv: resolvePalValue(mat, id, 'lv') },
     });
   });
@@ -2490,19 +2504,20 @@ function bindDownloads() {
   if (!box) return;
   let asked = false;
   sync3d = () => {
-    const authed = !!shop.auth.user();
+    const authed = shop.auth.has3d();
     box.classList.toggle('is-unlocked', authed);
     box.querySelectorAll('[data-3d-login], [data-3d-lock]').forEach((b) => { b.hidden = authed; });
     const links = box.querySelectorAll('[data-3d-file]');
     links.forEach((a) => { a.hidden = !authed; });
-    box.querySelector('[data-3d-lead]').textContent = authed ? t('unlocked') : t('files3dLead');
     const u = shop.auth.user();
-    box.querySelector('[data-3d-user]').hidden = !authed;
+    box.querySelector('[data-3d-lead]').textContent = authed ? t('unlocked') : u ? t('no3d') : t('files3dLead');
+    box.querySelector('[data-3d-user]').hidden = !u;
     box.querySelector('[data-3d-name]').textContent = u ? u.name || u.email || '' : '';
     if (authed && asked) { asked = false; links[0]?.focus({ preventScroll: true }); }
   };
   box.querySelectorAll('[data-3d-login]').forEach((b) =>
     b.addEventListener('click', () => {
+      if (shop.auth.user()) { shop.toast(t('no3d')); return; }
       asked = true;
       shop.auth.open('login');
     })
@@ -2518,6 +2533,9 @@ function bindDownloads() {
         shop.auth.open('login');
         return;
       }
+      if (!shop.auth.has3d()) { e.preventDefault(); sync3d(); shop.toast(t('no3d')); return; }
+      const pr = state.product;
+      shop.auth.log3d({ id: pr.id, sku: pr.sku, product: pr.name, file: a.getAttribute('data-3d-filename') || label });
       if (a.getAttribute('data-3d-hosted') !== '1' || (a.getAttribute('href') || '').startsWith('#')) {
         // static prototype has no copy of restricted CAD binaries: serve an honest demo-notice text file
         e.preventDefault();
@@ -2528,6 +2546,7 @@ function bindDownloads() {
   );
 }
 document.addEventListener('mf:auth', () => sync3d?.());
+window.addEventListener('storage', (e) => { if (e.key === window.MFDemo?.KEY) sync3d?.(); });   /* the admin switched 3D access in another tab */
 window.addEventListener('beforeprint', () => state?.hydrateAllSlides?.());
 
 /* ---------- long description: collapsed on small screens, one tap opens it ---------- */
@@ -2732,6 +2751,9 @@ function resolveFamily() {
   if (configs.length && !configs.includes(product)) configs = [product, ...configs];
   state.family = family;
   state.configs = configs;
+  state.moreFamilies = DB.families
+    .filter((f) => f !== family && (f.configs || []).map(String).includes(String(product.id)))
+    .map((f) => ({ family: f, configs: (f.configs || []).map(byId).filter(Boolean) }));
 }
 
 let notFound = false;

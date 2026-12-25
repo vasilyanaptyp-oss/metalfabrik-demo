@@ -1,13 +1,17 @@
 /* Product editor: one page, clear sections, sticky save bar (Ctrl/Cmd+S), EN / LV view with synchronised fields locked. */
-import { $, $$, esc, icon, img, hydrate, load, LE, L, clone, money, price2, round2, slugify, uid, store, thumbOf, productBySlug, productUrl, isRef, srcFor, mediaMeta, plural, PREVIEW_KEY, MF, tabGuard, storeEntry } from './core.js';
-import { trRows, cellState, summary, badge } from './tr.js';
+import { $, $$, esc, icon, img, hydrate, load, LE, L, clone, money, price2, round2, slugify, uid, store, thumbOf, productBySlug, productUrl, isRef, srcFor, mediaMeta, plural, PREVIEW_KEY, MF, tabGuard, storeEntry, versionsOf } from './core.js';
+import { palettesFor } from './catalog.js';
+import { SITE_IMG, serpHTML, socialHTML, sharedHTML, bindShared } from './seo.js';
+import { MAX_COMBOS, cleanSuffix, suffixIssue, valueKey, inVariations, comboPlan, skuClashes, createVariations, usersOf, valueName } from './variations.js';
+import { materialName } from './diff.js';
+import { trRows, cellState, summary, badge, machineDrafts, draftRow, fillMissing } from './tr.js';
 import { toast, modal, confirmDialog, sortable, moveInArray, pickFiles, uploadFiles, dropzone, mediaPicker, rte, blocksToHtml, htmlToBlocks, blocksToText, tagInput, productSearch, segmented, bindSeg, resetLibrary, markInvalid, notSavedText, focusField } from './ui.js';
 
 const EDITABLE = ['name', 'sku', 'slug', 'status', 'product_type', 'price_from_eur', 'variations', 'categories', 'family_id', 'families', 'config_label', 'is_default_config',
   'images', 'image_meta', 'attributes', 'description', 'description_blocks', 'downloads', 'project_images', 'project_image_meta', 'related', 'tags', 'seo', 'materials', 'palettes', 'sys_id'];
 const SECTIONS = [['basics', 'Basics'], ['translations', 'Translations'], ['price', 'Price & variations'], ['placement', 'Category & family'], ['photos', 'Photos'], ['options', 'Options'], ['description', 'Description'], ['downloads', 'Downloads'], ['projects', 'Project photos'], ['related', 'Related & tags'], ['seo', 'SEO']];
 const SLOTS = [['dimensions', 'Dimensions', 'PNG or PDF drawing'], ['product_sheet', 'Product sheet', 'PDF'], ['installation', 'Installation scheme', 'PDF'], ['maintenance', 'Maintenance manual', 'PDF, often shared by many products'], ['lca', 'LCA certificate', 'PDF or PNG, optional']];
-const TR = '[LV] ';   /* marks a placeholder "translation" made by the demo button: no translation service is called */
+const MATERIALS = ['steel', 'stainless', 'aluminium', 'corten', 'pine', 'tropical'];
 const PRICE_MAX = 999999.99;
 /* '' when the text is empty or a price (digits, up to two decimals, at most PRICE_MAX); otherwise the message for the user */
 const priceIssue = (text) => {
@@ -67,6 +71,11 @@ export async function render(view, { parts, q, go }) {
   if (!P.sys_id) P.sys_id = (P.legacy && P.legacy.old_id) || (orig._new ? nextSysId() : null);
   const famOrder = (fid) => { const f = famById.get(fid); const list = f ? [...(f.configs || [])] : []; if (fid && !list.includes(P.id)) list.push(P.id); return list; };
   let familyList = famOrder(P.family_id);
+  /* the other families of the product (family_id is the primary one): [{id, list: products in their order, def: is this product its default}] */
+  const extraOf = () => fams.filter((f) => !f._deleted && f.id !== P.family_id && (f.configs || []).includes(P.id)).map((f) => ({ id: f.id, list: [...f.configs], def: f.default_product_id === P.id }));
+  let extra = extraOf(), extraWas = extra.map((x) => x.id);
+  const famState = () => JSON.stringify([familyList, extra]);
+  let famBase = famState();
   let newFamily = null;           /* {name:{en,lv}} when the user creates a family here */
   let famEdit = null;             /* {en,lv} when the user renames the existing family (the title of its card on category pages) */
   let priceBad = '';              /* message while the "price from" field holds text that is not a price; the typed text stays in the field */
@@ -76,14 +85,15 @@ export async function render(view, { parts, q, go }) {
   let priceRef = P.price_from_eur;
   let baseline = JSON.stringify(pick(P));
   let errors = {};
-  const trMarked = new Set();     /* field ids filled by the demo translate button */
+  const trMarked = machineDrafts(P);   /* LV texts filled by machine translation and not reviewed yet */
 
+  const versLabel = () => { const n = versionsOf(P.id).length; return `${icon('history', 'icon--sm')} Version history (${n})`; };
   const head = () => `
     <a class="crumb" href="#/products">${icon('left', 'icon--sm')} Products</a>
     <div class="ed-head">
       <span data-head-img>${img(thumbOf(P.images[0], P.image_meta[0]), { cls: 'ed-head__img', w: 120, h: 120, lazy: false })}</span>
       <div class="grow"><h1 class="ed-head__title" data-head-name>${esc(LE(P.name) || (isNew ? 'New product' : '(no name)'))}</h1>
-        <div class="ed-head__meta"><span class="psku" data-head-sku>${esc(P.sku || 'no SKU yet')}</span><span data-head-status>${P.status === 'draft' ? '<span class="badge badge--warn badge--dot">Draft</span>' : '<span class="badge badge--ok badge--dot">Published</span>'}</span>${P.sys_id ? `<span class="small muted">ID ${esc(P.sys_id)}</span>` : ''}</div></div>
+        <div class="ed-head__meta"><span class="psku" data-head-sku>${esc(P.sku || 'no SKU yet')}</span><span data-head-status>${P.status === 'draft' ? '<span class="badge badge--warn badge--dot">Draft</span>' : '<span class="badge badge--ok badge--dot">Published</span>'}</span>${P.sys_id ? `<span class="small muted">ID ${esc(P.sys_id)}</span>` : ''}${isNew ? '' : `<a class="small vlink" href="#/history/${encodeURIComponent(P.id)}" data-versions>${versLabel()}</a>`}</div></div>
       <div class="ed-head__actions">${segmented('Language', [['en', 'EN'], ['lv', 'LV']], lang)}
         <button class="btn" type="button" data-preview aria-label="Preview">${icon('eye')}<span class="lbl">Preview</span></button>
         ${isNew ? '' : `<a class="btn" href="${esc(productUrl(orig))}" target="_blank" rel="noopener" data-view aria-label="View on site">${icon('ext')}<span class="lbl">View on site</span></a>`}
@@ -105,7 +115,7 @@ export async function render(view, { parts, q, go }) {
 
   /* ---------------------------------------------------------- change tracking */
   const savebar = $('[data-savebar]', view);
-  const isDirty = () => JSON.stringify(pick(P)) !== baseline || !!newFamily || !!famEdit || !!priceBad;
+  const isDirty = () => JSON.stringify(pick(P)) !== baseline || famState() !== famBase || !!newFamily || !!famEdit || !!priceBad;
   const changed = () => {
     const d = isDirty();
     savebar.classList.toggle('is-dirty', d);
@@ -113,7 +123,7 @@ export async function render(view, { parts, q, go }) {
     $('[data-discard]', view).hidden = !d;
     $('[data-head-name]', view).textContent = LE(P.name) || (isNew ? 'New product' : '(no name)');
     $('[data-head-sku]', view).textContent = P.sku || 'no SKU yet';
-    drawTranslations();
+    drawTranslations(); comboNote(); skuNotes();
     /* after a refused save the messages follow the typing: a fixed field loses its message at once */
     if (Object.keys(errors).length) { const now = validate(); if (JSON.stringify(now) !== JSON.stringify(errors)) { errors = now; markErrors(); } }
   };
@@ -170,7 +180,7 @@ export async function render(view, { parts, q, go }) {
 
 
   /* ---------------------------------------------------------- TRANSLATIONS (status per language) */
-  const isDraft = (k) => (k === 'opt' ? [...trMarked].some((x) => /^a\d+$/.test(x)) : k === 'val' ? [...trMarked].some((x) => /^a\d+v\d+$/.test(x)) : trMarked.has(k));
+  const isDraft = (k) => draftRow(trMarked, k);
   function drawTranslations() {
     const el = sec('translations'); if (!el) return;
     const { rows, synced } = trRows(P);
@@ -192,7 +202,7 @@ export async function render(view, { parts, q, go }) {
     const vars = P.variations;
     const attrLabel = (v) => Object.entries(v.attrs || {}).map(([k, val]) => {
       const a = P.attributes.find((x) => x.key === k);
-      if (a) { const vv = a.values.find((x) => x.value === val); return vv ? LE(vv.label, lang) : val; }
+      if (a) { const vv = a.values.find((x) => x.value === val); return vv ? valueName(LE(a.name, lang), LE(vv.label, lang)) : val; }
       const ex = P.attributes.find((x) => (x.values || []).some((y) => y.attr === k));
       if (ex) { const y = ex.values.find((z) => z.attr === k); return val === (y.on || 'yes') ? LE(y.label, lang) : ''; }
       return '';
@@ -207,12 +217,14 @@ export async function render(view, { parts, q, go }) {
           <span class="field__hint" data-price-hint></span></div>
         ${vars.length && !locked() ? `<div class="field"><span class="field__label">When the price from changes</span><label class="check"><input type="checkbox" data-shift checked> Move all ${vars.length} variation prices by the same amount</label><span class="field__hint">The product page shows the price of the chosen configuration, so keep this on.</span></div>` : ''}
       </div>
-      ${vars.length ? `<div class="tbl-wrap tbl-wrap--line"><table class="tbl vars"><thead><tr><th>Variation SKU</th><th>Options</th><th class="th-num">Price, EUR</th><th>Enabled</th></tr></thead><tbody>
-        ${shown.map((v, i) => `<tr data-vi="${i}"><td style="min-width:11rem"><input class="input code" value="${esc(v.sku || '')}" ${locked() ? 'readonly' : ''} data-vsku aria-label="SKU of variation ${i + 1}">${v.sku && v.sku === P.sku ? '<span class="small muted">same as the product SKU (default)</span>' : ''}</td>
-          <td class="small">${esc(attrLabel(v))}</td>
-          <td class="num" style="min-width:8rem"><input class="input input--price ${badText.has(v) ? 'is-invalid' : ''}" style="text-align:right" inputmode="decimal" value="${esc(badText.has(v) ? badText.get(v) : price2(v.price_eur))}" ${locked() ? 'readonly' : ''} data-vprice aria-label="Price of ${esc(v.sku || 'variation')}"></td>
-          <td><label class="switch"><input type="checkbox" ${v.enabled === false ? '' : 'checked'} ${locked() ? 'disabled' : ''} data-ven><span class="switch__ui"></span><span class="sr">Enabled</span></label></td></tr>`).join('')}
-        </tbody></table></div>${vars.length > 8 ? `<button class="btn btn--sm" type="button" data-allvars>${showAllVars ? 'Show fewer' : `Show all ${vars.length} variations`}</button>` : ''}` : '<p class="field__hint">No variations: this is a simple product. Variations come from options that are “used for variations”.</p>'}
+      ${vars.length ? `<div class="alert alert--err" data-vclash role="status" hidden></div><div class="tbl-wrap tbl-wrap--line"><table class="tbl vars"><thead><tr><th>Photo</th><th>Variation SKU</th><th class="vars__opt">Options</th><th class="th-num">Price, EUR</th><th>Available</th>${locked() ? '' : '<th><span class="sr">Remove</span></th>'}</tr></thead><tbody>
+        ${shown.map((v, i) => `<tr data-vi="${i}"><td class="vars__ph"><button class="sw" type="button" data-vph ${locked() ? 'disabled' : ''} aria-label="Photo of ${esc(v.sku || `variation ${i + 1}`)}" title="Photo shown when this variation is chosen">${v.image ? img(thumbOf(v.image, null), { cls: '', w: 80, h: 80 }) : icon('image', 'icon--sm')}</button></td>
+          <td class="vars__sku"><input class="input code" value="${esc(v.sku || '')}" ${locked() ? 'readonly' : ''} data-vsku aria-label="SKU of variation ${i + 1}"><span class="small vars__optin">${esc(attrLabel(v))}</span>${v.sku && v.sku === P.sku ? '<span class="small muted">same as the product SKU (default)</span>' : ''}<span class="field__err" data-dup></span></td>
+          <td class="small vars__opt">${esc(attrLabel(v))}</td>
+          <td class="num vars__pr"><input class="input input--price ${badText.has(v) ? 'is-invalid' : ''}" style="text-align:right" inputmode="decimal" value="${esc(badText.has(v) ? badText.get(v) : price2(v.price_eur))}" ${locked() ? 'readonly' : ''} data-vprice aria-label="Price of ${esc(v.sku || 'variation')}"></td>
+          <td class="vars__on"><label class="switch"><input type="checkbox" ${v.enabled === false ? '' : 'checked'} ${locked() ? 'disabled' : ''} data-ven><span class="switch__ui"></span><span class="sr">${esc(v.sku || `Variation ${i + 1}`)} available</span></label></td>
+          ${locked() ? '' : `<td class="vars__rm"><button class="btn btn--sm btn--ghost btn--icon btn--danger" type="button" data-vdel aria-label="Remove the variation ${esc(v.sku || i + 1)}">${icon('x', 'icon--sm')}</button></td>`}</tr>`).join('')}
+        </tbody></table></div>${vars.length > 8 ? `<button class="btn btn--sm" type="button" data-allvars>${showAllVars ? 'Show fewer' : `Show all ${vars.length} variations`}</button>` : ''}` : `<p class="field__hint">No variations: this is a simple product. To sell it in several versions, add the options below, tick “Used for variations” and press “Create variations”.${locked() ? '' : ' <button class="link" type="button" data-jump="options">Go to the options</button>'}</p>`}
     </div>`;
     const pr = $('#f-price', el);
     /* the message appears when the field is left (not while typing "2115."), and goes away as soon as the text is a price again */
@@ -236,11 +248,37 @@ export async function render(view, { parts, q, go }) {
     $$('tr[data-vi]', el).forEach((tr) => {
       const v = vars[Number(tr.dataset.vi)];
       $('[data-vsku]', tr).addEventListener('input', (e) => { v.sku = e.target.value.trim(); changed(); });
+      $('[data-vph]', tr).onclick = () => variationPhoto(v);
+      $('[data-vdel]', tr).onclick = () => { const i = P.variations.indexOf(v), was = P.variations; P.variations = was.filter((x) => x !== v); drawPrice(); drawOptions(); changed(); toast(`Variation ${v.sku || i + 1} removed`, { action: { label: 'Undo', fn: () => { P.variations = was; drawPrice(); drawOptions(); changed(); } } }); };
       $('[data-vprice]', tr).addEventListener('input', (e) => { const x = e.target.value.replace(',', '.').trim(); if (priceIssue(x)) badText.set(v, e.target.value); else { badText.delete(v); v.price_eur = x === '' ? null : Number(x); e.target.classList.remove('is-invalid'); } changed(); });
       $('[data-vprice]', tr).addEventListener('change', (e) => { const bad = badText.has(v); e.target.classList.toggle('is-invalid', bad); if (bad) toast(`${v.sku || 'Variation'}: ${priceIssue(badText.get(v))}`, { type: 'err' }); else if (v.price_eur != null) e.target.value = price2(v.price_eur); });
       $('[data-ven]', tr).addEventListener('change', (e) => { if (e.target.checked) delete v.enabled; else v.enabled = false; changed(); });
     });
     const all = $('[data-allvars]', el); if (all) all.onclick = () => { showAllVars = !showAllVars; drawPrice(); };
+    skuNotes();
+  }
+  /* a SKU that is used twice, or by another product, is marked while it is typed */
+  function skuNotes() {
+    const el = sec('price'), clash = skuClashes(P.variations.map((v) => v.sku), taken(), parentSku());
+    $$('tr[data-vi]', el).forEach((tr) => {
+      const v = P.variations[Number(tr.dataset.vi)], m = v ? clash.get(v.sku) || '' : '', inp = $('[data-vsku]', tr);
+      if (!inp.hasAttribute('data-finv')) inp.classList.toggle('is-invalid', !!m);
+      const d = $('[data-dup]', tr); if (d.textContent !== m) d.textContent = m;
+    });
+    const box = $('[data-vclash]', el); if (!box) return;
+    const h = clash.size ? `${icon('warn')}<span><b>Every variation needs its own SKU.</b> ${[...clash.values()].slice(0, 3).map(esc).join(' ')}</span>` : '';
+    if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; box.hidden = !h; }
+  }
+  /* the photo of one variation: one of this product, any other of the library, or none */
+  function variationPhoto(v) {
+    const md = modal({ title: `Photo of ${v.sku || 'the variation'}`, size: 'mid', body: `<p class="small muted">Shown as the first photo when the customer chooses this variation.</p>${P.images.length ? `<div class="mgrid" style="padding:0">${P.images.map((s, i) => `<button class="mtile is-pick" type="button" data-s="${esc(s)}" aria-pressed="${s === v.image}"><span class="mtile__img">${img(thumbOf(s, P.image_meta[i]), { cls: '', w: 240, h: 180, alt: `Photo ${i + 1}` })}</span></button>`).join('')}</div>` : '<p>This product has no photos yet.</p>'}`,
+      foot: `${v.image ? '<button class="btn" type="button" data-none style="margin-right:auto">No own photo</button>' : ''}<button class="btn" type="button" data-lib>${icon('images')} From media library</button><button class="btn" type="button" data-c>Cancel</button>` });
+    hydrate(md.body);
+    const put = (s) => { if (s) v.image = s; else v.image = ''; md.close(); drawPrice(); changed(); };
+    md.body.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) put(b.dataset.s); });
+    md.foot.querySelector('[data-c]').onclick = () => md.close();
+    const none = md.foot.querySelector('[data-none]'); if (none) none.onclick = () => put('');
+    md.foot.querySelector('[data-lib]').onclick = async () => { md.close(); const r = await mediaPicker({ title: `Photo of ${v.sku || 'the variation'}` }); if (r && r[0]) { v.image = r[0].src; drawPrice(); changed(); } };
   }
   function commitPrice() {
     const nv = P.price_from_eur;
@@ -259,15 +297,16 @@ export async function render(view, { parts, q, go }) {
     const el = sec('placement');
     const fam = newFamily ? null : famById.get(P.family_id);
     const famName = newFamily ? LE(newFamily.name) : fam ? LE(fam.name, lang) : '';
-    const cfgRow = (pid) => {
+    const cfgRow = (pid, _i, _a, list = familyList, x = null) => {
       const me = pid === P.id;
+      const isMine = x ? x.def : P.is_default_config, isDef = me ? isMine : !isMine && ((x ? famById.get(x.id) : fam) || {}).default_product_id === pid;
       const lp = me ? P : byId.get(pid);
       if (!lp) return '';
       return `<div class="oitem ${me ? 'is-current' : ''}" data-cfg="${esc(pid)}">${locked() ? '' : `<button class="handle" type="button" aria-label="Drag to reorder">${icon('grip', 'icon--sm')}</button>`}
         ${img(thumbOf((lp.images || [])[0], (lp.image_meta || [])[0]), { w: 80, h: 80 })}
         <span class="grow"><b>${esc(me ? LE(P.name, lang) || 'This product' : LE(lp.name, lang))}</b><span class="psku">${esc(lp.sku || '')} · ${esc(LE(lp.config_label, lang) || 'no label')}</span></span>
-        <span class="oitem__tags">${me ? '<span class="badge badge--accent">This product</span>' : ''}${(fam && fam.default_product_id === pid && !(me && !P.is_default_config)) || (me && P.is_default_config) ? '<span class="badge">Default</span>' : ''}</span>
-        ${locked() ? '' : `<button class="btn btn--sm btn--ghost btn--icon" type="button" data-cfg-up aria-label="Move up" ${familyList.indexOf(pid) === 0 ? 'disabled title="Already first"' : ''}>${icon('up', 'icon--sm')}</button><button class="btn btn--sm btn--ghost btn--icon" type="button" data-cfg-down aria-label="Move down" ${familyList.indexOf(pid) === familyList.length - 1 ? 'disabled title="Already last"' : ''}>${icon('down', 'icon--sm')}</button>`}</div>`;
+        <span class="oitem__tags">${me ? '<span class="badge badge--accent">This product</span>' : ''}${isDef ? '<span class="badge">Default</span>' : ''}</span>
+        ${locked() ? '' : `<button class="btn btn--sm btn--ghost btn--icon" type="button" data-cfg-up aria-label="Move up" ${list.indexOf(pid) === 0 ? 'disabled title="Already first"' : ''}>${icon('up', 'icon--sm')}</button><button class="btn btn--sm btn--ghost btn--icon" type="button" data-cfg-down aria-label="Move down" ${list.indexOf(pid) === list.length - 1 ? 'disabled title="Already last"' : ''}>${icon('down', 'icon--sm')}</button>`}</div>`;
     };
     el.innerHTML = secHead('placement', 'Category & family', 'A product without a category and a family is not shown on the site. Each configuration has its own page; the family groups them.') + `<div class="sec__body">
       ${locked() ? syncNote('Categories, family and configuration order.') : ''}
@@ -283,6 +322,10 @@ export async function render(view, { parts, q, go }) {
       </div>
       ${locked() ? '' : `<label class="switch"><input type="checkbox" data-default ${P.is_default_config ? 'checked' : ''}><span class="switch__ui"></span><span>Default configuration of the family <span class="muted small">(opened first from the category page)</span></span></label>`}
       ${P.family_id || newFamily ? `<div class="field"><span class="field__label">Configurations in ${esc(famName || 'this family')} ${lockTag()} <span class="muted small" style="font-weight:450">order shown on the product page</span></span><div class="olist" data-cfgs>${familyList.map(cfgRow).join('')}</div></div>` : ''}
+      ${P.family_id || newFamily ? `<div class="field" data-extra><span class="field__label">Other families of this product ${lockTag()} <span class="muted small" style="font-weight:450">it is shown in the configurations of each of them</span></span>
+        ${extra.map((x, xi) => `<div class="attr" data-x="${xi}"><div class="attr__head"><b class="grow">${esc(LE((famById.get(x.id) || {}).name, lang))}</b>${locked() ? '' : `<label class="switch small"><input type="checkbox" data-xdef ${x.def ? 'checked' : ''}><span class="switch__ui"></span>Default configuration</label><button class="btn btn--sm" type="button" data-xmain>${icon('star', 'icon--sm')} Make primary</button><button class="btn btn--sm btn--ghost btn--icon btn--danger" type="button" data-xrm aria-label="Take the product out of ${esc(LE((famById.get(x.id) || {}).name))}">${icon('x', 'icon--sm')}</button>`}</div>
+          <div class="attr__body"><div class="olist" data-xcfgs>${x.list.map((pid) => cfgRow(pid, 0, 0, x.list, x)).join('')}</div></div></div>`).join('')}
+        ${locked() ? (extra.length ? '' : '<span class="muted small">None</span>') : `<select class="select" data-xadd style="max-width:20rem" aria-label="Add the product to another family"><option value="">+ Add to another family…</option>${[...fams].filter((f) => !f._deleted && f.id !== P.family_id && !extra.some((x) => x.id === f.id)).sort((a, b) => LE(a.name).localeCompare(LE(b.name), 'en', { numeric: true })).map((f) => `<option value="${esc(f.id)}">${esc(LE(f.name))} (${(f.configs || []).length})</option>`).join('')}</select>`}</div>` : ''}
       <div class="field"><span class="field__label">Permalink</span><span class="code small" data-permalink>${esc(permalink())}</span></div>
     </div>`;
     hydrate(el);
@@ -301,7 +344,7 @@ export async function render(view, { parts, q, go }) {
       const v = e.target.value;
       if (v === '__new') { newFamily = { name: { en: LE(P.name) ? LE(P.name).replace(/\.[A-Z0-9.]+$/, '') : '', lv: L(P.name, 'lv').replace(/\.[A-Z0-9.]+$/, '') } }; P.family_id = ''; familyList = [P.id]; P.is_default_config = true; }
       else if (v === '__created') return;
-      else { newFamily = null; P.family_id = v; familyList = famOrder(v); }
+      else { newFamily = null; P.family_id = v; familyList = famOrder(v); extra = extra.filter((x) => x.id !== v); }
       famEdit = null;
       drawPlacement(); drawBasics(); changed();
     });
@@ -314,6 +357,24 @@ export async function render(view, { parts, q, go }) {
     }));
     $$('[data-nf]', el).forEach((i) => i.addEventListener('input', () => { newFamily.name[i.dataset.nf] = i.value; changed(); }));
     const def = $('[data-default]', el); if (def) def.addEventListener('change', () => { P.is_default_config = def.checked; drawPlacement(); changed(); });
+    /* the other families */
+    const xb = $('[data-extra]', el);
+    if (xb) {
+      const redraw = () => { drawPlacement(); changed(); };
+      $('[data-xadd]', xb).onchange = (e) => { const f = famById.get(e.target.value); if (!f) return; extra.push({ id: f.id, list: [...(f.configs || []).filter((x) => x !== P.id), P.id], def: !(f.configs || []).length }); redraw(); };
+      $$('[data-x]', xb).forEach((box) => {
+        const x = extra[Number(box.dataset.x)], l = $('[data-xcfgs]', box);
+        $('[data-xdef]', box).onchange = (e) => { x.def = e.target.checked; redraw(); };
+        $('[data-xrm]', box).onclick = () => { const was = extra; extra = extra.filter((y) => y !== x); redraw(); toast(`Taken out of ${LE((famById.get(x.id) || {}).name)}`, { action: { label: 'Undo', fn: () => { extra = was; redraw(); } } }); };
+        $('[data-xmain]', box).onclick = () => { const old = { id: P.family_id, list: familyList, def: !!P.is_default_config }; P.family_id = x.id; familyList = x.list; P.is_default_config = x.def; extra = [...(old.id ? [old] : []), ...extra.filter((y) => y !== x)]; newFamily = null; famEdit = null; redraw(); drawBasics(); };
+        sortable(l, { items: '.oitem', onSort: (items) => { x.list = items.map((y) => y.dataset.cfg); redraw(); } });
+        l.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-cfg]'), up = e.target.closest('[data-cfg-up]'), dn = e.target.closest('[data-cfg-down]'); if (!row || (!up && !dn)) return;
+          const i = x.list.indexOf(row.dataset.cfg), j = up ? i - 1 : i + 1; if (j < 0 || j >= x.list.length) return;
+          moveInArray(x.list, i, j); redraw();
+        });
+      });
+    }
     const list = $('[data-cfgs]', el);
     if (list) {
       sortable(list, { items: '.oitem', onSort: (items) => { familyList = items.map((x) => x.dataset.cfg); changed(); drawPlacement(); } });
@@ -330,8 +391,11 @@ export async function render(view, { parts, q, go }) {
   const permalink = () => `metalfabrik.eu/${(catById.get(P.categories[0]) || {}).slug || 'category'}/${P.slug || slugify(LE(P.name)) || 'product-name'}/`;
 
   /* ---------------------------------------------------------- PHOTOS */
-  const altAuto = (i) => `${LE(P.name) || 'Product'}${LE(P.config_label) ? ' – ' + LE(P.config_label) : ''} – photo ${i + 1}`;
-  const altAutoLv = (i) => `${L(P.name, 'lv') || LE(P.name)}${L(P.config_label, 'lv') ? ' – ' + L(P.config_label, 'lv') : ''} – foto ${i + 1}`;
+  /* alt text: name, configuration and the default value of each option ("Pine wood"); "Armrest: No" would describe what is not there */
+  const altOpts = (l) => (P.attributes || []).filter((a) => a.select !== 'multi').map((a) => { const v = (a.values || []).find((x) => x.default) || (a.values || [])[0], t = v ? LE(v.label, l).trim() : ''; return !t || /^(no|nē|none|without)$/i.test(t) ? '' : valueName(LE(a.name, l), t); });
+  const altOf = (name, l, photo) => [...new Set([name, LE(P.config_label, l), ...altOpts(l)].map((x) => String(x || '').replace(/^\[LV\] /, '').trim()).filter(Boolean))].join(', ') + `, ${photo}`;
+  const altAuto = (i) => altOf(LE(P.name) || 'Product', 'en', `photo ${i + 1}`);
+  const altAutoLv = (i) => altOf(L(P.name, 'lv') || LE(P.name), 'lv', `foto ${i + 1}`);
   const fresh = new Set();
   function photoGrid(list, metas, { kind }) {
     return list.map((s, i) => {
@@ -378,7 +442,7 @@ export async function render(view, { parts, q, go }) {
     const m = M1()[i] = M1()[i] || {};
     const auto = { en: kind === 'photos' ? altAuto(i) : `${LE(P.name)} – project photo ${i + 1}`, lv: kind === 'photos' ? altAutoLv(i) : `${L(P.name, 'lv') || LE(P.name)} – projekta foto ${i + 1}` };
     const cur = m.alt_text || {};
-    const body = `<div class="row" style="align-items:flex-start;gap:1rem">${img(thumbOf(L1()[i], m), { cls: 'thumbimg', w: 160, h: 160 })}<p class="small muted grow">Alt text describes the photo for search engines and screen readers. It is generated from the product name and configuration; change it if the photo shows something specific.</p></div>
+    const body = `<div class="row" style="align-items:flex-start;gap:1rem">${img(thumbOf(L1()[i], m), { cls: 'thumbimg', w: 160, h: 160 })}<p class="small muted grow">Alt text describes the photo for search engines and screen readers. It is generated from the product name, configuration and options; change it if the photo shows something specific.</p></div>
       <div class="field"><label for="alt-en">Alt text EN</label><input class="input" id="alt-en" value="${esc(cur.en || auto.en)}"></div>
       <div class="field"><label for="alt-lv">Alt text LV</label><input class="input" id="alt-lv" value="${esc(cur.lv || auto.lv)}"></div>
       <button class="link" type="button" data-regen style="justify-self:start">Generate again from name and configuration</button>`;
@@ -427,6 +491,7 @@ export async function render(view, { parts, q, go }) {
   /* Option key: the id of an option inside this product; variations refer to it. A new option gets the slug of its EN name
      (made unique in the product, never the key of an option that variations already use). Once saved, a key never changes. */
   const freshOpts = new WeakSet();
+  let freshVals = new WeakSet();   /* values made on this screen: their id follows the EN name until the first save */
   const optionKey = (a) => {
     const taken = usedKeys();
     P.attributes.forEach((x) => { if (x === a) return; if (x.key) taken.add(x.key); (x.values || []).forEach((v) => { if (v.attr) taken.add(v.attr); }); });
@@ -449,21 +514,25 @@ export async function render(view, { parts, q, go }) {
           <input class="input ${trMarked.has('a' + ai) ? 'tr-placeholder' : ''}" style="max-width:16rem;font-weight:600" value="${esc(L(a.name, lang))}" placeholder="${esc(lang === 'lv' ? LE(a.name) : 'Option name, e.g. Length')}" data-aname aria-label="Option name ${lang.toUpperCase()}">
           ${locked() ? `<span class="small muted">${a.display === 'swatch' ? 'Photo + text' : 'Text only'} · ${a.select === 'multi' ? 'multiple choice' : 'single choice'}</span>` : `
           <select class="select" style="width:auto" data-adisp aria-label="Display"><option value="swatch" ${a.display === 'swatch' ? 'selected' : ''}>Photo + text</option><option value="text" ${a.display !== 'swatch' ? 'selected' : ''}>Text only</option></select>
-          <select class="select" style="width:auto" data-asel aria-label="Choice"><option value="single" ${a.select !== 'multi' ? 'selected' : ''}>Choose one</option><option value="multi" ${a.select === 'multi' ? 'selected' : ''}>Choose several</option></select>`}
+          <select class="select" style="width:auto" data-asel aria-label="Choice" ${isUsed ? 'disabled title="Variations use this option"' : ''}><option value="single" ${a.select !== 'multi' ? 'selected' : ''}>Choose one</option><option value="multi" ${a.select === 'multi' ? 'selected' : ''}>Choose several</option></select>`}
           <span class="grow"></span>
           ${locked() ? '' : `<label class="check small"><input type="checkbox" data-avar ${isUsed || a.variation ? 'checked' : ''} ${isUsed ? 'disabled' : ''}> Used for variations</label>
           <label class="check small" title="${isUsed ? 'Options used for variations are always visible' : ''}"><input type="checkbox" data-avis ${a.visible === false ? '' : 'checked'} ${isUsed ? 'disabled' : ''}> Visible on product page</label>
           <button class="btn btn--sm btn--ghost btn--icon btn--danger" type="button" data-arm aria-label="Remove option ${esc(LE(a.name))}">${icon('trash', 'icon--sm')}</button>`}</div>
-          <div class="attr__body"><table class="vals"><thead><tr>${locked() ? '' : '<th style="width:2rem"></th>'}${a.display === 'swatch' ? '<th style="width:3.2rem">Photo</th>' : ''}<th>Value (${lang.toUpperCase()})</th><th class="hide-sm" style="width:8rem">Price +/−, €</th><th class="vals__def">Default</th>${locked() ? '' : '<th style="width:2.5rem"></th>'}</tr></thead>
+          <div class="attr__body"><table class="vals"><thead><tr>${locked() ? '' : '<th style="width:2rem"></th>'}${a.display === 'swatch' ? '<th style="width:3.2rem">Photo</th>' : ''}<th>Value (${lang.toUpperCase()})</th><th style="width:8.5rem">SKU suffix</th><th style="width:8rem">Price +/−, €</th><th class="vals__def">Default</th>${locked() ? '' : '<th style="width:2.5rem"></th>'}</tr></thead>
           <tbody data-vals>${(a.values || []).map((v, vi) => `<tr data-vi="${vi}">${locked() ? '' : `<td><button class="handle" type="button" aria-label="Drag value">${icon('grip', 'icon--sm')}</button></td>`}
             ${a.display === 'swatch' ? `<td><button class="sw" type="button" data-vimg ${locked() ? 'disabled' : ''} aria-label="Photo of ${esc(LE(v.label))}">${v.image ? img(v.image_base ? v.image_base + '-480.webp' : v.image, { cls: '', w: 80, h: 80 }) : icon('image', 'icon--sm')}</button></td>` : ''}
-            <td><input class="input ${trMarked.has(`a${ai}v${vi}`) ? 'tr-placeholder' : ''}" value="${esc(L(v.label, lang))}" placeholder="${esc(lang === 'lv' ? LE(v.label) : 'Value')}" data-vlabel aria-label="Value name ${lang.toUpperCase()}"></td>
-            <td class="hide-sm"><input class="input input--price" style="text-align:right" inputmode="decimal" value="${badText.has(v) ? esc(badText.get(v)) : v.price_delta != null ? esc(price2(v.price_delta)) : ''}" placeholder="0.00" ${locked() ? 'readonly' : ''} data-vdelta aria-label="Price difference"></td>
-            <td><label class="check small"><input type="${a.select === 'multi' ? 'checkbox' : 'radio'}" name="def-${ai}" ${v.default ? 'checked' : ''} ${locked() ? 'disabled' : ''} data-vdef> <span class="sr">Default</span></label></td>
-            ${locked() ? '' : `<td><button class="btn btn--sm btn--ghost btn--icon btn--danger" type="button" data-vrm aria-label="Remove value ${esc(LE(v.label))}">${icon('x', 'icon--sm')}</button></td>`}</tr>`).join('')}</tbody></table>
+            <td class="vals__l"><input class="input ${trMarked.has(`a${ai}v${vi}`) ? 'tr-placeholder' : ''}" value="${esc(L(v.label, lang))}" placeholder="${esc(lang === 'lv' ? LE(v.label) : 'Value')}" data-vlabel aria-label="Value name ${lang.toUpperCase()}"></td>
+            <td class="vals__sfx"><input class="input code ${suffixIssue(v.sku_suffix) ? 'is-invalid' : ''}" value="${esc(v.sku_suffix || '')}" placeholder="none" maxlength="20" ${locked() ? 'readonly' : ''} data-vsfx autocomplete="off" aria-label="SKU suffix of ${esc(LE(v.label) || 'the new value')}"></td>
+            <td class="vals__pr"><input class="input input--price" style="text-align:right" inputmode="decimal" value="${badText.has(v) ? esc(badText.get(v)) : v.price_delta != null ? esc(price2(v.price_delta)) : ''}" placeholder="0.00" ${locked() ? 'readonly' : ''} data-vdelta aria-label="Price difference"></td>
+            <td class="vals__d"><label class="check small"><input type="${a.select === 'multi' ? 'checkbox' : 'radio'}" name="def-${ai}" ${v.default ? 'checked' : ''} ${locked() ? 'disabled' : ''} data-vdef> <span class="sr">Default</span></label></td>
+            ${locked() ? '' : `<td class="vals__rm"><button class="btn btn--sm btn--ghost btn--icon btn--danger" type="button" data-vrm aria-label="Remove value ${esc(LE(v.label))}">${icon('x', 'icon--sm')}</button></td>`}</tr>`).join('')}</tbody></table>
           <div class="row">${locked() ? '' : `<button class="btn btn--sm" type="button" data-vadd>${icon('plus', 'icon--sm')} Add value</button>`}<span class="small ${nv < 2 || nv > 13 ? 'field__err' : 'muted'}">${nv} value${nv === 1 ? '' : 's'}${nv < 2 ? ' · add at least 2' : nv > 13 ? ' · 13 at most' : ''}</span></div></div></div>`;
       }).join('') || '<p class="field__hint">No options. Add one if the customer can choose a material, length or extras.</p>'}</div>
-      ${locked() ? '' : `<button class="btn" type="button" data-aadd style="justify-self:start">${icon('plus')} Add option</button>`}
+      ${locked() ? '' : `<div class="row"><button class="btn" type="button" data-aadd>${icon('plus')} Add option</button><button class="btn" type="button" data-combos>${icon('layers')} Create variations</button><span class="small grow combo" data-combo role="status"></span></div>`}
+      <div class="field" data-mats role="group" aria-labelledby="f-mats"><span class="field__label" id="f-mats">Materials ${lockTag()}</span>
+        <div class="row matrow">${[...new Set([...MATERIALS, ...(P.materials || [])])].map((m) => `<label class="check"><input type="checkbox" data-mat="${esc(m)}" ${(P.materials || []).includes(m) ? 'checked' : ''} ${locked() ? 'disabled' : ''}> ${esc(materialName(m))}</label>`).join('')}</div>
+        <span class="field__hint">The product page shows the <a href="#/palettes">colour palette</a> of each material by itself: ${esc(palettesFor(P.materials).map(materialName).join(', ') || 'none yet')}.</span></div>
     </div>`;
     hydrate(el);
     $$('.attr', el).forEach((box) => {
@@ -471,32 +540,108 @@ export async function render(view, { parts, q, go }) {
       $('[data-aname]', box).addEventListener('input', (e) => { a.name = a.name || {}; a.name[lang] = e.target.value; if (freshOpts.has(a)) a.key = optionKey(a); trMarked.delete('a' + ai); e.target.classList.remove('tr-placeholder'); changed(); });
       $$('tr[data-vi]', box).forEach((tr) => {
         const vi = Number(tr.dataset.vi), v = a.values[vi];
-        $('[data-vlabel]', tr).addEventListener('input', (e) => { v.label = v.label || {}; v.label[lang] = e.target.value; if (lang === 'en' && !v.value) v.value = slugify(e.target.value); trMarked.delete(`a${ai}v${vi}`); e.target.classList.remove('tr-placeholder'); changed(); });
+        $('[data-vlabel]', tr).addEventListener('input', (e) => { v.label = v.label || {}; v.label[lang] = e.target.value; if (lang === 'en' && (!v.value || freshVals.has(v))) { v.value = valueKey(a, v); freshVals.add(v); } trMarked.delete(`a${ai}v${vi}`); e.target.classList.remove('tr-placeholder'); changed(); });
         if (locked()) return;
         $('[data-vdelta]', tr).addEventListener('input', (e) => { const x = e.target.value.replace(',', '.').trim(); const ok = x === '' || (/^-?\d+(\.\d{1,2})?$/.test(x) && Math.abs(Number(x)) <= PRICE_MAX); if (!ok) badText.set(v, e.target.value); else { badText.delete(v); if (x === '') delete v.price_delta; else v.price_delta = Number(x); } e.target.classList.toggle('is-invalid', !ok); changed(); });
         $('[data-vdef]', tr).addEventListener('change', (e) => { if (a.select !== 'multi') a.values.forEach((x) => { delete x.default; }); if (e.target.checked) v.default = true; else delete v.default; changed(); });
+        $('[data-vsfx]', tr).addEventListener('input', (e) => { const x = cleanSuffix(e.target.value); if (x) v.sku_suffix = x; else delete v.sku_suffix; e.target.classList.toggle('is-invalid', !!suffixIssue(x)); changed(); });
+        $('[data-vsfx]', tr).addEventListener('change', (e) => { e.target.value = v.sku_suffix || ''; });
         const sw = $('[data-vimg]', tr);
         if (sw) sw.onclick = async () => { const r = await mediaPicker({ title: `Photo for “${LE(v.label)}”` }); if (r && r[0]) { v.image = r[0].src; delete v.image_base; drawOptions(); changed(); } };
-        $('[data-vrm]', tr).onclick = () => { const x = a.values.splice(vi, 1)[0]; drawOptions(); changed(); toast(`Value “${LE(x.label)}” removed`, { action: { label: 'Undo', fn: () => { a.values.splice(vi, 0, x); drawOptions(); changed(); } } }); };
+        $('[data-vrm]', tr).onclick = async () => {
+          const gone = usersOf(P, a, vi), was = P.variations;
+          if (gone.length && !(await confirmDialog({ title: `Remove the value “${LE(v.label)}”?`, body: `${plural(gone.length, 'variation')} ${gone.length > 1 ? 'use' : 'uses'} it and ${gone.length > 1 ? 'are' : 'is'} removed too.`, ok: 'Remove value', danger: true }))) return;
+          a.values.splice(vi, 1); if (gone.length) P.variations = P.variations.filter((x) => !gone.includes(x));
+          drawOptions(); drawPrice(); changed();
+          toast(`Value “${LE(v.label)}” removed`, { action: { label: 'Undo', fn: () => { a.values.splice(vi, 0, v); P.variations = was; drawOptions(); drawPrice(); changed(); } } });
+        };
       });
       if (locked()) return;
       sortable($('[data-vals]', box), { items: 'tr', onSort: (_, from, to) => { moveInArray(a.values, from, to); drawOptions(); changed(); } });
       $('[data-adisp]', box).onchange = (e) => { a.display = e.target.value; drawOptions(); changed(); };
-      $('[data-asel]', box).onchange = (e) => { a.select = e.target.value; drawOptions(); changed(); };
-      $('[data-avar]', box).onchange = (e) => { a.variation = e.target.checked; changed(); };
+      /* extras (choose several) start switched off; a single choice always has one default */
+      $('[data-asel]', box).onchange = (e) => { a.select = e.target.value; a.values.forEach((x, i) => { if (a.select === 'multi' || i) delete x.default; else x.default = true; }); drawOptions(); changed(); };
+      $('[data-avar]', box).onchange = (e) => { if (e.target.checked) a.variation = true; else delete a.variation; changed(); };
       $('[data-avis]', box).onchange = (e) => { if (e.target.checked) delete a.visible; else a.visible = false; changed(); };
       $('[data-vadd]', box).onclick = () => { a.values.push({ value: '', label: { en: '', lv: '' } }); drawOptions(); changed(); const ins = $$(`.attr[data-ai="${ai}"] [data-vlabel]`, el); ins[ins.length - 1].focus(); };
       $('[data-arm]', box).onclick = async () => {
-        if (!(await confirmDialog({ title: `Remove the option “${LE(a.name)}”?`, body: `Its ${a.values.length} values disappear from the product page after you save.`, ok: 'Remove option', danger: true }))) return;
-        const x = P.attributes.splice(ai, 1)[0]; drawOptions(); changed();
-        toast(`Option “${LE(x.name)}” removed`, { action: { label: 'Undo', fn: () => { P.attributes.splice(ai, 0, x); drawOptions(); changed(); } } });
+        const gone = usersOf(P, a), was = P.variations;
+        if (!(await confirmDialog({ title: `Remove the option “${LE(a.name)}”?`, body: `Its ${a.values.length} values ${gone.length ? `and the ${plural(gone.length, 'variation')} that ${gone.length > 1 ? 'use' : 'uses'} it ` : ''}disappear from the product page after you save.`, ok: 'Remove option', danger: true }))) return;
+        const x = P.attributes.splice(ai, 1)[0]; if (gone.length) P.variations = P.variations.filter((y) => !gone.includes(y));
+        drawOptions(); drawPrice(); changed();
+        toast(`Option “${LE(x.name)}” removed`, { action: { label: 'Undo', fn: () => { P.attributes.splice(ai, 0, x); P.variations = was; drawOptions(); drawPrice(); changed(); } } });
       };
     });
+    $$('[data-mat]', el).forEach((c) => { c.onchange = () => { const on = $$('[data-mat]', el).filter((x) => x.checked).map((x) => x.dataset.mat); P.materials = on; P.palettes = palettesFor(on); drawOptions(); changed(); $(`[data-mat="${c.dataset.mat}"]`, el).focus(); }; });
     if (!locked()) {
       sortable($('[data-attrs]', el), { items: '.attr', onSort: (_, from, to) => { moveInArray(P.attributes, from, to); drawOptions(); changed(); } });
       $('[data-aadd]', el).onclick = () => { const na = { key: '', name: { en: '', lv: '' }, display: 'text', select: 'single', values: [{ value: '', label: { en: '', lv: '' }, default: true }, { value: '', label: { en: '', lv: '' } }] }; freshOpts.add(na); P.attributes.push(na); na.key = optionKey(na); drawOptions(); changed(); const n = $$('[data-aname]', el); n[n.length - 1].focus(); };
     }
+    comboNote();
   }
+
+  /* ---------------------------------------------------------- VARIATIONS FROM OPTIONS */
+  let takenSkus = null;   /* SKUs of the other products */
+  const taken = () => takenSkus || (takenSkus = new Set(full.filter((p) => p.id !== P.id && !p._deleted).flatMap((p) => [p.sku, ...(p.variations || []).map((v) => v.sku)]).filter(Boolean)));
+  /* 18 products of the current catalogue have a default variation with the SKU of the product: those stay as they are, new ones need their own */
+  const parentSku = () => ((orig.variations || []).some((v) => v.sku && v.sku === orig.sku) ? '' : P.sku);
+  const comboText = (c) => `${c.parts.map((x) => `${esc(x.name)} (${x.n})`).join(' × ')} = ${plural(c.total, 'combination')}`;
+  /* the line next to the button: how many there would be, and clashes of SKUs, while the options are being typed */
+  function comboNote() {
+    const b = $('[data-combos]', view), s = $('[data-combo]', view); if (!b) return;
+    const c = comboPlan(P);
+    b.disabled = !c.rows.length;
+    if (!c.total) { s.className = 'small grow combo muted'; s.textContent = 'Tick “Used for variations” on an option to get a variation for every combination.'; return; }
+    if (c.tooMany) { s.className = 'small grow combo field__err'; s.innerHTML = `${comboText(c)}. ${MAX_COMBOS} at most: use fewer options or values.`; return; }
+    const clash = skuClashes([...P.variations.map((v) => v.sku), ...c.rows.map((r) => r.sku)], taken(), parentSku());
+    const bad = c.rows.filter((r) => clash.has(r.sku));
+    s.className = `small grow combo ${bad.length ? 'field__err' : 'muted'}`;
+    s.innerHTML = `${comboText(c)}: ${c.existing ? `${c.exist} exist${c.exist === 1 ? 's' : ''}, ` : ''}${c.rows.length ? `${c.rows.length} new` : 'nothing to create'}.${bad.length ? ` ${bad.length} of the new SKUs clash, for example ${esc(bad[0].sku)}: give each value its own suffix.` : ''}`;
+  }
+  function openCombos() {
+    commitPrice();
+    const fill = {};
+    let c = comboPlan(P, fill), rows = c.rows;
+    const body = document.createElement('div'); body.className = 'stack';
+    body.innerHTML = `<p>${comboText(c)}.${c.existing ? ` The ${plural(c.existing, 'existing variation')} ${c.existing === 1 ? 'keeps its' : 'keep their'} SKU, price and photo.` : ''} SKU = product SKU and the suffixes of the values; price = price from and the price differences. You can change both here or later.</p>
+      ${c.missing.map((d, i) => `<div class="field"><label for="cb-f${i}">The existing variations have no “${esc(d.name)}” yet. They are:</label><select class="select" id="cb-f${i}" data-fill="${i}">${d.opts.map((o) => `<option value="${esc(o.val)}" ${o.val === d.def ? 'selected' : ''}>${esc(d.v ? (o.label ? `with ${o.label}` : `without ${d.name}`) : o.label)}</option>`).join('')}</select></div>`).join('')}
+      <div class="tbl-wrap tbl-wrap--line cb-wrap" tabindex="0" role="region" aria-label="New variations"><table class="tbl cb"><thead><tr><th>Options</th><th>SKU</th><th class="th-num">Price, EUR</th></tr></thead><tbody data-cb></tbody></table></div>`;
+    const md = modal({ title: 'Create variations', body, size: 'wide', foot: '<span class="small grow" data-cs role="status"></span><button class="btn" type="button" data-c>Cancel</button><button class="btn btn--primary" type="button" data-ok></button>' });
+    const ok = md.foot.querySelector('[data-ok]');
+    const check = () => {
+      const clash = skuClashes([...P.variations.map((v) => v.sku), ...rows.map((r) => r.sku)], taken(), parentSku());
+      let bad = 0;
+      $$('[data-cb] tr', body).forEach((tr, i) => {
+        const r = rows[i], m = !r.sku ? 'Enter a SKU.' : clash.get(r.sku) || '', inp = $('[data-s]', tr);
+        inp.classList.toggle('is-invalid', !!m); inp.setAttribute('aria-invalid', String(!!m)); $('[data-m]', tr).textContent = m;
+        if (m || r.badPrice) bad++;
+      });
+      const s = md.foot.querySelector('[data-cs]'); s.textContent = bad ? `${plural(bad, 'row')} to correct` : ''; s.className = `small grow ${bad ? 'field__err' : ''}`;
+      ok.disabled = !!bad || !rows.length; ok.innerHTML = `Create ${plural(rows.length, 'variation')} ${icon('check')}`;
+    };
+    const list = () => {
+      $('[data-cb]', body).innerHTML = rows.map((r, i) => `<tr data-i="${i}"><td>${esc(r.label)}</td><td><input class="input code" data-s value="${esc(r.sku)}" aria-label="SKU of ${esc(r.label)}" aria-describedby="cb-m${i}" autocomplete="off"><span class="field__err" id="cb-m${i}" data-m></span></td><td class="num"><input class="input input--price" style="text-align:right" inputmode="decimal" data-p value="${esc(price2(r.price))}" placeholder="0.00" aria-label="Price of ${esc(r.label)}"></td></tr>`).join('') || '<tr><td colspan="3" class="muted">Every combination exists already.</td></tr>';
+      check();
+    };
+    body.addEventListener('input', (e) => {
+      const tr = e.target.closest('[data-i]'); if (!tr) return; const r = rows[Number(tr.dataset.i)];
+      if (e.target.matches('[data-s]')) r.sku = e.target.value.trim();
+      if (e.target.matches('[data-p]')) { const x = e.target.value.replace(',', '.').trim(); r.badPrice = !!priceIssue(x); if (!r.badPrice) r.price = x === '' ? null : Number(x); e.target.classList.toggle('is-invalid', r.badPrice); }
+      check();
+    });
+    $$('[data-fill]', body).forEach((s) => { s.onchange = () => { fill[c.missing[Number(s.dataset.fill)].key] = s.value; rows = comboPlan(P, fill).rows; list(); }; });
+    md.foot.querySelector('[data-c]').onclick = () => md.close();
+    ok.onclick = () => {
+      const before = clone({ attributes: P.attributes, variations: P.variations, product_type: P.product_type });
+      createVariations(P, rows, fill, { keyFor: (a) => { if (!a.key || freshOpts.has(a)) a.key = optionKey(a); freshOpts.delete(a); return a.key; } });
+      P.attributes.forEach((a) => (a.values || []).forEach((v) => freshVals.delete(v)));
+      md.close(); showAllVars = rows.length <= 40; drawOptions(); drawPrice(); changed();
+      sec('price').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast(`${plural(rows.length, 'variation')} created. Check them, then Save.`, { action: { label: 'Undo', fn: () => { Object.assign(P, before); drawOptions(); drawPrice(); changed(); } } });
+    };
+    list();
+  }
+  view.addEventListener('click', (e) => { if (e.target.closest('[data-combos]')) openCombos(); });
 
   /* ---------------------------------------------------------- DESCRIPTION */
   let descEd = null;
@@ -537,9 +682,10 @@ export async function render(view, { parts, q, go }) {
       if (v) v.onclick = async () => { const f = d[k]; const u = await srcFor(f.local || f.url); window.open(u, '_blank', 'noopener'); };
       const s = $('[data-dset]', row);
       if (s) s.onclick = async () => {
-        const r = await mediaPicker({ title: `${SLOTS.find((x) => x[0] === k)[1]}: choose a file`, kind: 'file', note: 'Upload a PDF or PNG. Files already in the media library can be reused by many products.' });
+        const r = await mediaPicker({ title: `${SLOTS.find((x) => x[0] === k)[1]}: choose a file`, kind: 'file', note: 'Choose a file of the catalogue or upload a PDF or PNG. One file can serve many products.' });
         if (!r || !r[0]) return;
         const m = r[0];
+        if (m.entry) { d[k] = { ...clone(m.entry), label: { en: SLOTS.find((x) => x[0] === k)[1], lv: ((d[k] || m.entry).label || {}).lv || '' } }; drawDownloads(); changed(); return; }
         d[k] = { label: { en: SLOTS.find((x) => x[0] === k)[1], lv: '' }, url: m.src, local: m.src, file: m.name, type: String(m.name).split('.').pop().toLowerCase(), size_kb: m.size ? Math.round(m.size / 1024) : undefined };
         drawDownloads(); changed();
       };
@@ -550,14 +696,14 @@ export async function render(view, { parts, q, go }) {
       const f = f3[Number(row.dataset.f3i)];
       $('[data-f3name]', row).addEventListener('input', (e) => { f.name = e.target.value; changed(); });
       const r = $('[data-f3r]', row); if (r) r.onchange = () => { f.restricted = r.checked; changed(); };
-      const rm = $('[data-f3rm]', row); if (rm) rm.onclick = () => { f3.splice(Number(row.dataset.f3i), 1); drawDownloads(); changed(); };
+      const rm = $('[data-f3rm]', row); if (rm) rm.onclick = () => { const i = Number(row.dataset.f3i), x = f3.splice(i, 1)[0]; drawDownloads(); changed(); toast(`3D file ${x.file || ''} removed from the product`, { action: { label: 'Undo', fn: () => { f3.splice(i, 0, x); drawDownloads(); changed(); } } }); };
     });
     const add = $('[data-f3add]', el);
     if (add) add.onclick = async () => {
-      const r = await mediaPicker({ title: '3D file: choose or upload', kind: 'file', multiple: true });
+      const r = await mediaPicker({ title: '3D file: choose or upload', kind: '3d', multiple: true });
       if (!r || !r.length) return;
       d.files_3d = d.files_3d || [];
-      r.forEach((m) => d.files_3d.push({ name: m.name, file: m.name, restricted: /_r[._-]|_r$/i.test(m.name.replace(/\.[^.]+$/, '')) || true, local: m.src }));
+      r.forEach((m) => d.files_3d.some((f) => f.file === m.name) || d.files_3d.push(m.entry ? clone(m.entry) : { name: m.name, file: m.name, restricted: /_r[._-]|_r$/i.test(m.name.replace(/\.[^.]+$/, '')) || true, local: m.src }));
       drawDownloads(); changed();
     };
   }
@@ -595,7 +741,7 @@ export async function render(view, { parts, q, go }) {
     if (locked()) { $('[data-tags]', el).innerHTML = P.tags.map((t) => `<span class="chip" style="padding-right:.65rem">${esc(t)}</span>`).join(' ') || '<span class="muted small">No tags</span>'; return; }
     const rel = $('[data-rel]', el);
     sortable(rel, { items: '.oitem', onSort: (items) => { P.related = items.map((x) => x.dataset.rid); changed(); } });
-    rel.addEventListener('click', (e) => { const b = e.target.closest('[data-relrm]'); if (!b) return; const id = b.closest('[data-rid]').dataset.rid; P.related = P.related.filter((x) => x !== id); drawRelated(); changed(); });
+    rel.addEventListener('click', (e) => { const b = e.target.closest('[data-relrm]'); if (!b) return; const id = b.closest('[data-rid]').dataset.rid, was = P.related; P.related = was.filter((x) => x !== id); drawRelated(); changed(); toast(`${LE((byId.get(id) || {}).name)} removed from the related products`, { action: { label: 'Undo', fn: () => { P.related = was; drawRelated(); changed(); } } }); });
     productSearch($('[data-relq]', el), { exclude: (p) => p.id === P.id || P.related.includes(p.id), onPick: (p) => { P.related.push(p.id); drawRelated(); changed(); setTimeout(() => $('[data-relq]', sec('related')).focus(), 0); } });
     tagInput($('[data-tags]', el), { value: P.tags, suggestions: allTags, onChange: (t) => { P.tags = [...t]; changed(); } });
   }
@@ -608,13 +754,15 @@ export async function render(view, { parts, q, go }) {
     drawSerp();
   }
   const firstPara = (l = lang) => { const blocks = (P.description_blocks[l] || []); const b = blocks.find((x) => x.t === 'p'); return (b ? b.x : L(P.description, l)).replace(/\s+/g, ' ').trim(); };
-  const autoTitle = (l = lang) => `${L(P.name, l) || LE(P.name) || 'Product name'} | Metalfabrik`;
+  const autoTitle = (l = lang) => `${L(P.name, l) || LE(P.name) || 'Product name'} · Metalfabrik`;
   const autoDesc = (l = lang) => { const t = firstPara(l); return t.length > 155 ? t.slice(0, 155).replace(/\s+\S*$/, '') + '…' : t; };
   const seoTitle = (l = lang) => P.seo.title[l] || autoTitle(l);
   const seoDesc = (l = lang) => P.seo.description[l] || autoDesc(l);
   function drawSerp() {
     const s = $('[data-serp]', view); if (!s) return;
-    s.innerHTML = `<div class="serp__url"><b>metalfabrik.eu</b><i>${lang === 'lv' ? ' › lv' : ''} › ${esc((catById.get(P.categories[0]) || {}).slug || 'category')} › ${esc(P.slug || 'product')}</i></div><div class="serp__title">${esc(seoTitle())}</div><div class="serp__desc">${esc(seoDesc() || (lang === 'lv' ? 'No LV description yet: add one so search engines can show a Latvian summary.' : 'Add a description so search engines can show a summary.'))}</div>`;
+    s.innerHTML = serpHTML({ trail: [...(lang === 'lv' ? ['lv'] : []), (catById.get(P.categories[0]) || {}).slug || 'category', P.slug || 'product'], title: seoTitle(), desc: seoDesc() || (lang === 'lv' ? 'No LV description yet: add one so search engines can show a Latvian summary.' : 'Add a description so search engines can show a summary.'), hidden: P.seo.noindex });
+    const box = $('[data-soc]', view), im = P.seo.image || P.images[0] || SITE_IMG, key = `${im}|${seoTitle()}|${seoDesc()}`;
+    if (box && box.dataset.k !== key) { box.dataset.k = key; box.innerHTML = socialHTML({ image: im, title: seoTitle(), desc: seoDesc() }); hydrate(box); }
   }
   function drawSeo() {
     const el = sec('seo');
@@ -626,9 +774,11 @@ export async function render(view, { parts, q, go }) {
           <div class="field"><label for="f-st">SEO title ${LG} <span class="counter" data-cnt-st>${seoTitle().length} / 60</span></label><input class="input ${trMarked.has('seo-t') ? 'tr-placeholder' : ''}" id="f-st" value="${esc(t)}" placeholder="${esc(autoTitle())}"><span class="field__hint">${t ? 'Your own title.' : 'Empty: the automatic title shown in grey is used.'}</span></div>
           <div class="field"><label for="f-sd">Meta description ${LG} <span class="counter" data-cnt-sd>${seoDesc().length} / 155</span></label><textarea class="textarea ${trMarked.has('seo-d') ? 'tr-placeholder' : ''}" id="f-sd" rows="3" placeholder="${esc(autoDesc() || 'Taken from the first paragraph of the description')}">${esc(d)}</textarea></div>
           <div class="field ${locked() ? 'is-locked' : ''}" data-err="slug"><label for="f-slug">URL slug ${lockTag()}</label><div class="row" style="flex-wrap:nowrap"><input class="input code" id="f-slug" value="${esc(P.slug)}" ${locked() ? 'readonly' : ''} autocomplete="off">${locked() ? '' : '<button class="btn" type="button" data-regen title="Generate from the name">Generate</button>'}</div>
-            <span class="field__hint">Generated from the name; the full address is <span class="code" data-permalink>${esc(permalink())}</span></span></div>
+            <span class="field__hint">Generated from the name; the full address is <span class="code" data-permalink>${esc(permalink())}</span>${isNew ? '' : '. After a change the old address leads to the new one (301).'}</span></div>
+          ${sharedHTML('f', P.seo, { what: { name: 'product page', auto: 'the main photo of the product' }, locked: locked(), lockTag: lockTag() })}
         </div>
-        <div class="field"><span class="field__label">Google preview (${LG})</span><div class="serp" data-serp></div></div>
+        <div class="stack"><div class="field"><span class="field__label">Google preview (${LG})</span><div class="serp" data-serp></div></div>
+          <div class="field"><span class="field__label">Shared link (${LG})</span><div class="soc" data-soc></div></div></div>
       </div></div>`;
     drawSerp();
     const cnt = () => { const a = $('[data-cnt-st]', el), b = $('[data-cnt-sd]', el); a.textContent = `${seoTitle().length} / 60`; a.classList.toggle('is-over', seoTitle().length > 60); b.textContent = `${seoDesc().length} / 155`; b.classList.toggle('is-over', seoDesc().length > 155); };
@@ -636,6 +786,7 @@ export async function render(view, { parts, q, go }) {
     $('#f-st', el).addEventListener('input', (e) => { P.seo.title[lang] = e.target.value; trMarked.delete('seo-t'); e.target.classList.remove('tr-placeholder'); cnt(); drawSerp(); changed(); });
     $('#f-sd', el).addEventListener('input', (e) => { P.seo.description[lang] = e.target.value; trMarked.delete('seo-d'); e.target.classList.remove('tr-placeholder'); cnt(); drawSerp(); changed(); });
     if (locked()) return;
+    bindShared(el, P.seo, { title: 'Picture for social networks', redraw: () => { if (!P.seo.image) delete P.seo.image; if (!P.seo.noindex) delete P.seo.noindex; drawSeo(); changed(); } });
     $('#f-slug', el).addEventListener('input', (e) => { slugTouched = true; P.slug = slugify(e.target.value) || ''; $$('[data-permalink]', view).forEach((x) => { x.textContent = permalink(); }); drawSerp(); changed(); });
     $('#f-slug', el).addEventListener('change', (e) => { e.target.value = P.slug; });
     $('[data-regen]', el).onclick = () => { slugTouched = true; P.slug = slugify(LE(P.name)); $('#f-slug', el).value = P.slug; $$('[data-permalink]', view).forEach((x) => { x.textContent = permalink(); }); drawSerp(); changed(); };
@@ -649,12 +800,8 @@ export async function render(view, { parts, q, go }) {
     drawAll();
   });
   const machineTranslate = () => {
-    let n = 0;
-    const fill = (obj, key, id) => { if (obj && !String(obj.lv || '').trim() && String(obj.en || '').trim()) { obj.lv = TR + obj.en; trMarked.add(id); n++; } };
-    fill(P.name, 'name', 'name'); fill(P.config_label, 'cfg', 'cfg');
-    P.attributes.forEach((a, ai) => { if (a.name) fill(a.name, 'n', 'a' + ai); (a.values || []).forEach((v, vi) => { if (v.label) fill(v.label, 'l', `a${ai}v${vi}`); }); });
+    const ids = fillMissing(P, blocksToText); ids.forEach((id) => trMarked.add(id)); let n = ids.length;
     P.images.forEach((_, i) => { const m = P.image_meta[i] = P.image_meta[i] || {}; const a = m.alt_text || (m.alt_text = { en: (m.alt && m.alt.en) || altAuto(i), lv: '' }); if (!String(a.lv || '').trim() && !(m.alt && String(m.alt.lv || '').trim())) { a.lv = altAutoLv(i); trMarked.add('alt'); n++; } });
-    if (!(P.description_blocks.lv || []).length && (P.description_blocks.en || []).length) { P.description_blocks.lv = P.description_blocks.en.map((b) => ({ t: b.t, x: TR + b.x })); P.description.lv = blocksToText(P.description_blocks.lv); trMarked.add('desc'); n++; }
     drawAll(); changed();
     toast(n ? `${n > 1 ? n + ' missing LV texts were' : 'The missing LV text was'} filled as ${n > 1 ? 'machine drafts' : 'a machine draft'}. Review, then Save.` : 'All LV texts are already filled.');
   };
@@ -684,11 +831,13 @@ export async function render(view, { parts, q, go }) {
       const row = `[data-sec="price"] tr[data-vi="${i}"]`;
       if (!v.sku) add('price', `Variation ${i + 1} has no SKU. A variation cannot be saved without its own SKU.`, `${row} [data-vsku]`, `SKU of variation ${i + 1}`, 'Enter the SKU of this variation.');
       else if (seen.has(v.sku)) add('price', `Variation SKU ${v.sku} is used twice.`, `${row} [data-vsku]`, `SKU of variation ${i + 1}`, 'This SKU is used twice.');
+      else if (v.sku === parentSku()) add('price', `Variation SKU ${v.sku} is the SKU of the product itself. A variation needs its own SKU.`, `${row} [data-vsku]`, `SKU of variation ${i + 1}`, 'This is the SKU of the product.');
       else if (taken.has(v.sku)) add('price', `Variation SKU ${v.sku} already belongs to another product.`, `${row} [data-vsku]`, `SKU of variation ${i + 1}`, 'This SKU belongs to another product.');
       if (v.sku) seen.add(v.sku);
       if (badText.has(v) || (v.price_eur != null && priceIssue(String(v.price_eur)))) add('price', `The price of ${v.sku || 'variation ' + (i + 1)} is not a valid price (a number like 2115.00, at most ${money(PRICE_MAX)}).`, `${row} [data-vprice]`, `Price of ${v.sku || 'variation ' + (i + 1)}`, 'Enter a number like 2115.00.');
     });
     P.attributes.forEach((a, ai) => (a.values || []).forEach((v, vi) => {
+      if (suffixIssue(v.sku_suffix)) add('options', `The SKU suffix “${v.sku_suffix}” of “${LE(v.label) || 'a value'}”: use letters, digits, dots and hyphens.`, `[data-sec="options"] .attr[data-ai="${ai}"] tr[data-vi="${vi}"] [data-vsfx]`, `SKU suffix of “${LE(v.label) || 'a value'}”`, 'Letters, digits, dots and hyphens.');
       if (badText.has(v)) add('options', `The price difference of “${LE(v.label) || 'a value'}” in ${LE(a.name) || 'an option'} is not a number. Use a format like 270.00 or -50.00.`, `[data-sec="options"] .attr[data-ai="${ai}"] tr[data-vi="${vi}"] [data-vdelta]`, `Price difference of “${LE(v.label) || 'a value'}”`, 'Use 270.00 or -50.00.');
     }));
     if (forStatus === 'published') {
@@ -754,7 +903,7 @@ export async function render(view, { parts, q, go }) {
     if (guard.stale() && !(await confirmDialog({ title: 'This product was changed in another tab', body: 'It was saved in another tab or window after you opened it here. If you save now, your version replaces that one.', ok: 'Replace with my version', cancel: 'Cancel', danger: true }))) return false;
     /* a published product without photos shows a placeholder tile on the site: say so before it goes live */
     if (P.status === 'published' && !P.images.length && (orig.images || []).length && !(await confirmDialog({ title: 'Save without photos?', body: `${esc(LE(P.name))} is published and has no photo now. The site will show a grey tile with the product code instead of a picture, on the product page and in the category.`, ok: 'Save without photos', cancel: 'Back to the photos' }))) { sec('photos').scrollIntoView({ behavior: 'smooth', block: 'start' }); return false; }
-    fixOptionKeys();
+    fixOptionKeys(); freshVals = new WeakSet();
     const st0 = store.get();
     let famId = P.family_id;
     const famBefore = orig.family_id;
@@ -765,7 +914,8 @@ export async function render(view, { parts, q, go }) {
     P.family_id = famId;
     familyList = familyList.map((x) => x).filter((x, i, a) => a.indexOf(x) === i);
     if (!familyList.includes(P.id)) familyList.push(P.id);
-    P.families = [{ id: famId, order: familyList.indexOf(P.id) + 1, is_default: !!P.is_default_config }];
+    extra = extra.filter((x) => x.id !== famId);
+    P.families = [{ id: famId, order: familyList.indexOf(P.id) + 1, is_default: !!P.is_default_config }, ...extra.map((x) => ({ id: x.id, order: x.list.indexOf(P.id) + 1, is_default: !!x.def }))];
     if (P.variations.length && P.product_type !== 'variable') P.product_type = 'variable';
     const priceChanged = orig.price_from_eur !== P.price_from_eur;
     const label = isNew ? `Added ${LE(P.name)} (${P.sku})` : `Edited ${LE(P.name)}${priceChanged ? `: price ${money(orig.price_from_eur)} → ${money(P.price_from_eur)}` : ''}`;
@@ -795,9 +945,22 @@ export async function render(view, { parts, q, go }) {
         const prevDefault = f.default_product_id;
         if (P.is_default_config) {
           f.default_product_id = P.id;
-          if (prevDefault && prevDefault !== P.id) st.products[prevDefault] = Object.assign({}, st.products[prevDefault] || {}, { is_default_config: false });
+          if (prevDefault && prevDefault !== P.id && (byId.get(prevDefault) || {}).family_id === famId) st.products[prevDefault] = Object.assign({}, st.products[prevDefault] || {}, { is_default_config: false });
         } else if (f.default_product_id === P.id || !f.default_product_id) f.default_product_id = familyList.find((x) => x !== P.id) || P.id;
         st.families[famId] = f;
+        /* the other families: their lists, their default product, and families the product has left */
+        const flag = (pid, on) => { const q = byId.get(pid); if (pid && pid !== P.id && q) st.products[pid] = Object.assign({}, st.products[pid] || {}, { is_default_config: on }); };
+        extra.forEach((x) => {
+          const g = famObj(x.id), was = g.default_product_id; g.configs = [...x.list];
+          if (x.def && was !== P.id) { g.default_product_id = P.id; if ((byId.get(was) || {}).family_id === x.id) flag(was, false); }
+          else if (!x.def && (was === P.id || !was)) { g.default_product_id = x.list.find((y) => y !== P.id) || P.id; if ((byId.get(g.default_product_id) || {}).family_id === x.id) flag(g.default_product_id, true); }
+          st.families[x.id] = g;
+        });
+        extraWas.filter((id) => id !== famId && !extra.some((x) => x.id === id)).forEach((id) => {
+          const g = famObj(id); g.configs = (g.configs || []).filter((y) => y !== P.id);
+          if (g.default_product_id === P.id) { g.default_product_id = g.configs[0] || ''; flag(g.default_product_id, true); }
+          st.families[id] = g;
+        });
         /* category "from" prices follow when they were the lowest product price */
         if (priceChanged) {
           const cmin = (cid, withNew) => { const ps = full.filter((p) => (p.categories || []).includes(cid) && !p._deleted).map((p) => (p.id === P.id && withNew ? P.price_from_eur : p.price_from_eur)).filter((x) => x > 0); return ps.length ? Math.min(...ps) : null; };
@@ -816,15 +979,19 @@ export async function render(view, { parts, q, go }) {
     if (famEdit) { const f0 = famById.get(famId); if (f0) f0.name = Object.assign({}, typeof f0.name === 'object' ? f0.name : {}, famEdit, { en: famEdit.en || famDefault(famId) }); famEdit = null; }
     newFamily = null;
     familyList = [...familyList];
+    /* the lists of families on this screen follow what was saved */
+    const fresh2 = await load('families'); fams.splice(0, fams.length, ...fresh2); famById.clear(); fams.forEach((f) => famById.set(f.id, f));
+    familyList = famOrder(P.family_id); extra = extraOf(); extraWas = extra.map((x) => x.id); famBase = famState();
     baseline = JSON.stringify(pick(P));
     guard.mark();
     extNote(false);
     fresh.clear();
-    trMarked.clear();
+    trMarked.clear(); machineDrafts(P).forEach((id) => trMarked.add(id));
     changed();
     orig = clone(P);
     if (isNew) history.replaceState(null, '', `#/product/${encodeURIComponent(P.id)}`);
     const vbtn = $('[data-view]', view); if (vbtn) vbtn.href = url;
+    const vl = $('[data-versions]', view); if (vl) vl.innerHTML = versLabel();
     drawAll();
     toast(P.status === 'draft' ? 'Saved as draft · not visible on the site yet' : 'Saved · the site shows the change now', { link: { label: P.status === 'draft' ? 'Preview' : 'View on site', href: P.status === 'draft' ? productUrl(P, true) : url } });
     if (isNew) setTimeout(() => go(`#/product/${encodeURIComponent(P.id)}`), 0);
@@ -833,7 +1000,7 @@ export async function render(view, { parts, q, go }) {
   $('[data-save]', view).onclick = () => save();
   $('[data-discard]', view).onclick = async () => {
     if (!(await confirmDialog({ title: 'Discard your changes?', body: 'The product goes back to its last saved version.', ok: 'Discard changes', danger: true }))) return;
-    Object.assign(P, clone(orig)); P.status = P.status || 'published'; priceRef = P.price_from_eur; newFamily = null; famEdit = null; priceBad = ''; priceText = ''; familyList = famOrder(P.family_id); errors = {}; trMarked.clear(); fresh.clear();
+    Object.assign(P, clone(orig)); P.status = P.status || 'published'; priceRef = P.price_from_eur; newFamily = null; famEdit = null; priceBad = ''; priceText = ''; familyList = famOrder(P.family_id); extra = extraOf(); famBase = famState(); errors = {}; trMarked.clear(); fresh.clear();
     baseline = JSON.stringify(pick(P)); drawAll(); changed();
   };
   $('[data-preview]', view).onclick = () => {
@@ -858,7 +1025,7 @@ export async function render(view, { parts, q, go }) {
       md.close();
       if (!(await confirmDialog({ title: `Delete ${LE(P.name)}?`, body: 'The product disappears from the site and the catalogue. You can undo this right after.', ok: 'Delete product', danger: true }))) return;
       const r = store.save(`Deleted ${LE(P.name)} (${P.sku})`, (st) => { st.deleted = st.deleted || {}; st.deleted[P.id] = true; });
-      baseline = JSON.stringify(pick(P));
+      baseline = JSON.stringify(pick(P)); famBase = famState();
       go('#/products');
       setTimeout(() => toast(`${LE(P.name)} deleted`, { action: { label: 'Undo', fn: () => { r.undo(); go(`#/product/${encodeURIComponent(P.id)}`); } } }), 50);
     };
@@ -897,7 +1064,7 @@ export async function render(view, { parts, q, go }) {
     const old = $('[data-ext]', view); if (old) old.remove();
     if (!on) return;
     $('[data-errors]', view).insertAdjacentHTML('beforebegin', `<div class="alert alert--warn" role="status" data-ext style="margin-bottom:1rem">${icon('warn')}<div class="grow"><b>This product was saved in another tab.</b> You have unsaved changes here. Saving will ask before it replaces the other version.<div class="row" style="margin-top:.5rem"><button class="btn btn--sm" type="button" data-ext-load>Load the saved version</button><span class="muted small">Your changes on this screen will be lost.</span></div></div></div>`);
-    $('[data-ext-load]', view).onclick = () => { baseline = JSON.stringify(pick(P)); newFamily = null; famEdit = null; priceBad = ''; go(location.hash); };
+    $('[data-ext-load]', view).onclick = () => { baseline = JSON.stringify(pick(P)); famBase = famState(); newFamily = null; famEdit = null; priceBad = ''; go(location.hash); };
   }
   return {
     dirty: isDirty,

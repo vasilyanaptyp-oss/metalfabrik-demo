@@ -23,7 +23,7 @@
 import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from './i18n.js';
 import { urls } from './breadcrumbs.js';
 
-const K = { wish: 'mf.wishlist', cart: 'mf.cart', user: 'mf.user', quotes: 'mf.quotes' };
+const K = { wish: 'mf.wishlist', cart: 'mf.cart', user: 'mf.user', quotes: 'mf.quotes', downloads: 'mf.downloads', accounts: 'mf.accounts' };
 const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -196,6 +196,15 @@ let authWaiters = [];
 export const auth = {
   user: () => read(K.user, null),
   isLoggedIn: () => !!read(K.user, null),
+  /* signed in and not switched off by the admin (3D file access) */
+  has3d() { const u = auth.user(); return !!u && (!window.MFDemo || !window.MFDemo.access3d || window.MFDemo.access3d(u.email)); },
+  /* every 3D download is logged with who, when, product and file; the admin shows the log */
+  log3d(d) {
+    const u = auth.user() || {};
+    const list = read(K.downloads, []);
+    list.unshift({ at: new Date().toISOString(), email: u.email || '', name: u.name || '', company: u.company || '', ...d });
+    write(K.downloads, list.slice(0, 200));
+  },
   login(u) {
     if (!u || !u.email) {
       if (auth.isLoggedIn()) return Promise.resolve(true);
@@ -204,6 +213,8 @@ export const auth = {
     }
     const user = { email: String(u.email).trim(), name: u.name || '', company: u.company || '', at: Date.now() };
     write(K.user, user);
+    const known3d = read(K.accounts, []).filter((a) => a.email !== user.email);
+    write(K.accounts, [{ email: user.email, name: user.name, company: user.company, at: new Date().toISOString() }, ...known3d].slice(0, 20));
     syncAuth();
     emit('mf:auth', { user });
     emit('mf:authchange', { loggedIn: true, user });

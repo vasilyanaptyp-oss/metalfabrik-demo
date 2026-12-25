@@ -1,4 +1,5 @@
 /* Metalfabrik admin (demo) · core.js: helpers, data access, demo store, media. */
+import { SAMPLE_USERS } from './samples.js';
 export const MF = window.MFDemo;
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -33,7 +34,9 @@ export const kb = (b) => (b == null ? '' : b >= 1048576 ? (b / 1048576).toFixed(
 const I = {
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   arrow: '<path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/>',
-  arrow: '<path d="M4 12h16M13.5 5.5 20 12l-6.5 6.5"/>',
+  inbox: '<path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
+  palette: '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.4-1-1.6-1-2.7 0-.8.7-1.3 1.5-1.3H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11.5" r="1" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1" fill="currentColor"/><circle cx="15" cy="8" r="1" fill="currentColor"/>',
+  history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   x: '<path d="M18 6 6 18M6 6l12 12"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
@@ -123,7 +126,7 @@ const cache = new Map();
 export function load(name) {
   if (!cache.has(name)) {
     const rel = FILES[name] || name;
-    const p = (name === 'palettes' ? MF.original(rel) : MF.load(rel, { all: true })).then((j) => {
+    const p = MF.load(rel, { all: true }).then((j) => {
       if (j == null) return [];
       if (Array.isArray(j)) return j;
       return j.products || j.categories || j.families || j.slides || j.posts || j.pages || j;
@@ -148,23 +151,90 @@ export async function homeData() {
   return { orig, cur: MF.home(clone(orig)) };
 }
 
+/* the address follows the filters of a screen, but only while that screen is the one asked for: a list that finishes loading late must not take the person back to it */
+const screenOf = (h) => String(h || '#/products').split('?')[0];
+export const keepHash = (h) => { if (location.hash !== h && screenOf(location.hash) === screenOf(h)) history.replaceState(null, '', h); };
+
+/* ------------------------------------------------------------ people and roles (demo: three sample people, one is "you") */
+const ME_KEY = 'mfdemo.me';
+export const ROLES = {
+  admin: { label: 'Admin', text: 'Opens every screen.' },
+  editor: { label: 'Editor', text: 'Products, texts, photos and customer requests.' },
+};
+/* the screens an Editor does not open; an Admin opens all of them */
+const ADMIN_ONLY = ['prices', 'import', 'access', 'users', 'log'];
+export const roleCan = (role, screen) => role === 'admin' || !ADMIN_ONLY.includes(screen);
+export const users = () => store.get().users || SAMPLE_USERS;
+export function me() {
+  const list = users();
+  let id = null; try { id = localStorage.getItem(ME_KEY); } catch { /* ignore */ }
+  return list.find((u) => u.id === id) || list.find((u) => u.role === 'admin') || list[0];
+}
+export const setMe = (id) => { try { localStorage.setItem(ME_KEY, id); } catch { /* ignore */ } };
+export const can = (screen) => roleCan(me().role, screen);
+export const initials = (name) => String(name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+
+/* ------------------------------------------------------------ versions of a product
+   Every save that changes a product keeps a version of it: {n, t, by, text, patch}. patch = the saved changes of this
+   product after that save (null = the original catalogue), so a version is brought back by putting its patch in place.
+   Version 1 is the original catalogue (or, for a product made here, its first save). */
+export const VER_KEY = 'mfdemo.versions';
+const VER_MAX = 20;   /* per product */
+export function allVersions() { try { return JSON.parse(localStorage.getItem(VER_KEY) || 'null') || {}; } catch { return {}; } }
+export function versionsOf(id) {
+  const patch = (store.get().products || {})[id];
+  const kept = allVersions()[id] || [];
+  const first = { n: 1, t: '', by: '', text: 'Original catalogue', patch: null };
+  if (kept.length) return kept[0].n === 1 || kept.some((v) => v.patch && v.patch._new) ? kept : [first, ...kept];
+  /* changes saved by an earlier build of this demo, before versions were kept */
+  return patch ? [...(patch._new ? [] : [first]), { n: patch._new ? 1 : 2, t: '', by: '', text: 'Saved before version history was kept', patch }] : [first];
+}
+function versionsAfter(was, st, info) {
+  const a = was.products || {}, b = st.products || {}, all = allVersions();
+  const ids = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((id) => JSON.stringify(a[id] ?? null) !== JSON.stringify(b[id] ?? null));
+  let one = null;
+  ids.forEach((id) => {
+    const list = all[id] || (a[id] ? [{ n: a[id]._new ? 1 : 2, t: '', by: '', text: 'Saved before version history was kept', patch: a[id] }] : []);
+    const n = list.length ? list[list.length - 1].n + 1 : (b[id] && b[id]._new) ? 1 : 2;
+    all[id] = [...list, { n, ...info, patch: b[id] ?? null }].slice(-VER_MAX);
+    if (ids.length === 1) one = { id, n };
+  });
+  return { all, changed: ids.length > 0, one };
+}
+/* the browser storage is small: when it is full, the oldest versions go first (never the latest one of a product) */
+function makeRoom(all, write) {
+  for (;;) {
+    try { return write(); } catch (e) {
+      const old = Object.entries(all).filter(([, l]) => l.length > 1).map(([id, l]) => [l[0].t, id]).sort().slice(0, 10);
+      if (!old.length) throw e;
+      old.forEach(([, id]) => all[id].shift());
+      try { localStorage.setItem(VER_KEY, JSON.stringify(all)); } catch { localStorage.removeItem(VER_KEY); }
+    }
+  }
+}
+
 /* ------------------------------------------------------------ demo store */
 const listeners = new Set();
 export const onChange = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 export const store = {
   get() { return MF.read() || { v: 1, rev: 0 }; },
   save(label, mutate, opts = {}) {
-    const before = localStorage.getItem(MF.KEY);
+    const before = localStorage.getItem(MF.KEY), verBefore = localStorage.getItem(VER_KEY);
     const st = this.get();
+    const was = before ? JSON.parse(before) : {};
     mutate(st);
     st.v = 1; st.rev = (st.rev || 0) + 1;
-    if (label) st.log = [{ t: new Date().toISOString(), text: label, href: opts.href || '', site: opts.site || '' }].concat(st.log || []).slice(0, 40);
-    try { MF.write(st); } catch (e) {
+    const t = new Date().toISOString(), who = me();
+    const vers = versionsAfter(was, st, { t, by: who.name, text: label || '' });
+    if (label) st.log = [{ t, by: who.name, uid: who.id, text: label, href: opts.href || '', site: opts.site || '', ...(vers.one ? { pid: vers.one.id, n: vers.one.n } : {}) }].concat(st.log || []).slice(0, 200);
+    try { makeRoom(vers.all, () => MF.write(st)); } catch (e) {
       throw new Error('The browser storage for this demo is full. Remove some uploaded photos or use Reset demo.');
     }
+    if (vers.changed) { try { makeRoom(vers.all, () => localStorage.setItem(VER_KEY, JSON.stringify(vers.all))); } catch { /* no room for older versions: the save itself is stored */ } }
     invalidate();
     listeners.forEach((fn) => { try { fn(st); } catch { /* ignore */ } });
-    return { undo: () => { if (before == null) localStorage.removeItem(MF.KEY); else localStorage.setItem(MF.KEY, before); invalidate(); listeners.forEach((fn) => fn(this.get())); } };
+    const put = (k, v) => { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); };
+    return { undo: () => { put(MF.KEY, before); put(VER_KEY, verBefore); invalidate(); listeners.forEach((fn) => fn(this.get())); } };
   },
 };
 /* ------------------------------------------------------------ two tabs
@@ -172,9 +242,12 @@ export const store = {
    its cached lists and tells the open screen (onExternal). An editor keeps a tabGuard on its own record and asks before
    it replaces a version that was saved elsewhere after the editor was opened. */
 const external = new Set();
+/* what a visitor leaves on the demo site in this browser: quote requests, wishlist, 3D downloads, sign-ins (assets/js/store.js) */
+export const SITE_KEYS = ['mf.quotes', 'mf.wishlist', 'mf.downloads', 'mf.accounts'];
+export const siteList = (key) => { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
 export const onExternal = (fn) => { external.add(fn); return () => external.delete(fn); };
 window.addEventListener('storage', (e) => {
-  if (e.key !== null && e.key !== MF.KEY) return;      /* key null = storage cleared */
+  if (e.key !== null && e.key !== MF.KEY && !SITE_KEYS.includes(e.key)) return;      /* key null = storage cleared */
   invalidate();
   external.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
 });
@@ -245,7 +318,10 @@ export async function ingest(file, { usedFor = '' } = {}) {
   const id = uid('m');
   /* nothing is recorded for a file the browser did not store; the reason goes to the person in plain words */
   try { await MF.putBlob(id, blob); } catch (e) { throw new Error(`could not be saved, ${(e && e.message) || 'this browser refused to store the file.'}`); }
-  const meta = { id, name, type: blob.type || file.type || 'application/octet-stream', size: blob.size, kind: isImg ? 'image' : 'file', w, h,
+  /* the original photo is kept next to the WebP copy; when the browser has no room for it, the WebP alone is enough to go on */
+  let hasOrig = false;
+  if (converted) { try { await MF.putBlob(id + '-orig', file); hasOrig = true; } catch { /* no room for the original */ } }
+  const meta = { id, name, hasOrig, type: blob.type || file.type || 'application/octet-stream', size: blob.size, kind: isImg ? 'image' : 'file', w, h,
     orig: { name: file.name, size: file.size, type: file.type }, converted, created: new Date().toISOString(), usedFor };
   store.save(null, (st) => { st.media = st.media || {}; st.media[id] = meta; });
   return { ref: 'mf-media:' + id, ...meta };

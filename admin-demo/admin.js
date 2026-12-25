@@ -660,7 +660,7 @@ function validate(rows, fileLabel) {
     }
     if (price && !/^\d+(\.\d{1,2})?$/.test(price)) msgs.push(['err', `Price "${price}" is not in the 0.00 format (use a dot, no currency sign).`]);
     if (cats) cats.split('|').map((x) => x.trim()).filter(Boolean).forEach((c) => { if (!catNames.has(c.toLowerCase())) msgs.push(['err', `Category "${c}" does not exist. Create it first or correct the name.`]); });
-    if (status === 'create' && !price && sku) msgs.push(['warn', 'No price: the product is saved but not shown on the site until it has one.']);
+    if (status === 'create' && !price && sku) msgs.push(['err', 'Missing price. A new product needs a price in the 0.00 format.']);
     if (status === 'create' && !cats && !variation && sku) msgs.push(['warn', 'No category: the product is saved as a draft and stays off the site.']);
     if (status === 'update' && target) {
       const hit = skuIndex.get(sku);

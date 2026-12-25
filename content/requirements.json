@@ -1039,7 +1039,7 @@
 "id": "2.3.3",
 "text": "Tracking complies with GDPR",
 "status": "sim",
-"how": "A Consent Mode v2 banner is shown as a working mock in the admin demo (everything denied until the visitor accepts). GDPR compliance is configured in production (Complianz).",
+"how": "A lightweight consent banner of our own with Google Consent Mode v2: tracking only runs with consent. The admin demo shows a working mock, everything is denied until the visitor accepts.",
 "links": [
 {
 "label": "Admin demo: analytics",

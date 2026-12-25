@@ -1,7 +1,10 @@
-/* Prices: bulk update by % (all, one category, one family) or by a price CSV, with a preview old -> new before applying. */
+/* Prices: bulk update by % (all, one category, one family) or by a price file (XLSX or CSV), with a preview old -> new before applying. */
 import { $, $$, esc, icon, load, LE, money, round2, store, plural } from './core.js';
 import { toast, confirmDialog, dropzone, pickFiles } from './ui.js';
-import { parseCSV, readFile, col } from './csv.js';
+import { col } from './csv.js';
+import { readTable, TABLE_ACCEPT } from './table.js';
+import { skuReader } from './importer.js';
+import { inFamily } from './catalog.js';
 
 const rounders = { none: (x) => round2(x), euro: (x) => Math.round(x), five: (x) => Math.round(x / 5) * 5 };
 export async function render(view, { q }) {
@@ -11,7 +14,7 @@ export async function render(view, { q }) {
   const tab = q.get('tab') === 'csv' ? 'csv' : 'pct';
   view.innerHTML = `
     <div class="ph"><div><h1 class="ph__title">Prices</h1><p class="ph__sub">Change many prices at once. Nothing changes until you have seen the preview and pressed Apply. All prices are in EUR excluding VAT.</p></div></div>
-    <section class="panel"><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="pct" aria-selected="${tab === 'pct'}">By percentage</button><button type="button" role="tab" data-tab="csv" aria-selected="${tab === 'csv'}">Upload a price file (CSV)</button></div>
+    <section class="panel"><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="pct" aria-selected="${tab === 'pct'}">By percentage</button><button type="button" role="tab" data-tab="csv" aria-selected="${tab === 'csv'}">Upload a price file</button></div>
       <div class="panel__body" data-pane="pct" ${tab === 'pct' ? '' : 'hidden'}>
         <div class="grid2">
           <div class="field"><label for="pr-scope">Which products</label><select class="select" id="pr-scope"><option value="all">All products (${live.length})</option><option value="cat" selected>One category</option><option value="fam">One product family</option></select></div>
@@ -28,8 +31,8 @@ export async function render(view, { q }) {
       </div>
       <div class="panel__body stack" data-pane="csv" ${tab === 'csv' ? '' : 'hidden'}>
         <p>Use the price template: one row per SKU (product or variation) with its new price. Rows you leave out keep their price.</p>
-        <div class="row"><a class="btn" href="../admin-demo/templates/price-update.csv" download>${icon('download')} Download price template (CSV, ${live.reduce((n, p) => n + 1 + (p.variations || []).length, 0).toLocaleString('en-US')} SKUs)</a></div>
-        <div class="drop" data-drop><span class="drop__ic">${icon('upload')}</span><span class="drop__txt"><b>Upload your price file</b>CSV with the columns SKU and Regular price EUR excl. VAT.</span><button class="btn btn--primary" type="button" data-upcsv>Choose CSV file ${icon('upload')}</button></div>
+        <div class="row"><a class="btn" href="../admin-demo/templates/price-update.csv" download>${icon('download')} Download price template (CSV, ${live.reduce((n, p) => n + 1 + (p.variations || []).length, 0).toLocaleString('en-US')} SKUs)</a><a class="link small" href="#/import">Excel version: Import / export</a></div>
+        <div class="drop" data-drop><span class="drop__ic">${icon('upload')}</span><span class="drop__txt"><b>Upload your price file</b>Excel or CSV with the columns SKU and Regular price EUR excl. VAT.</span><button class="btn btn--primary" type="button" data-upcsv>Choose file ${icon('upload')}</button></div>
       </div></section>
     <div data-result></div>`;
 
@@ -45,7 +48,7 @@ export async function render(view, { q }) {
     const f = $('#pr-dir', view).value === 'down' ? 1 - pct / 100 : 1 + pct / 100;
     const R = rounders[$('#pr-round', view).value];
     const sc = scope.value, cid = $('#pr-cat', view).value, fid = $('#pr-fam', view).value;
-    const target = live.filter((p) => sc === 'all' || (sc === 'cat' && (p.categories || []).includes(cid)) || (sc === 'fam' && p.family_id === fid));
+    const target = live.filter((p) => sc === 'all' || (sc === 'cat' && (p.categories || []).includes(cid)) || (sc === 'fam' && inFamily(p, fid)));
     const where = sc === 'all' ? 'all products' : sc === 'cat' ? catName(cid) : LE((fams.find((x) => x.id === fid) || {}).name);
     const plan = target.map((p) => {
       const vp = {}; (p.variations || []).forEach((v) => { if (v.price_eur != null && v.sku) vp[v.sku] = R(Number(v.price_eur) * f); });
@@ -118,18 +121,23 @@ export async function render(view, { q }) {
   /* ------------------------------------------------ CSV */
   const index = new Map();
   live.forEach((p) => { if (p.sku) index.set(p.sku, { p }); (p.variations || []).forEach((v) => { if (v.sku && !index.has(v.sku)) index.set(v.sku, { p, v }); }); });
+  const skus = skuReader(); [...index.keys()].forEach((s) => skus.learn(s));
   async function runCsv(file) {
-    const rows = parseCSV(await readFile(file));
+    let table; try { table = await readTable(file); } catch (e) { toast(e.message, { type: 'err' }); return; }
+    const sheet = table.sheets.find((s) => { const h = s.rows[0] || []; return col(h, 'variation sku', 'sku') >= 0 && col(h, 'regular price', 'price') >= 0; }) || table.sheets[0];
+    const rows = sheet.rows;
     const head = rows[0] || [];
     const iS = col(head, 'variation sku', 'sku'), iP = col(head, 'regular price', 'price');
     if (iS < 0 || iP < 0) { toast('The file needs the columns “SKU” and “Regular price EUR excl. VAT”.', { type: 'err' }); return; }
     const seen = new Set(), out = [], per = new Map();
     rows.slice(1).forEach((r, k) => {
-      const line = k + 2, sku = String(r[iS] || '').trim(), raw = String(r[iP] || '').trim();
+      const S = skus.read(String(r[iS] || '').trim(), !!(sheet.isNum && sheet.isNum(k + 1, iS)));   /* a SKU that Excel shortened (11210.150 -> 11210.15) is recognised */
+      const line = k + 2, sku = S.sku, raw = String(r[iP] || '').trim();
       if (!sku && !raw) return;
       let status = 'update', msg = '';
       const hit = index.get(sku);
       if (!sku) { status = 'error'; msg = 'SKU is missing.'; }
+      else if (S.err) { status = 'error'; msg = S.err; }
       else if (seen.has(sku)) { status = 'error'; msg = `SKU ${sku} appears twice in the file.`; }
       else if (!hit) { status = 'error'; msg = `SKU ${sku} does not exist in the catalogue.`; }
       else if (!/^\d+(\.\d{1,2})?$/.test(raw)) { status = 'error'; msg = `Price “${raw}” for ${sku} is not in the 0.00 format.`; }
@@ -139,7 +147,9 @@ export async function render(view, { q }) {
         if (Number(old) === Number(raw)) status = 'same';
         else {
           const e = per.get(hit.p.id) || { p: hit.p, vp: {}, from: null };
-          if (hit.v) e.vp[sku] = Number(raw); else { e.from = Number(raw); const dv = (hit.p.variations || []).find((v) => v.sku === sku); if (dv) e.vp[sku] = Number(raw); }
+          if (hit.v) e.vp[sku] = Number(raw); else { e.from = Number(raw); const dv = (hit.p.variations || []).find((v) => v.sku === sku); if (dv) e.vp[sku] = Number(raw);
+            /* all variations have other SKUs: they move by the same amount, as in the product editor and in Import */
+            else if (old != null) (hit.p.variations || []).forEach((v) => { if (v.sku && v.price_eur != null) e.vp[v.sku] = Math.max(0, round2(Number(v.price_eur) + Number(raw) - Number(old))); }); }
           per.set(hit.p.id, e);
         }
       }
@@ -156,7 +166,7 @@ export async function render(view, { q }) {
     });
     showPlan({ plan, label: `Price file ${file.name}`, factor: null, scopeCat: null, R: round2, where: file.name, csvRows: out });
   }
-  $('[data-upcsv]', view).onclick = async () => { const f = await pickFiles({ accept: '.csv,text/csv', multiple: false }); if (f[0]) runCsv(f[0]); };
+  $('[data-upcsv]', view).onclick = async () => { const f = await pickFiles({ accept: TABLE_ACCEPT, multiple: false }); if (f[0]) runCsv(f[0]); };
   dropzone($('[data-drop]', view), (f) => runCsv(f[0]));
   return null;
 }

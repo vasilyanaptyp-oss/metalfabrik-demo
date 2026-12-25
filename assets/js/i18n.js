@@ -527,6 +527,23 @@ export async function getProducts() {
   return Array.isArray(sample) ? sample : (sample && sample.products) || [];
 }
 
+/** what a shared link shows: the title and the description of the page and its picture */
+export function socialMeta(image) {
+  const md = document.querySelector('meta[name="description"]');
+  const put = (by, name, content) => {
+    if (!content) return;
+    let el = document.head.querySelector(`meta[${by}="${name}"]`);
+    if (!el) { el = document.createElement('meta'); el.setAttribute(by, name); document.head.appendChild(el); }
+    el.setAttribute('content', content);
+  };
+  put('property', 'og:type', 'website');
+  put('property', 'og:site_name', 'Metalfabrik');
+  put('property', 'og:title', document.title);
+  put('property', 'og:description', md && md.content);
+  put('property', 'og:image', siteUrl(image || 'assets/img/site/ph-solar-6-1600.webp'));
+  put('name', 'twitter:card', 'summary_large_image');
+}
+
 function syncSeoLinks() {
   try {
     const file = (location.pathname.split('/').pop() || 'index.html').toLowerCase();

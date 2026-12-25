@@ -11,6 +11,8 @@
   if (window.MFDemo) return;
   var KEY = 'mfdemo.v1';
   var HM = 'mfdemo.hm.';               /* small data-URL copies of uploaded photos used on the home page (sync render) */
+  /* cleared by Reset demo together with KEY: versions of products and who is signed in (admin), requests, 3D downloads and sign-ins (site) */
+  var RESET = ['mfdemo.versions', 'mfdemo.me', 'mf.quotes', 'mf.downloads', 'mf.accounts'];
   var me = document.currentScript;
   var ROOT_URL = new URL('../../', me && me.src ? me.src : location.href);
   var ROOT = ROOT_URL.href, ROOT_PATH = ROOT_URL.pathname;
@@ -18,6 +20,28 @@
   var PREVIEW = qs.get('mfpreview') === '1';
   var ofetch = window.fetch ? window.fetch.bind(window) : null;
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+  /* pages whose address can be changed in the admin: file -> [parameter, group in the store] */
+  var ADDRESS = { 'product.html': ['p', 'products'], 'category.html': ['c', 'categories'], 'blog.html': ['p', 'posts'], 'page.html': ['p', 'pages'] };
+  var FILE = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  /* the key of the entry that has this address now */
+  function keyBySlug(group, slug) {
+    var G = group || {};
+    for (var k in G) if (G[k] && (G[k].slug || k) === slug) return k;
+    return null;
+  }
+  /* an old address leads to the new one, like the 301 redirect of the live site */
+  (function () {
+    var a = ADDRESS[FILE], slug = a && qs.get(a[0]), st = slug && read(), G = (st && st[a[1]]) || {};
+    if (!slug || keyBySlug(G, slug)) return;
+    for (var k in G) {
+      var x = G[k];
+      if (!x || !x.slug || x._deleted || x.slug === slug || !(k === slug || x._orig_slug === slug || (x._slugs || []).indexOf(slug) >= 0)) continue;
+      qs.set(a[0], x.slug);
+      var u = new URL(location.href); u.searchParams.set(a[0], x.slug); history.replaceState(history.state, '', u);
+      return;
+    }
+  })();
 
   /* ------------------------------------------------------------ state */
   function read() {
@@ -36,16 +60,16 @@
       st.products[pv.id] = pt;
       if (st.deleted) delete st.deleted[pv.id];
     } else if (pv.kind === 'post' && pv.slug && pv.post) {
-      st.posts = st.posts || {}; st.posts[pv.slug] = Object.assign({}, st.posts[pv.slug] || {}, pv.post);
+      st.posts = st.posts || {}; st.posts[pv.key || pv.slug] = Object.assign({}, st.posts[pv.key || pv.slug] || {}, pv.post);
     } else if (pv.kind === 'page' && pv.slug && pv.page) {
-      st.pages = st.pages || {}; st.pages[pv.slug] = Object.assign({}, st.pages[pv.slug] || {}, pv.page);
+      st.pages = st.pages || {}; st.pages[pv.key || pv.slug] = Object.assign({}, st.pages[pv.key || pv.slug] || {}, pv.page);
     }
     return st;
   }
   function empty(st) {
     if (!st) return true;
     for (var k in st) {
-      if (k === 'v' || k === 'rev' || k === 'log' || k === 'accounts' || k === 'media') continue;
+      if (/^(v|rev|log|accounts|media|users|requests|imports)$/.test(k)) continue;   /* only the admin reads these */
       var v = st[k];
       if (v == null) continue;
       if (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) continue;
@@ -156,7 +180,7 @@
     if (o.status === 'draft') o.published = false;
     return o;
   }
-  function lightOf(full, orig) {
+  function lightOf(full, orig, opt) {
     var o = orig ? Object.assign({}, orig) : { id: full.id };
     LIGHT_KEYS.forEach(function (k) { if (full[k] !== undefined) o[k] = clone(full[k]); });
     if (full.images) {
@@ -169,7 +193,7 @@
         return x;
       });
     }
-    if (full.variations) o.variation_skus = full.variations.map(function (v) { return v.sku; }).filter(Boolean);
+    if (full.variations) o.variation_skus = full.variations.filter(function (v) { return (opt && opt.all) || v.enabled !== false; }).map(function (v) { return v.sku; }).filter(Boolean);
     if (full.published === false) o.published = false;
     if (full.status) o.status = full.status;
     return o;
@@ -177,7 +201,17 @@
   function visible(p, opt) { return opt.all || opt.preview || p.published !== false; }
   /* what the site sees: options marked "not visible on the product page" are left out (never options used by variations) */
   function siteView(p, opt) {
-    if (!p || opt.all || !Array.isArray(p.attributes) || !p.attributes.some(function (a) { return a && a.visible === false; })) return p;
+    if (!p || opt.all || !Array.isArray(p.attributes)) return p;
+    /* variations that are not available leave the site, and with them the option values that no other variation uses */
+    if ((p.variations || []).some(function (v) { return v && v.enabled === false; })) {
+      var had = {}, left = {}, on = p.variations.filter(function (v) { return v.enabled !== false; });
+      var note = function (v, o) { Object.keys(v.attrs || {}).forEach(function (k) { o[k + '|' + v.attrs[k]] = 1; }); };
+      p.variations.forEach(function (v) { note(v, had); }); on.forEach(function (v) { note(v, left); });
+      p = Object.assign({}, p, { variations: on, attributes: !on.length ? p.attributes : p.attributes.map(function (a) {
+        return Object.assign({}, a, { values: (a.values || []).filter(function (v) { var k = v.attr ? v.attr + '|' + (v.on || 'yes') : a.key + '|' + v.value; return !had[k] || left[k]; }) });
+      }).filter(function (a) { return a.values.length; }) });
+    }
+    if (!p.attributes.some(function (a) { return a && a.visible === false; })) return p;
     var used = {};
     (p.variations || []).forEach(function (v) { Object.keys(v.attrs || {}).forEach(function (k) { used[k] = 1; }); });
     return Object.assign({}, p, { attributes: p.attributes.filter(function (a) {
@@ -194,14 +228,14 @@
       var patch = P[p.id];
       if (!patch) { out.push(p); return; }
       var full = applyProduct(p, patch);
-      var o = light ? lightOf(full, p) : siteView(full, opt);
+      var o = light ? lightOf(full, p, opt) : siteView(full, opt);
       if (visible(o, opt)) out.push(o);
     });
     Object.keys(P).forEach(function (id) {
       var patch = P[id];
       if (!patch || !patch._new || seen[id] || D[id]) return;
       var full = applyProduct({ id: id }, patch);
-      var o = light ? lightOf(full) : siteView(full, opt);
+      var o = light ? lightOf(full, null, opt) : siteView(full, opt);
       if (visible(o, opt)) out.push(o);
     });
     return out;
@@ -292,7 +326,7 @@
     Object.keys(B).forEach(function (slug) {
       var x = B[slug];
       if (!x || seen[slug] || x._deleted) return;
-      var o = clone(x); delete o.body; o.slug = slug;
+      var o = clone(x); delete o.body; o.slug = x.slug || slug;
       if (o.published === false && !opt.all && !opt.preview) return;
       out.push(o);
     });
@@ -302,13 +336,24 @@
     var G = st.pages || {};
     return list.map(function (p) {
       var x = G[p.slug]; if (!x) return p;
-      var o = Object.assign({}, p, clone(x)); delete o.body; return o;
+      var o = Object.assign({}, p, clone(x)); delete o.body; if (o.slug !== p.slug) o.key = p.slug;   /* the page is known to the site by its first address */
+      return o;
     }).filter(function (p) { return opt.all || opt.preview || p.published !== false; });
   }
   function mergeFamilies(list, st) {
     var F = st.families || {}, out = [], seen = {};
     list.forEach(function (f) { seen[f.id] = 1; if (F[f.id] && F[f.id]._deleted) return; out.push(F[f.id] ? Object.assign({}, f, clone(F[f.id])) : f); });
     Object.keys(F).forEach(function (id) { if (!seen[id] && F[id] && !F[id]._deleted) { var o = clone(F[id]); o.id = id; out.push(o); } });
+    return out;
+  }
+  /* colour palettes: one record per material; the picture, the texts and the list of colours can be changed in the admin */
+  function mergePalettes(j, st) {
+    var C = st.palettes || {}, out = Object.assign({}, j);
+    Object.keys(C).forEach(function (k) {
+      var p = clone(C[k]); if (!p) return;
+      if (p.image && !p.image_meta) p.image_meta = { src: p.image, kind: 'palette' };
+      out[k] = Object.assign({}, j[k] || {}, p);
+    });
     return out;
   }
   function mergeSearch(j, st, opt) {
@@ -326,6 +371,11 @@
           d = Object.assign({}, d);
           if (p.name) d.title = clone(p.name);
           if (p.sku) d.sku = p.sku;
+          if (p.variations) {   /* new variations are found by their SKU, those that are not available are not */
+            var gone = p.variations.filter(function (v) { return v.enabled === false; }).map(function (v) { return v.sku; });
+            d.codes = (d.codes || []).filter(function (c) { return gone.indexOf(c) < 0; });
+            p.variations.forEach(function (v) { if (v.sku && v.enabled !== false && d.codes.indexOf(v.sku) < 0) d.codes.push(v.sku); });
+          }
           if (p.slug) d.url = 'product.html?p=' + p.slug;
           if (p.price_from_eur != null) d.price = p.price_from_eur;
           if (p.config_label) d.sub = clone(p.config_label);
@@ -335,7 +385,7 @@
       if (d.type === 'blog') {
         var slug = String(d.id || '').replace(/^b:/, ''), bp = (st.posts || {})[slug];
         if (bp && (bp._deleted || bp.published === false)) return;
-        if (bp && bp.title) { d = Object.assign({}, d, { title: clone(bp.title) }); }
+        if (bp && bp.title) { d = Object.assign({}, d, { title: clone(bp.title), url: 'blog.html?p=' + (bp.slug || slug) }); }
       }
       out.push(d);
     });
@@ -343,14 +393,14 @@
       var p = P[id];
       if (!p || !p._new || seen[id] || D[id] || p.status === 'draft') return;
       out.push({ id: 'p:' + id, type: 'product', url: 'product.html?p=' + p.slug, title: clone(p.name), sub: clone(p.config_label || { en: '', lv: '' }),
-        sku: p.sku, codes: [p.sku].concat((p.variations || []).map(function (v) { return v.sku; })).filter(Boolean),
+        sku: p.sku, codes: [p.sku].concat((p.variations || []).filter(function (v) { return v.enabled !== false; }).map(function (v) { return v.sku; })).filter(Boolean),
         cat: { en: '', lv: '' }, text: { en: L(p.description).slice(0, 160), lv: L(p.description, 'lv').slice(0, 160) }, tags: p.tags || [],
         img: (p.images || [])[0] || '', price: p.price_from_eur, family: p.family_id });
     });
     Object.keys(st.posts || {}).forEach(function (slug) {
       var bp = st.posts[slug];
       if (!bp || !bp._new || bp._deleted || bp.published === false) return;
-      out.push({ id: 'b:' + slug, type: 'blog', url: 'blog.html?p=' + slug, title: clone(bp.title), text: clone(bp.excerpt || { en: '', lv: '' }), tags: [] });
+      out.push({ id: 'b:' + slug, type: 'blog', url: 'blog.html?p=' + (bp.slug || slug), title: clone(bp.title), text: clone(bp.excerpt || { en: '', lv: '' }), tags: [] });
     });
     return Array.isArray(j) ? out : Object.assign({}, j, { docs: out });
   }
@@ -370,26 +420,27 @@
     if ((m = rel.match(/^data\/p\/([^/]+)\.json$/))) return oneProduct(decodeURIComponent(m[1]), st, opt);
     if (rel === 'data/families.json') return getOrig(rel).then(function (j) { if (!j) return j; var l = mergeFamilies(arr(j, 'families'), st); return Array.isArray(j) ? l : Object.assign({}, j, { families: l }); });
     if (rel === 'data/categories.json') return getOrig(rel).then(function (j) { if (!j) return j; var l = mergeCategories(arr(j, 'categories'), st, opt); return Array.isArray(j) ? l : Object.assign({}, j, { categories: l }); });
+    if (rel === 'data/palettes.json') return getOrig(rel).then(function (j) { return j ? mergePalettes(j, st) : j; });
     if (rel === 'data/slides.json') return getOrig(rel).then(function (j) { return j ? mergeSlides(j, st, opt) : j; });
     if (rel === 'data/search-index.json' || rel === 'data/search-full.json') return getOrig(rel).then(function (j) { return j ? mergeSearch(j, st, opt) : j; });
     if (rel === 'content/blog.json') return getOrig(rel).then(function (j) { var l = mergePosts(arr(j, 'posts'), st, opt); return Array.isArray(j) || !j ? l : Object.assign({}, j, { posts: l }); });
     if ((m = rel.match(/^content\/blog\/([^/]+)\.json$/))) {
-      var slug = decodeURIComponent(m[1]), bp = (st.posts || {})[slug];
+      var slug = decodeURIComponent(m[1]), bk = keyBySlug(st.posts, slug) || slug, bp = (st.posts || {})[bk];
       if (bp && bp._deleted) return Promise.resolve(null);
       if (bp && bp.published === false && !opt.all && !opt.preview) return Promise.resolve(null);
       if (bp && bp.body) return Promise.resolve({ slug: slug, body: clone(bp.body) });
-      return getOrig(rel);
+      return getOrig('content/blog/' + bk + '.json');
     }
     if (rel === 'content/pages.json') return getOrig(rel).then(function (j) { if (!j) return j; var l = mergePages(arr(j, 'pages'), st, opt); return Array.isArray(j) ? l : Object.assign({}, j, { pages: l }); });
     if ((m = rel.match(/^content\/pages\/([^/]+)\.json$/))) {
-      var ps = decodeURIComponent(m[1]), pg = (st.pages || {})[ps];
+      var ps = decodeURIComponent(m[1]), pk = keyBySlug(st.pages, ps) || ps, pg = (st.pages || {})[pk];
       if (pg && pg.published === false && !opt.all && !opt.preview) return Promise.resolve(null);
       if (pg && pg.body) return Promise.resolve({ slug: ps, body: clone(pg.body) });
-      return getOrig(rel);
+      return getOrig('content/pages/' + pk + '.json');
     }
     return Promise.resolve(undefined);
   }
-  var HANDLED = /^(data\/(products|products\.sample|catalog|families|categories|slides|search-index|search-full)\.json|data\/p\/[^/]+\.json|content\/(blog|pages)\.json|content\/(blog|pages)\/[^/]+\.json)$/;
+  var HANDLED = /^(data\/(products|products\.sample|catalog|families|categories|palettes|slides|search-index|search-full)\.json|data\/p\/[^/]+\.json|content\/(blog|pages)\.json|content\/(blog|pages)\/[^/]+\.json)$/;
   function relOf(input) {
     var url = typeof input === 'string' ? input : input instanceof URL ? input.href : input && input.url;
     if (!url) return null;
@@ -399,12 +450,19 @@
     return HANDLED.test(rel) ? rel : null;
   }
   function json(obj) { return new Response(JSON.stringify(obj), { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }); }
-  /* SEO title / meta description set in the admin win over the ones the product page builds from the name */
+  /* SEO fields set in the admin (title, description, picture for social networks, hide from search engines) win over the texts
+     that the page makes itself: products, categories, blog posts and footer pages */
   var seoObs = null;
   function applySeo(rel, obj) {
-    if (!/^data\/p\//.test(rel) || !obj || !obj.seo || !(obj.seo.title || obj.seo.description)) return;
-    var qp = new URLSearchParams(location.search).get('p');
-    if (!/product\.html$/.test(location.pathname) || (qp && obj.slug !== qp && obj._orig_slug !== qp)) return;
+    var a = ADDRESS[FILE], slug = a && new URLSearchParams(location.search).get(a[0]), own = function (x) { return x && (x.slug === slug || x.id === slug); };
+    if (!a || !obj) return;
+    if (FILE === 'product.html') { if (!/^data\/p\//.test(rel) || (slug && obj.slug !== slug && obj._orig_slug !== slug)) return; }
+    else if (FILE === 'category.html' && rel === 'data/categories.json') obj = arr(obj, 'categories').filter(own)[0];
+    else if (FILE === 'blog.html' && rel === 'content/blog.json' && slug) obj = arr(obj, 'posts').filter(own)[0];
+    else if (FILE === 'page.html' && rel === 'content/pages.json') { slug = slug || 'about'; obj = arr(obj, 'pages').filter(own)[0]; }
+    else return;
+    var seo = obj && obj.seo;
+    if (!seo || !(seo.title || seo.description || seo.image || seo.noindex)) return;
     /* SEO fields are per language ({en, lv}); an empty language keeps the page's own title / description */
     var pick = function (f) {
       if (!f) return '';
@@ -412,10 +470,19 @@
       return f[document.documentElement.lang === 'lv' ? 'lv' : 'en'] || '';
     };
     var set = function () {
-      var t = pick(obj.seo.title), d = pick(obj.seo.description);
+      var t = pick(seo.title), d = pick(seo.description);
       if (t && document.title !== t) document.title = t;
       var md = document.querySelector('meta[name="description"]');
       if (d && md && md.content !== d) md.content = d;
+      meta('property', 'og:title', document.title);
+      if (md) meta('property', 'og:description', md.content);
+      if (seo.image) meta('property', 'og:image', new URL(seo.image, ROOT).href);
+      if (seo.noindex) meta('name', 'robots', 'noindex, follow');   /* the demo itself is "noindex, nofollow" */
+    };
+    var meta = function (by, name, content) {
+      var el = document.querySelector('meta[' + by + '="' + name + '"]');
+      if (!el) { el = document.createElement('meta'); el.setAttribute(by, name); document.head.appendChild(el); }
+      if (el.getAttribute('content') !== content) el.setAttribute('content', content);
     };
     if (seoObs) seoObs.disconnect();
     seoObs = new MutationObserver(set);
@@ -437,8 +504,7 @@
       return load(rel, { state: st || {}, preview: PREVIEW }).then(function (obj) {
         if (obj === undefined) return ofetch(input, init);
         if (obj === null) return new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
-        try { applySeo(rel, obj); } catch (e) { /* never block the page */ }
-        return resolve(obj).then(json);
+        return resolve(obj).then(function (o) { try { applySeo(rel, o); } catch (e) { /* never block the page */ } return json(o); });
       }, function () { return ofetch(input, init); });
     };
   }
@@ -521,9 +587,17 @@
     original: function (rel) { return getOrig(String(rel).replace(/^\/+/, '')); },
     resolve: resolve, mediaURL: mediaURL, putBlob: putBlob, getBlob: getBlob, delBlob: delBlob,
     home: home, applyProduct: applyProduct,
+    /* 3D files: an account the admin has switched off cannot download; everyone else who signs in on the demo site can */
+    access3d: function (email) {
+      var st = read(), e = String(email || '').trim().toLowerCase();
+      var a = e && st && (st.accounts || []).filter(function (x) { return String(x.email || '').toLowerCase() === e; })[0];
+      return a ? a.access !== false : (this.noAccess || []).indexOf(e) < 0;
+    },
+    /* sample accounts of the admin that start without 3D access (admin/js/samples.js) */
+    noAccess: ['designer.b@example.com', 'contractor.d@example.com', 'architect.e@example.com'],
     reset: function () {
       var keys = [];
-      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k === KEY || k.indexOf(HM) === 0) keys.push(k); }
+      for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k === KEY || k.indexOf(HM) === 0 || RESET.indexOf(k) >= 0) keys.push(k); }
       keys.forEach(function (k) { localStorage.removeItem(k); });
       return new Promise(function (res) {
         var done = function () { dbp = null; res(); };

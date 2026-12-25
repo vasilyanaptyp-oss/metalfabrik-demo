@@ -4,7 +4,7 @@
  * categories.html: all categories as in the Street furniture dropdown.
  * Data: data/categories.json, data/families.json, data/catalog.json (light) → products.json → products.sample.json.
  */
-import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts } from './i18n.js';
+import { t, tn, tr, lang, onLang, price, siteUrl, getJSON, getProducts, socialMeta } from './i18n.js';
 import { urls, rememberCategory, forCategory, forCategories } from './breadcrumbs.js';
 import { known, sync as syncStore, ensureCss } from './store.js';
 
@@ -123,6 +123,11 @@ function buildCards(cat, data) {
     const fid = p.family_id && famById.has(p.family_id) ? p.family_id : 'p:' + p.id;
     if (!groups.has(fid)) groups.set(fid, []);
     groups.get(fid).push(p);
+  });
+  // a product of several families is also counted in the cards of its other families of this category
+  data.families.forEach((f) => {
+    const g = groups.get(f.id);
+    if (g) inCat.forEach((p) => { if (p.family_id !== f.id && (f.configs || []).includes(p.id) && !g.includes(p)) g.push(p); });
   });
   const famOrder = (cat.families || []);
   const cards = [];
@@ -531,13 +536,12 @@ function renderNotFound(root) {
 function setMeta(c) {
   document.title = `${tr(c.name)} · ${t('nav.streetFurniture')} · Metalfabrik`;
   const d = document.querySelector('meta[name="description"]');
-  const raw = lang() === 'lv'
-    ? ((c.description && c.description.lv) || t('cat.metaFallback', { name: tr(c.name) }))
-    : tr(c.description);
+  const raw = (c.description && c.description[lang()]) || t('cat.metaFallback', { name: tr(c.name) });
   if (d && raw) {
     const clean = raw.replace(/\s+/g, ' ').trim();
     d.setAttribute('content', clean.length <= 155 ? clean : clean.slice(0, 155).replace(/\s+\S*$/, '') + '…');
   }
+  socialMeta(c.image);
 }
 
 async function initCategory(root) {

@@ -1,13 +1,18 @@
 /* Categories: add, rename EN/LV, reorder (drag), highlight on home (max 6), hide / publish. */
-import { $, $$, esc, icon, img, hydrate, load, LE, L, clone, slugify, store, thumbOf, plural } from './core.js';
+import { $, $$, esc, icon, img, hydrate, load, LE, L, clone, slugify, store, thumbOf, plural, keepHash } from './core.js';
 import { toast, modal, confirmDialog, sortable, moveInArray, mediaPicker } from './ui.js';
+import { seoSection, seoFields, seoClean, slugIssue, slugPatch, autoSeo } from './seo.js';
 
 const MAX_HL = 6;
 const MAX_NAME = 60;   /* same limit as a product name: longer names break the menu, the cards and the messages */
 export async function render(view, { q }) {
+  let order = [], seq = 0;
   const draw = async () => {
+    const mine = ++seq;
     const [cats, prods] = await Promise.all([load('categories'), load('catalog')]);
+    if (mine !== seq) return;   /* a newer change is already being drawn */
     const live = cats.filter((c) => !c._deleted).sort((a, b) => (a.order || 0) - (b.order || 0));
+    order = live.map((c) => c.id);
     const count = (id) => prods.filter((p) => !p._deleted && (p.categories || []).includes(id)).length;
     const hl = live.filter((c) => c.highlighted && c.published !== false).sort((a, b) => (a.highlight_order ?? a.order ?? 0) - (b.highlight_order ?? b.order ?? 0));
     view.innerHTML = `
@@ -51,7 +56,7 @@ export async function render(view, { q }) {
       const id = row.dataset.id;
       if (e.target.closest('[data-edit]')) return editCat(live.find((c) => c.id === id));
       const up = e.target.closest('[data-up]'), dn = e.target.closest('[data-down]');
-      if (up || dn) { const ids = live.map((c) => c.id); const i = ids.indexOf(id); const j = up ? i - 1 : i + 1; if (j < 0 || j >= ids.length) return; moveInArray(ids, i, j); setOrder(ids); draw(); }
+      if (up || dn) { const ids = order; const i = ids.indexOf(id); const j = up ? i - 1 : i + 1; if (j < 0 || j >= ids.length) return; moveInArray(ids, i, j); setOrder(ids); draw(); }
     };
     function onChangeEv(e) {
       const row = e.target.closest('[data-id]'); if (!row) return;
@@ -86,20 +91,24 @@ export async function render(view, { q }) {
       body.innerHTML = `<div class="grid2"><div class="field"><label for="c-en">Name EN <span class="counter" data-cnt="c-en"></span></label><input class="input" id="c-en" value="${esc(L(cur.name, 'en'))}" placeholder="For example Tree grates" aria-describedby="c-name-hint"></div>
           <div class="field"><label for="c-lv">Name LV <span class="counter" data-cnt="c-lv"></span></label><input class="input" id="c-lv" value="${esc(L(cur.name, 'lv'))}" placeholder="Piemēram, Koku restes" aria-describedby="c-name-hint"></div></div>
         <span class="field__hint" id="c-name-hint">Up to ${MAX_NAME} characters, so the name fits the menu and the category cards.</span>
-        <div class="field"><label for="c-slug">URL slug</label><input class="input code" id="c-slug" value="${esc(cur.slug)}" ${isNew ? '' : 'readonly'} placeholder="generated from the EN name"><span class="field__hint">${isNew ? 'metalfabrik.eu/<slug>/' : 'The address stays the same so existing links keep working.'}</span></div>
         <div class="grid2"><div class="field"><label for="c-den">Description EN</label><textarea class="textarea" id="c-den" rows="4">${esc(L(cur.description, 'en'))}</textarea></div>
           <div class="field"><label for="c-dlv">Description LV</label><textarea class="textarea" id="c-dlv" rows="4">${esc(L(cur.description, 'lv'))}</textarea></div></div>
         <div class="field"><span class="field__label">Image</span><div class="row"><span data-cimg>${img(thumbOf(cur.image, cur.image_meta), { cls: 'thumbimg', w: 120, h: 120 })}</span><button class="btn" type="button" data-cpick>${icon('image')} ${cur.image ? 'Change image' : 'Choose image'}</button></div></div>
         <div class="row"><label class="switch"><input type="checkbox" data-cpub ${cur.published === false ? '' : 'checked'}><span class="switch__ui"></span>Visible on the site</label></div>
+        <section class="seo-in" data-seobox></section>
         <p class="field__err" data-cerr role="alert"></p>`;
-      const md = modal({ title: isNew ? 'Add category' : `Edit ${LE(cur.name)}`, body, size: 'mid', foot: `${!isNew && count(cur.id) === 0 ? `<button class="btn btn--danger" type="button" data-cdel style="margin-right:auto">${icon('trash')} Delete</button>` : ''}<button class="btn" type="button" data-cc>Cancel</button><button class="btn btn--primary" type="button" data-cok>${isNew ? 'Add category' : 'Save'}</button>` });
+      const md = modal({ title: isNew ? 'Add category' : `Edit ${LE(cur.name)}`, body, size: 'wide', foot: `${!isNew && count(cur.id) === 0 ? `<button class="btn btn--danger" type="button" data-cdel style="margin-right:auto">${icon('trash')} Delete</button>` : ''}<button class="btn" type="button" data-cc>Cancel</button><button class="btn btn--primary" type="button" data-cok>${isNew ? 'Add category' : 'Save'}</button>` });
       hydrate(body);
-      const en = $('#c-en', body), slug = $('#c-slug', body), lvIn = $('#c-lv', body);
+      const en = $('#c-en', body), lvIn = $('#c-lv', body);
+      const S = seoFields(cur.seo), names = () => ({ en: en.value.trim(), lv: lvIn.value.trim() });
+      let slugNow = cur.slug, touched = !isNew;
+      const seo = seoSection({ host: $('[data-seobox]', body), pre: 'c', s: S, what: { name: 'category', auto: 'the image of the category' }, onChange: () => { $('[data-cerr]', body).textContent = ''; },
+        auto: { ...autoSeo.category(names, () => ({ en: $('#c-den', body).value.trim(), lv: $('#c-dlv', body).value.trim() })), image: () => cur.image },
+        slug: { get: () => slugNow, set: (v) => { slugNow = v; touched = true; }, gen: () => slugify(en.value), full: () => `metalfabrik.eu/${slugNow || '…'}/`, was: isNew ? '' : cur.slug }, trail: () => [slugNow || '…'] });
+      $$('#c-en, #c-lv, #c-den, #c-dlv', body).forEach((x) => x.addEventListener('input', () => { if (!touched) slugNow = slugify(en.value); seo.refresh(); }));
       const nameCount = (inp) => { const c = $(`[data-cnt="${inp.id}"]`, body), n = inp.value.trim().length; c.textContent = `${n} / ${MAX_NAME}`; c.classList.toggle('is-over', n > MAX_NAME); inp.classList.toggle('is-invalid', n > MAX_NAME); };
       [en, lvIn].forEach((inp) => { nameCount(inp); inp.addEventListener('input', () => nameCount(inp)); });
-      if (isNew) en.addEventListener('input', () => { if (!slug.dataset.touched) slug.value = slugify(en.value); });
-      slug.addEventListener('input', () => { slug.dataset.touched = '1'; });
-      $('[data-cpick]', body).onclick = async () => { const r = await mediaPicker({ title: 'Category image' }); if (r && r[0]) { cur.image = r[0].src; cur.image_meta = r[0].src.startsWith('mf-media:') ? { kind: 'photo' } : null; $('[data-cimg]', body).innerHTML = img(thumbOf(cur.image, null), { cls: 'thumbimg', w: 120, h: 120 }); hydrate(body); } };
+      $('[data-cpick]', body).onclick = async () => { const r = await mediaPicker({ title: 'Category image' }); if (r && r[0]) { cur.image = r[0].src; cur.image_meta = r[0].src.startsWith('mf-media:') ? { kind: 'photo' } : null; $('[data-cimg]', body).innerHTML = img(thumbOf(cur.image, null), { cls: 'thumbimg', w: 120, h: 120 }); hydrate(body); seo.refresh(); } };
       md.foot.querySelector('[data-cc]').onclick = () => md.close();
       const del = md.foot.querySelector('[data-cdel]');
       if (del) del.onclick = async () => {
@@ -109,26 +118,27 @@ export async function render(view, { q }) {
         draw();
         if (r) toast(`${LE(cur.name)} deleted`, { action: { label: 'Undo', fn: () => { r.undo(); draw(); } } });
       };
-      md.foot.querySelector('[data-cok]').onclick = () => {
+      md.foot.querySelector('[data-cok]').onclick = async () => {
         const name = { en: en.value.trim(), lv: $('#c-lv', body).value.trim() };
-        const s = slugify(slug.value || name.en);
+        const s = slugNow || slugify(name.en);
         const tooLong = name.en.length > MAX_NAME ? ['EN', name.en.length, en] : name.lv.length > MAX_NAME ? ['LV', name.lv.length, lvIn] : null;
-        const err = !name.en ? 'The EN name is required.' : tooLong ? `The ${tooLong[0]} name is ${tooLong[1]} characters long. Keep it within ${MAX_NAME}.` : isNew && cats.some((x) => x.id === s || x.slug === s) ? `A category with the address “${s}” already exists.` : '';
-        if (err) { $('[data-cerr]', body).textContent = err; (tooLong ? tooLong[2] : en).focus(); return; }
-        const fields = { name, description: { en: $('#c-den', body).value.trim(), lv: $('#c-dlv', body).value.trim() }, image: cur.image || '', published: $('[data-cpub]', body).checked };
+        const err = !name.en ? 'The EN name is required.' : tooLong ? `The ${tooLong[0]} name is ${tooLong[1]} characters long. Keep it within ${MAX_NAME}.` : await slugIssue('category', s, isNew ? '' : cur.slug);
+        if (err) { $('[data-cerr]', body).textContent = err; (tooLong ? tooLong[2] : !name.en ? en : $('#c-slug', body)).focus(); return; }
+        if (!md.body.isConnected) return;   /* closed, or saved by a second click, while the address was checked */
+        const fields = { name, description: { en: $('#c-den', body).value.trim(), lv: $('#c-dlv', body).value.trim() }, image: cur.image || '', published: $('[data-cpub]', body).checked, seo: seoClean(S) };
         if (cur.image_meta !== undefined) fields.image_meta = cur.image_meta;
         const r = patch(isNew ? `Added the category ${name.en}` : `Edited the category ${name.en}`, (st) => {
           st.categories = st.categories || {};
           if (isNew) st.categories[s] = Object.assign({ _new: true, id: s, slug: s, order: live.length + 1, highlighted: false, families: [], product_count: 0 }, fields);
-          else st.categories[cur.id] = Object.assign({}, st.categories[cur.id] || {}, fields);
-        }, `../category.html?c=${isNew ? s : cur.slug}`);
+          else st.categories[cur.id] = Object.assign({}, st.categories[cur.id] || {}, fields, slugPatch(st.categories[cur.id], cur.slug, s));
+        }, `../category.html?c=${s}`);
         md.close();
-        if (r) toast(isNew ? `${name.en} added · assign products to it in the product editor` : `${name.en} saved`, { link: { label: 'View on site', href: `../category.html?c=${isNew ? s : cur.slug}` } });
+        if (r) toast(isNew ? `${name.en} added · assign products to it in the product editor` : `${name.en} saved`, { link: { label: 'View on site', href: `../category.html?c=${s}` } });
         draw();
       };
     }
     const qe = q.get('edit');
-    if (qe && live.find((c) => c.id === qe)) { history.replaceState(null, '', '#/categories'); editCat(live.find((c) => c.id === qe)); }
+    if (qe && live.find((c) => c.id === qe)) { q.delete('edit');   /* once: saving draws the list again and must not open the category again */ keepHash('#/categories'); editCat(live.find((c) => c.id === qe)); }
   };
   await draw();
   return null;

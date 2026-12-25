@@ -1,13 +1,10 @@
 /* Metalfabrik admin (demo) · app.js: login, shell, routing. */
-import { $, $$, esc, icon, MF, session, store, load, onChange, onExternal, LE, img, thumbOf, hydrate, invalidate } from './core.js';
+import { $, $$, esc, icon, MF, session, store, load, onChange, onExternal, LE, img, thumbOf, hydrate, invalidate, users, me, setMe, can, initials, ROLES } from './core.js';
 import { toast, confirmDialog } from './ui.js';
+import { SCREENS as NAV } from './screens.js';
+import { newRequests } from './v-requests.js';
 
 const app = document.getElementById('app');
-const NAV = [
-  ['Catalogue', [['products', 'Products', 'box'], ['categories', 'Categories', 'tag'], ['translations', 'Translations', 'translate'], ['prices', 'Prices', 'euro'], ['import', 'Import / export', 'swap']]],
-  ['Content', [['home', 'Home page', 'home'], ['blog', 'Blog', 'news'], ['pages', 'Footer pages', 'file'], ['media', 'Media library', 'images']]],
-  ['Customers', [['access', '3D file access', 'cube']]],
-];
 const VIEWS = {
   products: () => import('./v-products.js'),
   product: () => import('./v-editor.js'),
@@ -19,6 +16,11 @@ const VIEWS = {
   pages: () => import('./v-pages.js'),
   media: () => import('./v-media.js'),
   access: () => import('./v-access.js'),
+  requests: () => import('./v-requests.js'),
+  palettes: () => import('./v-palettes.js'),
+  history: () => import('./v-history.js'),
+  users: () => import('./v-users.js'),
+  log: () => import('./v-log.js'),
   translations: () => import('./v-translations.js'),
   help: () => import('./v-help.js'),
 };
@@ -60,9 +62,12 @@ function renderLogin(err = '') {
     const noUser = need(f.username), noPass = need(f.password);
     if (noUser || noPass) { $('[data-err]', f).textContent = ''; (noUser ? f.username : f.password).focus(); return; }
     if (f.username.value.trim().toLowerCase() === 'demo' && f.password.value === 'metalfabrik') {
-      session.login();
-      if (!location.hash || location.hash === '#/login') history.replaceState(null, '', '#/products');
-      boot();
+      const enter = () => {
+        session.login();
+        if (!location.hash || location.hash === '#/login') history.replaceState(null, '', '#/products');
+        boot();
+      };
+      if (me().twofa) renderCode(enter); else enter();
     } else {
       $('[data-err]', f).textContent = 'Wrong username or password. Use the demo access shown below.';
       f.password.value = ''; f.password.focus();
@@ -71,13 +76,39 @@ function renderLogin(err = '') {
   setTimeout(() => f.username.focus(), 30);
 }
 
+/* the second step of the login for people with two-factor login; the demo shows the code that the authenticator app would show */
+function renderCode(enter) {
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  app.innerHTML = `<main class="login">
+      <form class="login__card" novalidate>
+        <a class="login__brand" href="../index.html" aria-label="Metalfabrik: open the site"><img class="login__logo" src="../assets/img/site/logo.svg" alt="Metalfabrik" width="157" height="48"></a>
+        <h1 class="login__title">Enter the code</h1>
+        <p class="login__lead">${esc(me().name)} signs in with a second step: the 6 digits from the authenticator app.</p>
+        <div class="field"><label for="lg-c">Code</label><input class="input code" id="lg-c" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-describedby="lg-c-e"></div>
+        <p class="login__err" role="alert" id="lg-c-e" data-err></p>
+        <button class="btn btn--primary btn--block" type="submit">Sign in</button>
+        <div class="login__demo"><span><span class="eyebrow">Demo code</span><b class="code">${code.slice(0, 3)} ${code.slice(3)}</b></span><button class="btn btn--sm" type="button" data-fill>Fill in</button></div>
+        <button class="link" type="button" data-back style="justify-self:start">Back to the password</button>
+      </form>
+  </main>`;
+  const f = $('form', app);
+  $('[data-fill]', f).onclick = () => { f.code.value = code; $('[data-err]', f).textContent = ''; $('button[type=submit]', f).focus(); };
+  $('[data-back]', f).onclick = () => renderLogin();
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (f.code.value.replace(/\s+/g, '') === code) { enter(); return; }
+    $('[data-err]', f).textContent = f.code.value.trim() ? 'This code is not right. Use the demo code shown below.' : 'Enter the 6-digit code.';
+    f.code.select(); f.code.focus();
+  });
+  setTimeout(() => f.code.focus(), 30);
+}
+
 /* ------------------------------------------------------------ shell */
 function shell() {
   app.innerHTML = `<div class="shell">
     <aside class="side" id="side" aria-label="Admin navigation">
       <a class="side__brand" href="#/products" aria-label="Metalfabrik admin: products"><img src="../assets/img/site/logo.svg" alt="Metalfabrik" width="144" height="44"><span>Admin</span></a>
-      <nav class="nav">${NAV.map(([g, items]) => `<div class="nav__label">${g}</div>${items.map(([k, l, ic]) => `<a href="#/${k}" data-nav="${k}">${icon(ic)}<span>${l}</span>${k === 'products' ? '<span class="n" data-n-products></span>' : ''}</a>`).join('')}`).join('')}
-        <div class="nav__label">Support</div><a href="#/help" data-nav="help">${icon('help')}<span>Help</span></a></nav>
+      <nav class="nav" data-navbox></nav>
       <div class="side__foot">
         <a class="side__link" href="../index.html" target="_blank" rel="noopener"><span>View site</span>${icon('ext', 'icon--sm')}</a>
       </div>
@@ -89,9 +120,10 @@ function shell() {
         <div class="gsearch" role="search"><input class="input" type="search" placeholder="Search products, SKU, posts" aria-label="Search products, SKU and posts" data-gs autocomplete="off"><span class="kbd" aria-hidden="true">/</span><span class="gsearch__go" aria-hidden="true">${icon('search', 'icon--sm')}</span><div class="pop" data-gs-pop hidden></div></div>
         <div class="top__right">
           <a class="btn btn--ghost top__site" href="../index.html" target="_blank" rel="noopener" aria-label="View site" title="View site">${icon('globe')}<span>View site</span></a>
-          <div class="umenu"><button class="umenu__btn" type="button" data-um aria-haspopup="menu" aria-expanded="false"><span class="avatar">GK</span><span class="name">Admin</span>${icon('chevd', 'icon--sm')}</button>
+          <div class="umenu"><button class="umenu__btn" type="button" data-um aria-haspopup="menu" aria-expanded="false"><span class="avatar" data-av></span><span class="name" data-uname></span>${icon('chevd', 'icon--sm')}</button>
             <div class="menu" role="menu" data-um-menu hidden>
-              <div class="menu__head"><b>Admin</b><br><span class="small muted">demo</span></div>
+              <div class="menu__head" data-uhead></div>
+              <div class="menu__as" role="group" aria-label="Demo: see the admin as" data-uas></div>
               <a role="menuitem" href="../index.html" target="_blank" rel="noopener">${icon('ext')} View site</a>
               <a role="menuitem" href="#/help">${icon('help')} Help</a>
               <button role="menuitem" type="button" data-reset class="is-danger">${icon('reset')} Reset demo…</button>
@@ -102,6 +134,7 @@ function shell() {
       <main class="view" id="view" tabindex="-1"></main>
     </div>
   </div>`;
+  drawUser();
   const sh = $('.shell', app);
   const setNav = (on) => { sh.classList.toggle('is-nav', on); $('[data-menu]', app).setAttribute('aria-expanded', String(on)); };
   $('[data-menu]', app).onclick = () => setNav(!sh.classList.contains('is-nav'));
@@ -119,12 +152,12 @@ function shell() {
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key) || !e.target.closest('.umenu')) return;
     e.preventDefault();
     setMenu(true);
-    const items = $$('[role="menuitem"]', menu), i = items.indexOf(document.activeElement);
+    const items = $$('[role^="menuitem"]', menu), i = items.indexOf(document.activeElement);
     const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
     items[next].focus();
   });
   document.addEventListener('click', (e) => { if (!e.target.closest('.umenu')) setMenu(false); });
-  menu.addEventListener('click', (e) => { if (e.target.closest('a,button')) setMenu(false); });
+  menu.addEventListener('click', (e) => { const as = e.target.closest('[data-as]'); if (e.target.closest('a,button')) setMenu(false); if (as) switchTo(as.dataset.as); });
   $('[data-logout]', app).onclick = async () => { if (current && current.leave && !(await current.leave())) return; current = null; session.logout(); renderLogin(); };
   $('[data-reset]', app).onclick = resetDemo;
   /* phones: a short placeholder that fits the field */
@@ -134,7 +167,37 @@ function shell() {
   globalSearch();
   countProducts();
 }
+/* the menu and the name in the header follow the person and the role */
+function drawUser() {
+  if (!$('.shell', app)) return;
+  const u = me(), role = (r) => (ROLES[r] || ROLES.editor).label;
+  $('[data-navbox]', app).innerHTML = NAV.map(([g, items]) => [g, items.filter(([k]) => can(k))]).filter(([, items]) => items.length)
+    .map(([g, items]) => `<div class="nav__label">${g}</div>${items.map(([k, l, ic]) => `<a href="#/${k}" data-nav="${k}">${icon(ic)}<span>${l}</span>${k === 'products' ? '<span class="n" data-n-products></span>' : k === 'requests' ? '<span class="n n--new" data-n-requests hidden></span>' : ''}</a>`).join('')}`).join('')
+    + `<div class="nav__label">Support</div><a href="#/help" data-nav="help">${icon('help')}<span>Help</span></a>`;
+  $('[data-av]', app).textContent = initials(u.name);
+  $('[data-uname]', app).textContent = u.name;
+  $('[data-uhead]', app).innerHTML = `<b>${esc(u.name)}</b><br><span class="small muted">${role(u.role)}</span>`;
+  $('[data-uas]', app).innerHTML = `<span class="eyebrow">Demo: see the admin as</span>${users().map((x) => `<button role="menuitemradio" type="button" data-as="${esc(x.id)}" aria-checked="${x.id === u.id}">${x.id === u.id ? icon('check') : '<span class="icon"></span>'}<span class="grow">${esc(x.name)}</span><span class="small muted">${role(x.role)}</span></button>`).join('')}`;
+  markNav();
+  countProducts();
+}
+window.addEventListener('mf:me', drawUser);
+const navKeyOf = (key) => (key === 'product' || key === 'history' ? 'products' : key);
+function markNav() {
+  const key = navKeyOf(parseHash().parts[0] || 'products');
+  $$('[data-nav]', app).forEach((a) => (a.dataset.nav === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+}
+async function switchTo(id) {
+  if (id === me().id) return;
+  if (current && current.leave && !(await current.leave())) return;
+  current = null;
+  setMe(id); drawUser();
+  await route(true);
+  toast(`You now see the admin as ${me().name} (${(ROLES[me().role] || ROLES.editor).label})`);
+}
 async function countProducts() {
+  const rq = $('[data-n-requests]', app);
+  if (rq) { const n = newRequests(); rq.hidden = !n; rq.innerHTML = `${n}<span class="sr"> new</span>`; }
   const el = $('[data-n-products]', app); if (!el) return;
   const list = await load('catalog');
   el.textContent = list.filter((p) => !p._deleted).length;
@@ -144,7 +207,7 @@ onChange(() => countProducts());
 async function resetDemo() {
   const st = store.get();
   const n = (st.log || []).length;
-  const ok = await confirmDialog({ title: 'Reset the demo?', body: `This removes every change saved in this browser${n ? ` (${n} recent change${n > 1 ? 's' : ''})` : ''}: products, prices, photos, categories, home page, blog posts and pages go back to the original catalogue. This cannot be undone.`, ok: 'Reset demo', danger: true });
+  const ok = await confirmDialog({ title: 'Reset the demo?', body: `This removes every change saved in this browser${n ? ` (${n} recent change${n > 1 ? 's' : ''})` : ''}: products, prices, photos, categories, home page, blog posts and pages go back to the original catalogue, and the requests and 3D downloads from the demo site are cleared. This cannot be undone.`, ok: 'Reset demo', danger: true });
   if (!ok) return;
   await MF.reset();
   try { localStorage.removeItem('mfdemo.preview'); } catch { /* ignore */ }
@@ -152,6 +215,7 @@ async function resetDemo() {
   const ui = await import('./ui.js'); ui.resetLibrary();
   if (current && current.destroy) current.destroy();
   current = null;
+  drawUser();
   location.hash = '#/products';
   await route(true);
   toast('Demo reset · the site shows the original catalogue again', { link: { label: 'View site', href: '../index.html' } });
@@ -211,15 +275,22 @@ async function route(force = false) {
   let key = parts[0] || 'products';
   if (key === 'login') { history.replaceState(null, '', '#/products'); key = 'products'; }
   if (!VIEWS[key]) key = 'products';
-  const navKey = key === 'product' ? 'products' : key;
-  $$('[data-nav]', app).forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  markNav();
   /* a fresh element per screen, so listeners of the previous screen never fire here */
   const old = $('#view', app);
   const view = old.cloneNode(false);
   old.replaceWith(view);
   view.innerHTML = '<div class="loading" role="status" aria-label="Loading"><span class="skel skel--title"></span><span class="skel skel--line"></span><span class="skel skel--card"></span></div>';
-  const TITLES = { products: 'Products', product: 'Product', categories: 'Categories', prices: 'Prices', import: 'Import / export', home: 'Home page', blog: 'Blog', pages: 'Footer pages', media: 'Media library', translations: 'Translations', access: '3D file access', help: 'Help' };
+  const TITLES = { products: 'Products', product: 'Product', categories: 'Categories', prices: 'Prices', import: 'Import / export', home: 'Home page', blog: 'Blog', pages: 'Footer pages', media: 'Media library', translations: 'Translations', access: '3D file access', requests: 'Requests and wishlists', palettes: 'Colour palettes', history: 'Version history', users: 'Users and roles', log: 'Change log', help: 'Help' };
   document.title = `${TITLES[key] || 'Admin'} · Metalfabrik admin`;
+  /* the role decides which screens open, also when the address is typed by hand */
+  if (!can(key)) {
+    const adm = users().find((u) => u.role === 'admin');
+    view.innerHTML = `<div class="panel"><div class="empty">${icon('lock')}<b>Your role does not open this screen</b><span>${esc(me().name)} is an ${(ROLES[me().role] || ROLES.editor).label}. ${esc(TITLES[key] || 'This screen')} is open to Admins.</span><span class="row" style="justify-content:center"><a class="btn" href="#/products">Back to products</a>${adm ? `<button class="btn btn--primary" type="button" data-toadmin>See the admin as ${esc(adm.name)}</button>` : ''}</span></div></div>`;
+    const b = $('[data-toadmin]', view); if (b) b.onclick = () => switchTo(adm.id);
+    view.focus({ preventScroll: true });
+    return;
+  }
   try {
     const mod = await VIEWS[key]();
     if (lastHash !== hash) return;
@@ -236,7 +307,7 @@ window.addEventListener('hashchange', () => route());
 /* another admin tab saved something: an editor decides for itself (it may hold unsaved text); any other screen is redrawn with the new data */
 onExternal(() => {
   if (!session.on() || !$('.shell', app)) return;
-  countProducts();
+  drawUser();
   if (current && current.external) { current.external(); return; }
   if (document.querySelector('.modal-wrap') || (current && current.dirty && current.dirty())) return;
   const y = window.scrollY;

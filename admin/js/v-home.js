@@ -134,7 +134,7 @@ export async function render(view) {
       };
       md.foot.querySelector('[data-sc]').onclick = () => md.close();
       const del = md.foot.querySelector('[data-sdel]');
-      if (del) del.onclick = () => { md.close(); save(`Deleted hero slide “${LE(cur.headline)}”`, (st2) => { st2.slides[s.id] = Object.assign({}, st2.slides[s.id], { _deleted: true }); }, 'Slide deleted', true); };
+      if (del) del.onclick = async () => { md.close(); if (!(await confirmDialog({ title: 'Delete this slide?', body: 'It disappears from the home page. You can undo right after.', ok: 'Delete slide', danger: true }))) return; save(`Deleted hero slide “${LE(cur.headline)}”`, (st2) => { st2.slides[s.id] = Object.assign({}, st2.slides[s.id], { _deleted: true }); }, 'Slide deleted', true); };
       md.foot.querySelector('[data-sok]').onclick = async () => {
         const v = (id) => $(id, body).value.trim();
         const out = { headline: { en: v('#s-ten'), lv: v('#s-tlv') }, text: { en: v('#s-den'), lv: v('#s-dlv') }, cta: { label: { en: v('#s-cen'), lv: v('#s-clv') }, href: v('#s-chref') }, link: { label: { en: v('#s-len'), lv: v('#s-llv') }, href: v('#s-lhref') }, published: $('[data-spub2]', body).checked };

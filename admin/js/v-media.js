@@ -1,5 +1,5 @@
 /* Media library: the client's photos and files plus uploads; filter by type and by the product a file is used by. */
-import { $, $$, esc, icon, img, hydrate, load, LE, store, kb, srcFor, isRef, fmtDate } from './core.js';
+import { $, $$, esc, icon, img, hydrate, load, LE, store, kb, srcFor, isRef, fmtDate, allVersions } from './core.js';
 import { toast, modal, confirmDialog, pickFiles, uploadFiles, dropzone, clientLibrary, resetLibrary, productSearch } from './ui.js';
 
 const DL = { dimensions: 'Dimensions', product_sheet: 'Product sheet', installation: 'Installation scheme', maintenance: 'Maintenance manual', lca: 'LCA certificate' };
@@ -27,6 +27,9 @@ export async function render(view) {
     Object.values(st.slides || {}).forEach((s) => mark(s.image, 'Home: hero slide'));
     (st.gallery || []).forEach((g) => mark(g.src, 'Home: gallery'));
     Object.values(st.categories || {}).forEach((c) => mark(c.image, 'Category: ' + LE(c.name)));
+    Object.values(st.palettes || {}).forEach((p) => mark(p.image, 'Colour palette: ' + LE(p.title)));
+    /* an earlier version that can be restored still needs its photos and files */
+    Object.values(allVersions()).forEach((l) => l.slice(0, -1).forEach((v) => (JSON.stringify(v.patch || {}).match(/mf-media:[A-Za-z0-9_-]+/g) || []).forEach((ref) => { if (!usedBy.has(ref)) mark(ref, `an earlier version of ${LE((v.patch || {}).name) || 'a product'}`); })));
     const own = Object.values(st.media || {}).filter((m) => !m._deleted).sort((a, b) => b.created.localeCompare(a.created)).map((m) => ({ id: m.id, name: m.name, src: 'mf-media:' + m.id, thumb: 'mf-media:' + m.id, kind: m.kind === 'image' ? 'image' : /dwg|sat|step|stp|igs|skp/i.test(m.name) ? '3d' : 'doc', type: m.name.split('.').pop(), size: m.size, w: m.w, h: m.h, own: true, meta: m, used: usedBy.get('mf-media:' + m.id) || new Set() }));
     const all = [...own, ...lib.map((x) => ({ ...x, kind: 'image', own: false })), ...files.values()];
     view.innerHTML = `
@@ -76,12 +79,14 @@ export async function render(view) {
       const body = `<div class="grid2" style="align-items:start"><div class="mtile__img" style="border-radius:var(--a-r-in);overflow:hidden">${x.kind === 'image' ? `<img src="${esc(url)}" alt="" style="width:100%;height:100%;object-fit:contain">` : `<span class="dl__ext" style="font-size:var(--t-h4)">${esc(x.type)}</span>`}</div>
         <dl class="stack" style="margin:0;gap:.625rem;font-size:var(--t-small)"><div><dt class="muted small">File name</dt><dd style="margin:0;overflow-wrap:anywhere"><b>${esc(x.name)}</b></dd></div>
           ${x.w ? `<div><dt class="muted small">Size</dt><dd style="margin:0">${x.w} × ${x.h} px${x.size ? ' · ' + kb(x.size) : ''}</dd></div>` : x.size ? `<div><dt class="muted small">Size</dt><dd style="margin:0">${kb(x.size)}</dd></div>` : ''}
-          ${x.meta && x.meta.converted ? `<div><dt class="muted small">Converted</dt><dd style="margin:0">${esc(x.meta.orig.name)} (${kb(x.meta.orig.size)}) → WebP ${kb(x.meta.size)}</dd></div>` : ''}
+          ${x.meta && x.meta.converted ? `<div><dt class="muted small">Converted</dt><dd style="margin:0">${esc(x.meta.orig.name)} (${kb(x.meta.orig.size)}) → WebP ${kb(x.meta.size)}${x.meta.hasOrig ? '<br><button class="link" type="button" data-orig>Download the original</button>' : ''}</dd></div>` : ''}
           ${x.meta ? `<div><dt class="muted small">Uploaded</dt><dd style="margin:0">${esc(fmtDate(x.meta.created.slice(0, 10)))}</dd></div>` : ''}
           ${x.kind === '3d' ? `<div><dt class="muted small">Access</dt><dd style="margin:0">${icon('lock', 'icon--sm')} Restricted: registered users with 3D access</dd></div>` : ''}
-          <div><dt class="muted small">Used by ${used.length ? `(${used.length})` : ''}</dt><dd style="margin:0">${used.length ? used.slice(0, 12).map((u) => esc(u)).join('<br>') + (used.length > 12 ? `<br>… and ${used.length - 12} more` : '') : 'Not used yet'}</dd></div></dl></div>`;
+          <div><dt class="muted small">Used by ${used.length ? `(${used.length})` : ''}</dt><dd style="margin:0">${used.length ? `<div class="usedl" ${used.length > 12 ? 'tabindex="0" role="region" aria-label="Used by"' : ''}>${used.map((u) => esc(u)).join('<br>')}</div>` : 'Not used yet'}</dd></div></dl></div>`;
       const md = modal({ title: x.name, body, size: 'mid', foot: `${x.own ? `<button class="btn btn--danger" type="button" data-del style="margin-right:auto">${icon('trash')} Delete</button>` : ''}${url && x.kind !== '3d' ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${icon('ext')} Open</a>` : ''}<button class="btn btn--primary" type="button" data-ok>Done</button>` });
       md.foot.querySelector('[data-ok]').onclick = () => md.close();
+      const og = $('[data-orig]', md.body);
+      if (og) og.onclick = async () => { const a = document.createElement('a'); a.href = await srcFor(x.src + '-orig'); a.download = x.meta.orig.name; document.body.appendChild(a); a.click(); a.remove(); };
       const del = md.foot.querySelector('[data-del]');
       if (del) del.onclick = async () => {
         if (used.length) { toast(`This file is used by ${used[0]}${used.length > 1 ? ` and ${used.length - 1} more` : ''}. Remove it there first.`, { type: 'err' }); return; }

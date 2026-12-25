@@ -1,5 +1,6 @@
 /* Blog: list, post editor (title, date, thumbnail, category, text EN/LV), draft / publish, preview. */
 import { $, $$, esc, icon, img, hydrate, load, LE, L, clone, slugify, store, today, fmtDate, postBody, PREVIEW_KEY, tabGuard, storeEntry } from './core.js';
+import { seoSection, seoFields, seoClean, entryKey, slugPatch, cutDesc } from './seo.js';
 import { toast, confirmDialog, mediaPicker, rte, segmented, bindSeg, clean, markInvalid, notSavedText, focusField } from './ui.js';
 
 const nice = (t) => (t && t === t.toUpperCase() ? t.charAt(0) + t.slice(1).toLowerCase() : t || '');
@@ -35,7 +36,9 @@ async function editor(view, slugParam, go) {
     orig = clone(p); orig.body = await postBody(p.slug); orig.published = p.published !== false;
   }
   const P = clone(orig);
-  P.body = P.body || { en: '', lv: '' }; P.excerpt = P.excerpt || { en: '', lv: '' };
+  P.body = P.body || { en: '', lv: '' }; P.excerpt = P.excerpt || { en: '', lv: '' }; P.seo = seoFields(P.seo);
+  /* the store keeps a post under its first address; a new post gets a free key */
+  const key = () => (isNew ? ((store.get().posts || {})[P.slug] ? `${P.slug}-new` : P.slug) : entryKey('posts', orig.slug));
   let slugTouched = !isNew;
   let lang = 'en';
   let baseline = JSON.stringify(P);
@@ -50,13 +53,14 @@ async function editor(view, slugParam, go) {
           <div class="grid2"><div class="field"><label for="b-ten">Title EN</label><input class="input" id="b-ten" value="${esc(L(P.title, 'en'))}" placeholder="What is the post about?"></div><div class="field"><label for="b-tlv">Title LV</label><input class="input" id="b-tlv" value="${esc(L(P.title, 'lv'))}" placeholder="Virsraksts latviski"></div></div>
           <div class="grid2"><div class="field"><label for="b-xen">Summary EN <span class="muted small">(optional)</span></label><textarea class="textarea" id="b-xen" rows="2" placeholder="Taken from the first lines of the text if empty">${esc(L(P.excerpt, 'en'))}</textarea></div><div class="field"><label for="b-xlv">Summary LV</label><textarea class="textarea" id="b-xlv" rows="2">${esc(L(P.excerpt, 'lv'))}</textarea></div></div></div></section>
         <section class="sec"><div class="sec__head"><h2 class="sec__title">Text</h2><span class="grow"></span>${segmented('Language', [['en', 'EN'], ['lv', 'LV']], 'en')}</div><p class="sec__desc">Subheadings, bold text, lists and links. Links open in a new tab by default.</p><div class="sec__body"><div data-rte></div><p class="field__hint" data-lvnote hidden>No LV text: the LV blog shows this post in English with a note.</p></div></section>
+        <section class="sec" data-seobox></section>
       </div>
       <div class="stack" style="gap:1rem">
         <section class="sec"><div class="sec__head"><h2 class="sec__title">Publish</h2></div><div class="sec__body">
           ${segmented('Status', [['draft', 'Draft'], ['published', 'Published']], P.published ? 'published' : 'draft')}
           <div class="field"><label for="b-date">Date</label><input class="input" type="date" id="b-date" value="${esc(P.date)}"></div>
           <div class="field"><label for="b-cat">Category</label><select class="select" id="b-cat">${catsEn.map((c) => `<option ${((P.categories || {}).en || [])[0] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-          <div class="field"><label for="b-slug">URL slug</label><input class="input code" id="b-slug" value="${esc(P.slug)}" ${isNew ? '' : 'readonly'} placeholder="from the title"><span class="field__hint">metalfabrik.eu/blog/<span data-slugv>${esc(P.slug || '…')}</span>/</span></div></div></section>
+          </div></section>
         <section class="sec"><div class="sec__head"><h2 class="sec__title">Cover photo</h2></div><div class="sec__body">
           <div data-coverbig>${P.image ? img(P.image, { cls: 'cover-img', w: 480, h: 270 }) : '<div class="drop" style="justify-content:center"><span class="muted small">No cover yet</span></div>'}</div>
           <button class="btn" type="button" data-cover>${icon('image')} ${P.image ? 'Change cover' : 'Choose cover photo'}</button>
@@ -67,19 +71,19 @@ async function editor(view, slugParam, go) {
   hydrate(view);
   const bar = $('[data-savebar]', view);
   const dirty = () => JSON.stringify(P) !== baseline;
+  let seo = null;
   let refused = false;   /* true after a refused save: the messages then follow the typing */
-  const changed = () => { const d = dirty(); bar.classList.toggle('is-dirty', d); $('[data-state]', view).textContent = d ? 'Unsaved changes' : 'No unsaved changes'; $('[data-ttl]', view).textContent = nice(LE(P.title)) || 'New post'; if (refused) showErrs(validate()); };
+  const changed = () => { const d = dirty(); bar.classList.toggle('is-dirty', d); $('[data-state]', view).textContent = d ? 'Unsaved changes' : 'No unsaved changes'; $('[data-ttl]', view).textContent = nice(LE(P.title)) || 'New post'; if (seo) seo.refresh(); if (refused) showErrs(validate()); };
   const ed = rte($('[data-rte]', view), { html: P.body.en, mode: 'html', label: 'Post text', placeholder: 'Write the post…', onInput: () => { P.body[lang] = ed.get(); changed(); } });
   bindSeg($('.sec__head .seg', view), (v) => { P.body[lang] = ed.get(); lang = v; ed.set(P.body[lang] || ''); $('[data-lvnote]', view).hidden = !(lang === 'lv' && !P.body.lv); });
-  const statusSeg = $$('.seg', view)[1];
+  const statusSeg = $('.seg[aria-label="Status"]', view);
   bindSeg(statusSeg, (v) => { P.published = v === 'published'; $('[data-st]', view).innerHTML = P.published ? '<span class="badge badge--ok badge--dot">Published</span>' : '<span class="badge badge--warn badge--dot">Draft</span>'; changed(); });
   const bindIn = (sel, fn) => $(sel, view).addEventListener('input', (e) => { fn(e.target.value); changed(); });
-  bindIn('#b-ten', (v) => { P.title.en = v; if (!slugTouched) { P.slug = slugify(v); $('#b-slug', view).value = P.slug; $('[data-slugv]', view).textContent = P.slug || '…'; } });
+  bindIn('#b-ten', (v) => { P.title.en = v; if (!slugTouched) P.slug = slugify(v); });
   bindIn('#b-tlv', (v) => { P.title.lv = v; });
   bindIn('#b-xen', (v) => { P.excerpt.en = v; });
   bindIn('#b-xlv', (v) => { P.excerpt.lv = v; });
   bindIn('#b-date', (v) => { P.date = v; $('[data-dt]', view).textContent = fmtDate(v); });
-  bindIn('#b-slug', (v) => { slugTouched = true; P.slug = slugify(v); $('[data-slugv]', view).textContent = P.slug || '…'; });
   $('#b-cat', view).addEventListener('change', (e) => { P.categories = { en: [e.target.value], lv: [catLv[e.target.value] || ''] }; changed(); });
   $('[data-cover]', view).onclick = async () => {
     const r = await mediaPicker({ title: 'Cover photo', note: 'Wide photos (16:9 or 3:2) look best.' });
@@ -91,10 +95,16 @@ async function editor(view, slugParam, go) {
     hydrate(view); changed();
   };
   const excerptOf = (html) => { const t = document.createElement('div'); t.innerHTML = clean(html); const s = t.textContent.replace(/\s+/g, ' ').trim(); return s.length > 180 ? s.slice(0, 180).replace(/\s+\S*$/, '') + '…' : s; };
+  const hasLv = () => !!(L(P.title, 'lv').trim() && String(P.body.lv || '').trim());
+  const titleOf = (l) => nice(L(P.title, l).trim() || LE(P.title).trim()) || 'Title of the post';
+  seo = seoSection({ host: $('[data-seobox]', view), pre: 'b', s: P.seo, what: { name: 'post', auto: 'the cover photo' }, onChange: () => changed(),
+    auto: { title: (l) => `${titleOf(l)} · Metalfabrik`, image: () => P.image,
+      desc: (l) => cutDesc(l === 'lv' && !hasLv() ? `${titleOf(l)}: raksts pašlaik pieejams angļu valodā.` : L(P.excerpt, l).trim() || (l === 'lv' && excerptOf(P.body.lv || '')) || L(P.excerpt, 'en').trim() || excerptOf(P.body.en || '')) },
+    slug: { get: () => P.slug, set: (v) => { P.slug = v; slugTouched = true; }, gen: () => slugify(L(P.title, 'en')), full: () => `metalfabrik.eu/blog/${P.slug || '…'}/`, was: isNew ? '' : orig.slug }, trail: () => ['blog', P.slug || '…'] });
   const record = () => {
     P.body[lang] = ed.get();
     const out = { slug: P.slug, date: P.date, title: clone(P.title), excerpt: { en: P.excerpt.en || excerptOf(P.body.en), lv: P.excerpt.lv || (P.body.lv ? excerptOf(P.body.lv) : '') }, image: P.image,
-      categories: clone(P.categories), tags: P.tags || { en: [], lv: [] }, published: P.published, has_lv: !!(L(P.title, 'lv') && P.body.lv), lv_fallback_en: !P.body.lv, body: { en: clean(P.body.en), lv: clean(P.body.lv || '') } };
+      categories: clone(P.categories), tags: P.tags || { en: [], lv: [] }, published: P.published, has_lv: !!(L(P.title, 'lv') && P.body.lv), lv_fallback_en: !P.body.lv, body: { en: clean(P.body.en), lv: clean(P.body.lv || '') }, seo: seoClean(P.seo) };
     if (P.image_sm) out.image_sm = P.image_sm;
     return out;
   };
@@ -103,7 +113,7 @@ async function editor(view, slugParam, go) {
     const add = (msg, field, label) => e.push({ msg, field, label });   /* every problem names its field */
     if (!L(P.title, 'en').trim()) add('The post needs an EN title.', '#b-ten', 'Title EN');
     if (!P.slug) add('The URL slug is empty.', '#b-slug', 'URL slug');
-    else if (isNew && all.some((x) => x.slug === P.slug)) add(`The address “${P.slug}” is already used by another post.`, '#b-slug', 'URL slug');
+    else if (all.some((x) => x.slug === P.slug && (isNew || x.slug !== orig.slug))) add(`The address “${P.slug}” is already used by another post.`, '#b-slug', 'URL slug');
     if (!P.date) add('Choose a date.', '#b-date', 'Date');
     if (P.published && !P.image) add('A published post needs a cover photo.', '[data-cover]', 'Cover photo');
     if (P.published && !ed.text() && !P.body.en) add('The post has no text yet.', '[data-rte] .rte__ed', 'Text');
@@ -116,23 +126,24 @@ async function editor(view, slugParam, go) {
     markInvalid(view, errs);
     refused = errs.length > 0;
   };
-  const guard = tabGuard(() => storeEntry('posts', P.slug));
+  const guard = tabGuard(() => storeEntry('posts', key()));
   async function save() {
     P.body[lang] = ed.get();
     const errs = validate();
     showErrs(errs);
     if (errs.length) { toast(notSavedText(errs.map((x) => x.label)), { type: 'err' }); if (!focusField(view, errs)) window.scrollTo({ top: 0, behavior: 'smooth' }); return false; }
     if (guard.stale() && !(await confirmDialog({ title: 'This post was changed in another tab', body: 'It was saved in another tab or window after you opened it here. If you save now, your version replaces that one.', ok: 'Replace with my version', cancel: 'Cancel', danger: true }))) return false;
-    const out = record();
+    const out = record(), k = key(), moved = !isNew && P.slug !== orig.slug;
     const url = `../blog.html?p=${encodeURIComponent(P.slug)}`;
     try {
       store.save(`${isNew ? 'Wrote' : 'Edited'} blog post “${nice(LE(P.title))}”${P.published ? '' : ' (draft)'}`, (st) => {
         st.posts = st.posts || {};
-        st.posts[P.slug] = Object.assign({}, st.posts[P.slug] || {}, out, isNew ? { _new: true } : {});
+        st.posts[k] = Object.assign({}, st.posts[k] || {}, out, isNew ? { _new: true } : slugPatch(st.posts[k], orig.slug, P.slug));
       }, { href: `#/blog/${encodeURIComponent(P.slug)}`, site: url });
     } catch (e) { toast(e.message, { type: 'err' }); return false; }
-    guard.mark();
+    orig.slug = P.slug; guard.mark();
     baseline = JSON.stringify(P); changed();
+    if (moved) { history.replaceState(null, '', `#/blog/${encodeURIComponent(P.slug)}`); const v = $('[data-viewsite]', view); if (v) v.href = url; }
     toast(P.published ? 'Published · the post is on the blog' : 'Saved as draft', { link: P.published ? { label: 'View on site', href: url } : { label: 'Preview', href: url + '&mfpreview=1' } });
     if (isNew) { baseline = ''; setTimeout(() => go(`#/blog/${encodeURIComponent(P.slug)}`), 0); }
     return true;
@@ -141,15 +152,15 @@ async function editor(view, slugParam, go) {
   $('[data-prev]', view).onclick = () => {
     if (!P.slug) { toast('Give the post a title first.', { type: 'err' }); return; }
     const out = record(); out.published = true; if (isNew) out._new = true;
-    localStorage.setItem(PREVIEW_KEY, JSON.stringify({ kind: 'post', slug: P.slug, post: out }));
+    localStorage.setItem(PREVIEW_KEY, JSON.stringify({ kind: 'post', key: key(), slug: P.slug, post: out }));
     window.open(`../blog.html?p=${encodeURIComponent(P.slug)}&mfpreview=1`, '_blank', 'noopener');
   };
   $('[data-del]', view).onclick = async () => {
     if (!(await confirmDialog({ title: 'Delete this post?', body: 'It disappears from the blog and the home page. You can undo right after.', ok: 'Delete post', danger: true }))) return;
-    const r = store.save(`Deleted blog post “${nice(LE(P.title))}”`, (st) => { st.posts = st.posts || {}; st.posts[P.slug] = Object.assign({}, st.posts[P.slug] || {}, { _deleted: true }); });
+    const r = store.save(`Deleted blog post “${nice(LE(P.title))}”`, (st) => { st.posts = st.posts || {}; const k = key(); st.posts[k] = Object.assign({}, st.posts[k] || {}, { slug: orig.slug, _deleted: true }); });
     baseline = JSON.stringify(P);
     go('#/blog');
-    setTimeout(() => toast('Post deleted', { action: { label: 'Undo', fn: () => { r.undo(); go(`#/blog/${encodeURIComponent(P.slug)}`); } } }), 50);
+    setTimeout(() => toast('Post deleted', { action: { label: 'Undo', fn: () => { r.undo(); go(`#/blog/${encodeURIComponent(orig.slug)}`); } } }), 50);
   };
   const onKey = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } };
   document.addEventListener('keydown', onKey);

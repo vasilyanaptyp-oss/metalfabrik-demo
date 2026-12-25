@@ -1,5 +1,9 @@
 /* Translation status of a product: per language, which fields are filled, missing or synced (shared by all languages). */
-import { esc, icon } from './core.js';
+import { esc, icon, L } from './core.js';
+
+/* the demo calls no translation service: it copies the English text with this mark. While the mark is in a text, nobody has reviewed it */
+export const TR = '[LV] ';
+const isDraft = (s) => String(s || '').startsWith(TR);
 
 export const LANGS = [['en', 'English'], ['lv', 'Latvian']];
 const has = (f, l) => !!(f && typeof f === 'object' && String(f[l] || '').trim());
@@ -33,6 +37,28 @@ export function trRows(P) {
     { key: 'slug', label: 'URL slug', sec: 'seo' },
   ].map((r) => ({ ...r, synced: true }));
   return { rows, synced };
+}
+/** ids of the LV texts that are machine drafts: 'name', 'cfg', 'desc', 'a0' (option 0), 'a0v1' (its value 1) */
+export function machineDrafts(P) {
+  const s = new Set();
+  if (isDraft(L(P.name, 'lv'))) s.add('name');
+  if (isDraft(L(P.config_label, 'lv'))) s.add('cfg');
+  (P.attributes || []).forEach((a, i) => { if (isDraft(L(a.name, 'lv'))) s.add('a' + i); (a.values || []).forEach((v, j) => { if (isDraft(L(v.label, 'lv'))) s.add(`a${i}v${j}`); }); });
+  if (((P.description_blocks || {}).lv || []).some((b) => isDraft(b.x))) s.add('desc');
+  if ((P.image_meta || []).some((m) => m && isDraft(L(m.alt_text, 'lv')))) s.add('alt');
+  return s;
+}
+/** a set of those ids -> does it touch the row "key" of trRows */
+export const draftRow = (ids, key) => (key === 'opt' ? [...ids].some((x) => /^a\d+$/.test(x)) : key === 'val' ? [...ids].some((x) => /^a\d+v\d+$/.test(x)) : ids.has(key));
+/** fills every missing LV text of the product with a machine draft; toText: blocks -> plain text; alts: also the photo alt texts. Returns the ids of the filled texts */
+export function fillMissing(P, toText, alts = false) {
+  const ids = [], fill = (o, id) => { if (o && typeof o === 'object' && !String(o.lv || '').trim() && String(o.en || '').trim()) { o.lv = TR + o.en; ids.push(id); } };
+  fill(P.name, 'name'); fill(P.config_label, 'cfg');
+  (P.attributes || []).forEach((a, i) => { fill(a.name, 'a' + i); (a.values || []).forEach((v, j) => fill(v.label, `a${i}v${j}`)); });
+  const d = P.description_blocks || {};
+  if (!(d.lv || []).length && (d.en || []).length) { P.description_blocks = { ...d, lv: d.en.map((b) => ({ ...b, x: TR + b.x })) }; P.description = { ...(P.description || {}), lv: toText(P.description_blocks.lv) }; ids.push('desc'); }
+  if (alts) (P.image_meta || []).forEach((m) => { if (m && m.alt_text && !(m.alt && String(m.alt.lv || '').trim())) fill(m.alt_text, 'alt'); });
+  return ids;
 }
 /** state of one cell: 'filled' | 'partial' | 'missing' | 'auto' | 'none' */
 export function cellState(r, l) {
